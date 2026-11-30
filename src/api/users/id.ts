@@ -80,6 +80,9 @@ export const action = async ({
       { status: USER_ERROR.INVALID_INPUT.status },
     );
   }
+
+  const parsedBody = updateUserIntroSchema.safeParse(body);
+
   if (!parsedBody.success) {
     return data(
       { error: USER_ERROR.INVALID_INPUT.message },
