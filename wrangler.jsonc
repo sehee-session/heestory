@@ -9,4 +9,5 @@
     "SUPABASE_URL": "https://sazualquewpogjaylbah.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_XwzIJ-eQdXKeJpZqG4QkAA_hhcr-W8Y",
   },
+  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "sehee-img" }],
 }

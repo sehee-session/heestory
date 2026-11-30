@@ -1,6 +1,9 @@
 import { type RouteConfig, index, route } from '@react-router/dev/routes';
 
 export default [
+  // images
+  route('images/*', 'api/images/index.ts'),
+
   // story
   index('pages/ui/stories.tsx'),
   route('stories/new', 'pages/ui/write-story.tsx'),

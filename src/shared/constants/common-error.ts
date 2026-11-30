@@ -19,4 +19,8 @@ export const COMMON_ERROR = {
     status: 403,
     message: '접근 권한이 없습니다.',
   },
+  NOT_FOUND: {
+    status: 404,
+    message: '요청한 리소스를 찾을 수 없습니다.',
+  },
 } as const;
