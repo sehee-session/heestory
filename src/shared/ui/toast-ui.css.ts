@@ -96,7 +96,7 @@ export const toast = style({
   animation: `${fadeIn} 500ms ease-out both`,
 
   transformOrigin: 'center',
-  transition: 'transform 500ms ease, margin-bottom 180ms ease',
+  transition: 'transform 500ms ease, margin-top 180ms ease',
 
   selectors: {
     '&[data-state="closing"]': {
