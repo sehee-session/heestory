@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  isRouteErrorResponse,
   Links,
   Meta,
   Outlet,
@@ -14,7 +13,7 @@ import type { Route } from './+types/root';
 import { getColorMode } from './shared/actions';
 import { ReactQueryProvider } from './shared/provider';
 import './shared/styles';
-import { ToastProvider } from './shared/ui';
+import { StatusPage, ToastProvider } from './shared/ui';
 
 export const links: Route.LinksFunction = () => [
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -68,30 +67,11 @@ export default function App() {
 }
 
 export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => {
-  let message = 'Oops!';
-  let details = 'An unexpected error occurred.';
-  let stack: string | undefined;
-
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? '404' : 'Error';
-    details =
-      error.status === 404
-        ? 'The requested page could not be found.'
-        : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
-    details = error.message;
-    stack = error.stack;
-  }
-
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </main>
+    <StatusPage
+      code="500 Internal Server Error"
+      title="문제가 발생했습니다."
+      description="예상하지 못한 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+    />
   );
 };

@@ -11,6 +11,7 @@ export * from './md-helper';
 export * from './md-toc';
 export * from './md-viewer';
 export * from './spinner';
+export * from './status-page';
 export * from './tabs';
 export * from './terminal';
 export * from './textarea';
