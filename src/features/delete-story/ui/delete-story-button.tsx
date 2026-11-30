@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router';
 import { STORY_TOAST_MESSAGE, useDeleteStory } from '~/entities/story';
 import { PATHS } from '~/shared/constants';
 import { toast } from '~/shared/lib/toast';
-import { Button, Icon } from '~/shared/ui';
+import { Button, Confirm, Icon } from '~/shared/ui';
 
 export const DeleteStoryButton = ({ id }: { id: string }) => {
   const mutation = useDeleteStory();
@@ -16,8 +16,17 @@ export const DeleteStoryButton = ({ id }: { id: string }) => {
   };
 
   return (
-    <Button variant="icon" onClick={handleDelete}>
-      <Icon icon="delete" />
-    </Button>
+    <Confirm
+      trigger={
+        <Button variant="icon">
+          <Icon icon="delete" />
+        </Button>
+      }
+      title="글 삭제"
+      description="정말로 이 글을 삭제하시겠습니까?"
+      onConfirm={handleDelete}
+      confirmText="글 삭제"
+      confirmVariant="warning"
+    />
   );
 };
