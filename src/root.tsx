@@ -12,10 +12,11 @@ import {
 import { supabaseMiddleware } from '~/middleware/supabase';
 import { authUserContext } from '~/shared/auth';
 import type { Route } from './+types/root';
+import { StatusUI } from './pages';
 import { getColorMode } from './shared/actions';
 import { ReactQueryProvider } from './shared/provider';
 import './shared/styles';
-import { StatusPage, ToastProvider } from './shared/ui';
+import { ToastProvider } from './shared/ui';
 
 export const links: Route.LinksFunction = () => [
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -73,7 +74,7 @@ export const ErrorBoundary = () => {
 
   if (isRouteErrorResponse(error)) {
     return (
-      <StatusPage
+      <StatusUI
         code={`${error.status} ${error.statusText}`}
         title={error.statusText}
         description={
@@ -86,7 +87,7 @@ export const ErrorBoundary = () => {
   }
 
   return (
-    <StatusPage
+    <StatusUI
       code="500 Internal Server Error"
       title="문제가 발생했습니다."
       description="예상하지 못한 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."

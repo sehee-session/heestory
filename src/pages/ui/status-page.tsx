@@ -8,7 +8,7 @@ type ErrorPageProps = {
   description: string;
 };
 
-export const StatusPage = ({ code, title, description }: ErrorPageProps) => (
+export const StatusUI = ({ code, title, description }: ErrorPageProps) => (
   <main className={styles.root}>
     <Header text={code} />
     <div className={styles.content}>
@@ -22,7 +22,7 @@ export const StatusPage = ({ code, title, description }: ErrorPageProps) => (
       </section>
     </div>
     <footer className={styles.footer}>
-<span>{code.replaceAll(' ', '_').toUpperCase()}</span>
+      <span>{code.replaceAll(' ', '_').toUpperCase()}</span>
       <span>KEEP BUILDING. KEEP SHARING.</span>
     </footer>
   </main>
