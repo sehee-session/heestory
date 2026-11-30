@@ -6,13 +6,3 @@ export const list = style({
   display: 'flex',
   flexDirection: 'column',
 });
-
-export const listItem = style({
-  selectors: {
-    [`${list} & + &`]: {
-      borderTop: `1px solid ${vars.color.border}`,
-      paddingTop: vars.spacing['2xl'],
-      marginTop: vars.spacing['2xl'],
-    },
-  },
-});
