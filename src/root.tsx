@@ -5,6 +5,8 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  isRouteErrorResponse,
+  useRouteError,
   useRouteLoaderData,
 } from 'react-router';
 import { supabaseMiddleware } from '~/middleware/supabase';
@@ -66,7 +68,23 @@ export default function App() {
   );
 }
 
-export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => {
+export const ErrorBoundary = () => {
+  const error = useRouteError();
+
+  if (isRouteErrorResponse(error)) {
+    return (
+      <StatusPage
+        code={`${error.status} ${error.statusText}`}
+        title={error.statusText}
+        description={
+          typeof error.data === 'string'
+            ? error.data
+            : '요청을 처리할 수 없습니다.'
+        }
+      />
+    );
+  }
+
   return (
     <StatusPage
       code="500 Internal Server Error"
