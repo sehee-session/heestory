@@ -5,6 +5,6 @@ import type { CreateStorySchema } from '../model/create-story-schema';
 
 export const useWriteStory = () =>
   useMutation<{ storyId: string }, Error, CreateStorySchema>({
-    mutationFn: async (input: CreateStorySchema) =>
+    mutationFn: async (input) =>
       fetcher.post<{ storyId: string }>(API_PATHS.STORY.BASE, input),
   });
