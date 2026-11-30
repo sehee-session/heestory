@@ -21,10 +21,11 @@ export const StoryDetail = ({
       <StoryThumbnail thumbnailUrl={thumbnailUrl ?? ''} />
       <div className={styles.header}>
         <h1>{title}</h1>
-        {actions && <div>{actions}</div>}
+        {actions && <div className={styles.actions}>{actions}</div>}
       </div>
-
-      <time dateTime={createdAt?.toISOString()}>{formatDate(createdAt)}</time>
+      <time dateTime={createdAt?.toISOString()} className={styles.date}>
+        {formatDate(createdAt)}
+      </time>
       <MarkdownViewer content={content ?? ''} />
     </div>
   );
