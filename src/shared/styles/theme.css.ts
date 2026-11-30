@@ -19,17 +19,6 @@ export const vars = createThemeContract({
     accent: null,
     success: null,
     error: null,
-
-    terminal: {
-      bg: null,
-      surface: null,
-      border: null,
-      text: null,
-      textDim: null,
-      red: null,
-      yellow: null,
-      green: null,
-    },
   },
   size: {
     xs: null,
@@ -71,7 +60,6 @@ createGlobalTheme(':root', vars, {
 globalStyle('[data-mode="dark"]', {
   vars: {
     [vars.color.accent]: '#0D9488',
-
     [vars.color.white]: '#050505',
     [vars.color.bg]: '#0d1117',
     [vars.color.surface]: '#161b22',
@@ -80,15 +68,6 @@ globalStyle('[data-mode="dark"]', {
     [vars.color.textDim]: '#6e7681',
     [vars.color.error]: '#DC2626',
     [vars.color.success]: '#16A34A',
-
-    [vars.color.terminal.bg]: '#1c2028',
-    [vars.color.terminal.surface]: '#242a34',
-    [vars.color.terminal.border]: '#303642',
-    [vars.color.terminal.text]: '#e5e7eb',
-    [vars.color.terminal.textDim]: '#9ca3af',
-    [vars.color.terminal.red]: '#f87171',
-    [vars.color.terminal.yellow]: '#fbbf24',
-    [vars.color.terminal.green]: '#4ade80',
   },
 });
 
@@ -98,7 +77,6 @@ globalStyle(':root:not([data-mode])', {
     '(prefers-color-scheme: dark)': {
       vars: {
         [vars.color.accent]: '#0D9488',
-
         [vars.color.white]: '#050505',
         [vars.color.bg]: '#0d1117',
         [vars.color.surface]: '#161b22',
@@ -107,15 +85,6 @@ globalStyle(':root:not([data-mode])', {
         [vars.color.textDim]: '#6e7681',
         [vars.color.error]: '#DC2626',
         [vars.color.success]: '#16A34A',
-
-        [vars.color.terminal.bg]: '#1c2028',
-        [vars.color.terminal.surface]: '#242a34',
-        [vars.color.terminal.border]: '#303642',
-        [vars.color.terminal.text]: '#e5e7eb',
-        [vars.color.terminal.textDim]: '#9ca3af',
-        [vars.color.terminal.red]: '#f87171',
-        [vars.color.terminal.yellow]: '#fbbf24',
-        [vars.color.terminal.green]: '#4ade80',
       },
     },
   },

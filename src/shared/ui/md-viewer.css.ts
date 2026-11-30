@@ -143,13 +143,13 @@ globalStyle(`${root} blockquote p`, {
 globalStyle(`${root} pre`, {
   padding: vars.size.lg,
   borderRadius: vars.radius.md,
-  background: vars.color.terminal.bg,
-  color: vars.color.terminal.text,
+  background: vars.color.text,
+  color: vars.color.bg,
 });
 globalStyle(`${root} pre > code`, {});
 globalStyle(`${root} :not(pre) > code`, {
-  backgroundColor: vars.color.terminal.bg,
-  color: vars.color.terminal.text,
+  backgroundColor: vars.color.text,
+  color: vars.color.bg,
   padding: vars.spacing.xs,
   marginTop: `-${vars.spacing.xs}`,
   marginBottom: `-${vars.spacing.xs}`,
