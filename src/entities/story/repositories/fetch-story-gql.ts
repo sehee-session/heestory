@@ -17,6 +17,7 @@ export const GET_STORY_GQL = gql`
             id
             username
             avatar_url
+            intro
           }
 
           created_at

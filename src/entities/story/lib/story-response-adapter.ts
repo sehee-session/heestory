@@ -16,6 +16,7 @@ export const storyResponseAdapter = (
           id: storyResponse.user_profiles.id,
           username: storyResponse.user_profiles.username,
           avatarUrl: storyResponse.user_profiles.avatar_url,
+          intro: storyResponse.user_profiles.intro,
         }
       : null,
     createdAt: storyResponse?.created_at
