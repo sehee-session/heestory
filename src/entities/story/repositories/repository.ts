@@ -3,6 +3,7 @@ import type { CreateStorySchema } from '../model/create-story-schema';
 import type { StoryResponse } from '../model/response';
 import type { UpdateStorySchema } from '../model/update-story-schema';
 import { CREATE_STORY_GQL } from './create-story-gql';
+import { DELETE_STORY } from './delete-story.gql';
 import { GET_STORY_GQL } from './fetch-story-gql';
 import { GET_STORY_LIST_GQL } from './fetch-story-list-gql';
 import { UPDATE_STORY_GQL } from './update-story-gql';
@@ -57,5 +58,12 @@ export const createStoryRepository = createRepository((request) => ({
     }>(UPDATE_STORY_GQL, { id, title, content, userKey });
 
     return result.updatestoriesCollection.records[0] ?? null;
+  },
+  deleteStory: async (id: string) => {
+    const result = await request<{
+      deleteFromstoriesCollection: { records: StoryResponse[] };
+    }>(DELETE_STORY, { id });
+
+    return result.deleteFromstoriesCollection.records[0] ?? null;
   },
 }));

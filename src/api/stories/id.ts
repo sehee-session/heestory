@@ -1,7 +1,7 @@
 import { data } from 'react-router';
 import {
-  createStoryRepository,
   STORY_ERROR,
+  createStoryRepository,
   updateStorySchema,
 } from '~/entities/story';
 import { requireAuth } from '~/shared/auth';
@@ -15,21 +15,22 @@ export const action = async ({
   context,
   params,
 }: Route.ActionArgs) => {
-  if (request.method !== 'PATCH') {
-    return data(
-      { error: COMMON_ERROR.METHOD_NOT_ALLOWED.message },
-      {
-        status: COMMON_ERROR.METHOD_NOT_ALLOWED.status,
-        headers: { Allow: 'PATCH' },
-      },
-    );
-  }
-
   const { id } = params;
+
   if (!id) {
     return data(
       { error: STORY_ERROR.ID_REQUIRED.message },
       { status: STORY_ERROR.ID_REQUIRED.status },
+    );
+  }
+
+  if (!['PATCH', 'DELETE'].includes(request.method)) {
+    return data(
+      { error: COMMON_ERROR.METHOD_NOT_ALLOWED.message },
+      {
+        status: COMMON_ERROR.METHOD_NOT_ALLOWED.status,
+        headers: { Allow: 'PATCH, DELETE' },
+      },
     );
   }
 
@@ -56,6 +57,27 @@ export const action = async ({
     );
   }
 
+  const { env } = context.get(cloudflareContext);
+
+  const storyRepository = createStoryRepository({
+    url: env.SUPABASE_URL,
+    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
+    accessToken: session.access_token,
+  });
+
+  if (request.method === 'DELETE') {
+    const result = await storyRepository.deleteStory(id);
+
+    if (!result?.id) {
+      return data(
+        { error: STORY_ERROR.DELETE_FAILED.message },
+        { status: STORY_ERROR.DELETE_FAILED.status },
+      );
+    }
+
+    return data({ success: true, storyId: result.id });
+  }
+
   let body: unknown;
 
   try {
@@ -75,14 +97,6 @@ export const action = async ({
       { status: STORY_ERROR.INVALID_INPUT.status },
     );
   }
-
-  const { env } = context.get(cloudflareContext);
-
-  const storyRepository = createStoryRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-    accessToken: session.access_token,
-  });
 
   const result = await storyRepository.updateStory(parsed.data);
 
