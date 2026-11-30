@@ -61,9 +61,9 @@ export const createStoryRepository = createRepository((request) => ({
   },
   deleteStory: async (id: string) => {
     const result = await request<{
-      deleteFromStoriesCollection: { records: StoryResponse[] };
+      deleteFromstoriesCollection: { records: StoryResponse[] };
     }>(DELETE_STORY, { id });
 
-    return result.deleteFromStoriesCollection.records[0] ?? null;
+    return result.deleteFromstoriesCollection.records[0] ?? null;
   },
 }));

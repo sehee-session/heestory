@@ -5,5 +5,5 @@ import { API_PATHS } from '~/shared/constants';
 export const useDeleteStory = () =>
   useMutation<{ storyId: string }, Error, { id: string }>({
     mutationFn: async ({ id }) =>
-      fetcher.delete<{ storyId: string }>(API_PATHS.STORY.BASE, { id }),
+      fetcher.delete<{ storyId: string }>(API_PATHS.STORY.DETAIL(id)),
   });

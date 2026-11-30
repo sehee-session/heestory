@@ -1,3 +1,4 @@
+export * from './api/use-delete-story';
 export * from './api/use-edit-story';
 export * from './api/use-write-story';
 

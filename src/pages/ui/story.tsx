@@ -7,6 +7,7 @@ import {
 } from '~/entities/story';
 import { UserInfo } from '~/entities/user';
 import { SignOutForm } from '~/features/auth';
+import { DeleteStoryButton } from '~/features/delete-story';
 import { cloudflareContext } from '~/shared/lib/cloudflare';
 import { MarkdownToc } from '~/shared/ui';
 import { Header } from '~/widgets/header';
@@ -66,7 +67,10 @@ const Page = () => {
         {...story}
         actions={
           user?.id === story.userKey ? (
-            <EditStoryNavigationButton id={story.id} key="edit" />
+            <>
+              <EditStoryNavigationButton id={story.id} key="edit" />
+              <DeleteStoryButton id={story.id} key="delete" />
+            </>
           ) : undefined
         }
       />
