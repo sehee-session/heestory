@@ -4,22 +4,22 @@ import { vars } from '../styles';
 const fadeIn = keyframes({
   from: {
     opacity: 0,
-    transform: 'translateY(8px) scale(0.98)',
+    transform: `translateY(calc(-100% - ${vars.spacing.md}))`,
   },
   to: {
     opacity: 1,
-    transform: 'translateY(0) scale(1)',
+    transform: 'translateY(0)',
   },
 });
 
 const fadeOut = keyframes({
   from: {
     opacity: 1,
-    transform: 'translateY(0) scale(1)',
+    transform: 'translateY(0)',
   },
   to: {
     opacity: 0,
-    transform: 'translateY(8px) scale(0.98)',
+    transform: `translateY(calc(-100% - ${vars.spacing.md}))`,
   },
 });
 
@@ -35,7 +35,7 @@ export const viewport = style({
   zIndex: 9999,
 
   display: 'flex',
-  flexDirection: 'column-reverse',
+  flexDirection: 'column',
   alignItems: 'center',
   gap: 0,
 
@@ -48,29 +48,34 @@ export const viewport = style({
 
 // 겹쳐진 토스트 간격
 globalStyle(`${viewport} > * + *`, {
-  marginBottom: `calc(${vars.size['2xl']} * -1)`,
+  marginTop: `calc(${vars.size['3xl']} * -1)`,
 });
 
 globalStyle(`${viewport}:hover > * + *`, {
-  marginBottom: vars.spacing.sm,
+  marginTop: vars.spacing.sm,
 });
 
 globalStyle(`${viewport} > :nth-child(1)`, {
   zIndex: 3,
+  transform: 'scale(1)',
+  width: '100%',
 });
 
 globalStyle(`${viewport} > :nth-child(2)`, {
   zIndex: 2,
-  scale: 0.95,
+  transform: 'scale(0.95)',
+  width: '95%',
 });
 
 globalStyle(`${viewport} > :nth-child(3)`, {
   zIndex: 1,
-  scale: 0.9,
+  transform: 'scale(0.9)',
+  width: '90%',
 });
 
 globalStyle(`${viewport}:hover > *`, {
-  scale: '1',
+  transform: 'scale(1)',
+  width: '100%',
 });
 
 export const toast = style({
@@ -88,14 +93,14 @@ export const toast = style({
   boxShadow: vars.shadow.md,
 
   pointerEvents: 'auto',
-  animation: `${fadeIn} 180ms ease-out both`,
+  animation: `${fadeIn} 500ms ease-out both`,
 
   transformOrigin: 'center',
-  transition: 'scale 180ms ease, margin-bottom 180ms ease',
+  transition: 'transform 500ms ease, margin-bottom 180ms ease',
 
   selectors: {
     '&[data-state="closing"]': {
-      animation: `${fadeOut} 180ms ease-in both`,
+      animation: `${fadeOut} 500ms ease-in both`,
       pointerEvents: 'none',
     },
   },

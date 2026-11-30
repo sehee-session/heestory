@@ -27,7 +27,7 @@ export const ToastProvider = () => {
 
   return (
     <div className={styles.viewport}>
-      {toasts.reverse().map((toast) => (
+      {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />
       ))}
     </div>
