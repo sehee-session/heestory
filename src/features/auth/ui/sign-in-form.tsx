@@ -7,7 +7,7 @@ export const SignInForm = () => {
   const mutation = useSignIn();
   const [searchParams] = useSearchParams();
 
-  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const result = await mutation.mutateAsync({
