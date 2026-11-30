@@ -22,7 +22,7 @@ export const StatusPage = ({ code, title, description }: ErrorPageProps) => (
       </section>
     </div>
     <footer className={styles.footer}>
-      <span>{code.replace(' ', '_')}</span>
+<span>{code.replaceAll(' ', '_').toUpperCase()}</span>
       <span>KEEP BUILDING. KEEP SHARING.</span>
     </footer>
   </main>
