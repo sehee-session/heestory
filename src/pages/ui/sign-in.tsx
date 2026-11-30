@@ -1,3 +1,4 @@
+import { SignInForm } from '~/features/auth';
 import { requireGuest } from '~/shared/auth';
 import type { Route } from './+types/sign-in';
 import { StatusUI } from './status-page';
@@ -6,11 +7,12 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
   requireGuest(request, context);
 };
 
-const Page = () => (
+export const Page = () => (
   <StatusUI
-    code="401 UNAUTHORIZED"
+    code="401"
     title="로그인이 필요합니다."
-    description="이 페이지에 접근하려면 로그인이 필요합니다. GitHub 계정으로 로그인하여 계속 이용해 주세요."
+    description="이 페이지를 이용하려면 로그인해 주세요."
+    actions={<SignInForm />}
   />
 );
 
