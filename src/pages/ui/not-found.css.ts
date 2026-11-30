@@ -57,36 +57,6 @@ export const actions = style({
   gap: vars.spacing.md,
 });
 
-export const homeButton = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: vars.spacing.sm,
-  padding: `${vars.spacing.md} ${vars.spacing.lg}`,
-  color: '#fff',
-  backgroundColor: vars.color.accent,
-  borderRadius: vars.radius.md,
-  fontSize: vars.fontSize.sm,
-  fontWeight: 600,
-  textDecoration: 'none',
-  transition: 'opacity 150ms ease, transform 150ms ease',
-});
-
-export const storiesButton = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: vars.spacing.sm,
-  padding: `${vars.spacing.md} ${vars.spacing.lg}`,
-  color: vars.color.text,
-  border: `1px solid ${vars.color.border}`,
-  borderRadius: vars.radius.md,
-  fontSize: vars.fontSize.sm,
-  fontWeight: 600,
-  textDecoration: 'none',
-  transition: 'border-color 150ms ease, transform 150ms ease',
-});
-
 export const footer = style({
   display: 'flex',
   justifyContent: 'space-between',

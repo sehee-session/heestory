@@ -16,6 +16,7 @@ import {
   LoaderCircleIcon,
   LogOutIcon,
   MoonIcon,
+  MoveRightIcon,
   PenLineIcon,
   RssIcon,
   SaveIcon,
@@ -42,6 +43,7 @@ const ICON_LIST = {
   darkmode: MoonIcon,
   close: XIcon,
   settings: SettingsIcon,
+  next: MoveRightIcon,
 
   withdrawal: UserXIcon,
 

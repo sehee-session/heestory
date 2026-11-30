@@ -1,7 +1,7 @@
 import React from 'react';
 import { Form, useSearchParams } from 'react-router';
 import { useSignIn } from '~/entities/auth';
-import { Button } from '~/shared/ui';
+import { Button, Icon } from '~/shared/ui';
 
 export const SignInForm = () => {
   const mutation = useSignIn();
@@ -20,7 +20,7 @@ export const SignInForm = () => {
   return (
     <Form onSubmit={onSubmit}>
       <Button type="submit" aria-label="GitHub로 계속하기">
-        Continue with GitHub <span>→</span>
+        깃허브로 계속하기 <Icon icon="next" />
       </Button>
     </Form>
   );
