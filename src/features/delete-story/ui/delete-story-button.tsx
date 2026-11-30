@@ -18,7 +18,7 @@ export const DeleteStoryButton = ({ id }: { id: string }) => {
   return (
     <Confirm
       trigger={
-<Button variant="icon" aria-label="글 삭제하기">
+        <Button variant="icon" aria-label="글 삭제하기">
           <Icon icon="delete" />
         </Button>
       }
