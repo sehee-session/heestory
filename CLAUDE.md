@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `pages` | 라우트에 연결되는 화면. 위젯·피처를 조합한다 | `pages/ui/stories.tsx` |
 | `widgets` | 여러 피처·엔티티를 조합한 독립적인 UI 블록 | `widgets/header`, `story-list` |
-| `features` | 사용자 행동 단위 기능 | `features/auth`, `delete-story` |
+| `features` | 사용자 행동 단위 기능. 슬라이스 이름은 행동(동사-명사)으로 짓는다 | `features/sign-in`, `sign-out`, `withdrawal`, `delete-story` |
 | `entities` | 도메인 엔티티 (모델, 레포지토리, 쿼리 훅, 엔티티 UI) | `entities/story`, `user` |
 | `shared` | 도메인과 무관한 공용 코드 (UI 키트, lib, 설정, 프로바이더) | `shared/ui`, `shared/lib` |
 
@@ -19,7 +19,7 @@
 ### 규칙
 
 - **import는 아래 레이어 방향으로만 한다.** 같은 레이어의 다른 슬라이스나 위 레이어를 import하지 않는다.
-  - 예: `features`는 `entities`, `shared`만 import할 수 있다. `features/auth` → `features/delete-story` import 금지.
+  - 예: `features`는 `entities`, `shared`만 import할 수 있다. `features/withdrawal` → `features/sign-out` import 금지.
 - **슬라이스 외부에서는 public API(`index.ts`)로만 import한다.** 슬라이스 내부 파일 경로로 직접 import하지 않는다.
   - O `import { StoryCard } from '~/entities/story';`
   - X `import { StoryCard } from '~/entities/story/ui/story-card';`

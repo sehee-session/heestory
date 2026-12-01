@@ -6,7 +6,7 @@ import {
   storyResponseAdapter,
 } from '~/entities/story';
 import { UserInfo } from '~/entities/user';
-import { SignOutForm } from '~/features/auth';
+import { SignOutForm } from '~/features/sign-out';
 import { DeleteStoryButton } from '~/features/delete-story';
 import { cloudflareContext } from '~/shared/lib/cloudflare';
 import { MarkdownToc } from '~/shared/ui';

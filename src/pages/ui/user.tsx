@@ -5,7 +5,7 @@ import {
   UserInfo,
   userResponseAdapter,
 } from '~/entities/user';
-import { SignOutForm } from '~/features/auth';
+import { SignOutForm } from '~/features/sign-out';
 import { PATHS } from '~/shared/constants/paths';
 import { cloudflareContext } from '~/shared/lib';
 import { Button } from '~/shared/ui';

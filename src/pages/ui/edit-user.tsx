@@ -7,7 +7,7 @@ import {
   USER_ERROR,
   USER_TOAST_MESSAGE,
 } from '~/entities/user';
-import { WithdrawalForm } from '~/features/auth';
+import { WithdrawalForm } from '~/features/withdrawal';
 import { authUserContext } from '~/shared/auth';
 import { COMMON_ERROR, PATHS } from '~/shared/constants';
 import { cloudflareContext } from '~/shared/lib/cloudflare';
