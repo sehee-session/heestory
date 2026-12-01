@@ -1,0 +1,191 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createStoryRepository } from '~/entities/story';
+import type { AuthUser } from '~/shared/auth';
+import {
+  catchRouteResult,
+  createSupabaseMock,
+  createTestContext,
+  jsonRequest,
+  routeArgs,
+  TEST_USER,
+  toRouteResult,
+  type SupabaseMock,
+} from '~/shared/config/route-test-utils';
+
+import { action } from './id';
+
+vi.mock('~/entities/story', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~/entities/story')>()),
+  createStoryRepository: vi.fn(),
+}));
+
+const STORY_ID = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
+const ENDPOINT = `https://heestory.test/api/stories/${STORY_ID}`;
+const validBody = {
+  id: STORY_ID,
+  title: 'new title',
+  content: 'new content',
+  userKey: TEST_USER.id,
+};
+
+const updateStory = vi.fn();
+const deleteStory = vi.fn();
+
+let supabase: SupabaseMock | null;
+
+const run = (
+  request: Request,
+  {
+    id = STORY_ID,
+    user = TEST_USER,
+  }: { id?: string; user?: AuthUser | null } = {},
+) =>
+  action(
+    routeArgs({
+      request,
+      params: { id },
+      context: createTestContext({ user, supabase }),
+    }),
+  );
+
+describe('/api/stories/:id', () => {
+  beforeEach(() => {
+    supabase = createSupabaseMock();
+    updateStory.mockReset().mockResolvedValue({ id: STORY_ID });
+    deleteStory.mockReset().mockResolvedValue({ id: STORY_ID });
+    vi.mocked(createStoryRepository).mockReturnValue({
+      updateStory,
+      deleteStory,
+    } as unknown as ReturnType<typeof createStoryRepository>);
+  });
+
+  describe('공통 검사', () => {
+    it('id가 없으면 400', async () => {
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'PATCH', validBody), { id: '' }),
+      );
+
+      expect(result).toMatchObject({
+        status: 400,
+        body: { error: '스토리 ID가 필요합니다.' },
+      });
+    });
+
+    it('PATCH, DELETE가 아니면 405와 Allow 헤더를 돌려준다', async () => {
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'POST')),
+      );
+
+      expect(result.status).toBe(405);
+      expect(result.headers.get('Allow')).toBe('PATCH, DELETE');
+    });
+
+    it('비로그인이면 로그인 페이지로 보낸다', async () => {
+      const result = await catchRouteResult(() =>
+        run(jsonRequest(ENDPOINT, 'DELETE'), { user: null }),
+      );
+
+      expect(result.status).toBe(302);
+      expect(deleteStory).not.toHaveBeenCalled();
+    });
+
+    it('supabase context가 없으면 500', async () => {
+      supabase = null;
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'DELETE')),
+      );
+
+      expect(result.status).toBe(500);
+    });
+
+    it('세션 조회에 실패하면 401', async () => {
+      supabase!.auth.getSession.mockResolvedValue({
+        data: { session: null },
+        error: new Error('expired'),
+      });
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'DELETE')),
+      );
+
+      expect(result.status).toBe(401);
+    });
+  });
+
+  describe('DELETE', () => {
+    it('글을 삭제하고 storyId를 돌려준다', async () => {
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'DELETE')),
+      );
+
+      expect(result).toMatchObject({
+        status: 200,
+        body: { success: true, storyId: STORY_ID },
+      });
+      expect(deleteStory).toHaveBeenCalledWith(STORY_ID);
+    });
+
+    it('삭제된 글이 없으면(권한 없음 포함) 500', async () => {
+      deleteStory.mockResolvedValue(null);
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'DELETE')),
+      );
+
+      expect(result).toMatchObject({
+        status: 500,
+        body: { error: '스토리 삭제에 실패했습니다.' },
+      });
+    });
+  });
+
+  describe('PATCH', () => {
+    it('글을 수정하고 storyId를 돌려준다', async () => {
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'PATCH', validBody)),
+      );
+
+      expect(result).toMatchObject({
+        status: 200,
+        body: { success: true, storyId: STORY_ID },
+      });
+      expect(updateStory).toHaveBeenCalledWith(validBody);
+    });
+
+    it.each([
+      [
+        'JSON이 아닌 body',
+        new Request(ENDPOINT, { method: 'PATCH', body: '{' }),
+      ],
+      [
+        'uuid가 아닌 id',
+        jsonRequest(ENDPOINT, 'PATCH', { ...validBody, id: 'abc' }),
+      ],
+      [
+        '빈 내용',
+        jsonRequest(ENDPOINT, 'PATCH', { ...validBody, content: '' }),
+      ],
+    ])('%s 은 400', async (_, request) => {
+      const result = await toRouteResult(await run(request));
+
+      expect(result.status).toBe(400);
+      expect(updateStory).not.toHaveBeenCalled();
+    });
+
+    it('수정된 글이 없으면(작성자가 아님 포함) 500', async () => {
+      updateStory.mockResolvedValue(null);
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'PATCH', validBody)),
+      );
+
+      expect(result).toMatchObject({
+        status: 500,
+        body: { error: '스토리 수정에 실패했습니다.' },
+      });
+    });
+  });
+});
