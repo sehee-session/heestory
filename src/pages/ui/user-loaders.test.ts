@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createUserRepository } from '~/entities/user';
+import { createUserRepository } from '~/entities/user/index.server';
 import type { UserResponse } from '~/entities/user/model/response';
 import type { AuthUser } from '~/shared/auth';
 import {
@@ -14,8 +14,7 @@ import {
 import { loader as editUserLoader } from './edit-user';
 import { loader as userLoader } from './user';
 
-vi.mock('~/entities/user', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('~/entities/user')>()),
+vi.mock('~/entities/user/index.server', () => ({
   createUserRepository: vi.fn(),
 }));
 

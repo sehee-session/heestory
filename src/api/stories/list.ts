@@ -1,5 +1,5 @@
 import { data } from 'react-router';
-import { createStoryRepository } from '~/entities/story';
+import { createStoryRepository } from '~/entities/story/index.server';
 import { cloudflareContext } from '~/shared/lib';
 import type { Route } from './+types/list';
 

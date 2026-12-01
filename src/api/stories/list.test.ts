@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createStoryRepository } from '~/entities/story';
+import { createStoryRepository } from '~/entities/story/index.server';
 import {
   createTestContext,
   routeArgs,
@@ -11,8 +11,7 @@ import {
 
 import { loader } from './list';
 
-vi.mock('~/entities/story', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('~/entities/story')>()),
+vi.mock('~/entities/story/index.server', () => ({
   createStoryRepository: vi.fn(),
 }));
 

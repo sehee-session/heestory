@@ -1,5 +1,6 @@
 import { data } from 'react-router';
-import { createUserRepository, USER_ERROR } from '~/entities/user';
+import { USER_ERROR } from '~/entities/user';
+import { createUserRepository } from '~/entities/user/index.server';
 import { cloudflareContext } from '~/shared/lib';
 import type { Route } from './+types';
 
