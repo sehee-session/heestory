@@ -13,10 +13,11 @@ describe('Input', () => {
     expect(input).toHaveClass(inputStyles.container);
   });
 
-  it('Input에 넘긴 className은 무시된다 (현재 동작)', () => {
+  it('넘긴 className을 기본 클래스와 합친다', () => {
     render(<Input aria-label="title" className="extra" />);
 
-    expect(screen.getByRole('textbox', { name: 'title' })).not.toHaveClass(
+    expect(screen.getByRole('textbox', { name: 'title' })).toHaveClass(
+      inputStyles.container,
       'extra',
     );
   });

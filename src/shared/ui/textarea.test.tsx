@@ -5,12 +5,12 @@ import { Textarea } from './textarea';
 import * as textareaStyles from './textarea.css';
 
 describe('Textarea', () => {
-  it('Textarea는 props를 전달하고 자체 클래스를 쓴다', () => {
+  it('Textarea는 props를 전달하고 넘긴 className을 기본 클래스와 합친다', () => {
     render(<Textarea aria-label="content" defaultValue="hi" className="x" />);
 
     const textarea = screen.getByRole('textbox', { name: 'content' });
     expect(textarea).toHaveValue('hi');
     expect(textarea).toHaveClass(textareaStyles.container);
-    expect(textarea).not.toHaveClass('x');
+    expect(textarea).toHaveClass('x');
   });
 });
