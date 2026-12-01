@@ -1,0 +1,56 @@
+import { render, screen } from '@testing-library/react';
+import { createRoutesStub } from 'react-router';
+import { describe, expect, it } from 'vitest';
+
+import { Header } from './header';
+
+// ColorModeToggle이 useFetcher를 쓰므로 data router 안에서 렌더링한다
+const renderHeader = (props: React.ComponentProps<typeof Header>) => {
+  const Stub = createRoutesStub([
+    { path: '/stories', Component: () => <Header {...props} /> },
+  ]);
+
+  render(<Stub initialEntries={['/stories']} />);
+};
+
+describe('Header', () => {
+  it('홈 링크와 현재 위치 텍스트를 보여준다', async () => {
+    renderHeader({ text: 'stories' });
+
+    const home = await screen.findByRole('link', { name: '~/' });
+    expect(home).toHaveAttribute('href', '/');
+    expect(home.parentElement).toHaveTextContent('~/stories');
+  });
+
+  it('색상 모드 토글을 항상 보여준다', async () => {
+    renderHeader({ text: 'stories' });
+
+    expect(
+      await screen.findByRole('button', { name: '색상 모드 전환' }),
+    ).toBeInTheDocument();
+  });
+
+  it('actions를 토글 뒤에 함께 보여준다', async () => {
+    renderHeader({
+      text: 'stories',
+      actions: [
+        <button key="write" type="button">
+          글쓰기
+        </button>,
+        <button key="save" type="button">
+          저장
+        </button>,
+      ],
+    });
+
+    await screen.findByRole('button', { name: '글쓰기' });
+
+    expect(
+      screen
+        .getAllByRole('button')
+        .map(
+          (button) => button.textContent || button.getAttribute('aria-label'),
+        ),
+    ).toEqual(['색상 모드 전환', '글쓰기', '저장']);
+  });
+});
