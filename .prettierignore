@@ -1,3 +1,10 @@
 # Ignore artifacts:
 build
 coverage
+
+# Generated files
+.react-router
+worker-configuration.d.ts
+
+# Claude Code worktrees
+.claude
