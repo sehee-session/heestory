@@ -67,4 +67,17 @@ describe('SignInForm', () => {
       returnTo: '',
     });
   });
+
+  it('로그인 요청이 실패하면 이동하지 않는다', async () => {
+    vi.mocked(fetcher.post).mockRejectedValue(new Error('OAuth 실패'));
+    renderSignIn('/sign-in');
+
+    const button = await screen.findByRole('button', {
+      name: 'GitHub로 계속하기',
+    });
+    await userEvent.click(button);
+
+    await waitFor(() => expect(fetcher.post).toHaveBeenCalled());
+    expect(assign).not.toHaveBeenCalled();
+  });
 });

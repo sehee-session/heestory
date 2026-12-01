@@ -91,4 +91,21 @@ describe('WithdrawalForm', () => {
     expect(await screen.findByText('홈')).toBeInTheDocument();
     expect(fetcher.delete).toHaveBeenCalledWith('/api/auth/withdrawal');
   });
+
+  it('탈퇴에 실패하면 이동하지 않고 다이얼로그를 유지한다', async () => {
+    vi.mocked(fetcher.delete).mockRejectedValue(new Error('탈퇴 실패'));
+    const actor = userEvent.setup();
+    renderWithdrawal(user);
+
+    await actor.click(await screen.findByRole('button', { name: '회원 탈퇴' }));
+    const dialog = await screen.findByRole('alertdialog');
+    const confirm = Array.from(dialog.querySelectorAll('button')).find(
+      (button) => button.textContent === '회원 탈퇴',
+    )!;
+    await actor.click(confirm);
+
+    await waitFor(() => expect(confirm).toBeEnabled());
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(screen.queryByText('홈')).not.toBeInTheDocument();
+  });
 });

@@ -30,13 +30,17 @@ const Page = () => {
   const mutation = useWriteStory();
   const form = useForm({
     defaultValues: { title: '', content: '' },
-    onSubmit: async ({ value }) => {
-      const story = await mutation.mutateAsync({
-        title: value.title.trim(),
-        content: value.content.trim(),
-      });
-      toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
-      navigate(PATHS.STORY.DETAIL(story.storyId));
+    // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+    onSubmit: ({ value }) => {
+      mutation.mutate(
+        { title: value.title.trim(), content: value.content.trim() },
+        {
+          onSuccess: (story) => {
+            toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
+            navigate(PATHS.STORY.DETAIL(story.storyId));
+          },
+        },
+      );
     },
   });
   const navigate = useNavigate();
