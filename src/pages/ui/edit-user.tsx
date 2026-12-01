@@ -6,9 +6,10 @@ import {
   useEditUserIntro,
   USER_ERROR,
   USER_TOAST_MESSAGE,
+  userResponseAdapter,
 } from '~/entities/user';
 import { WithdrawalForm } from '~/features/withdrawal';
-import { authUserContext } from '~/shared/auth';
+import { requireAuth } from '~/shared/auth';
 import { COMMON_ERROR, PATHS } from '~/shared/constants';
 import { cloudflareContext } from '~/shared/lib/cloudflare';
 import { toast } from '~/shared/lib/toast';
@@ -17,7 +18,14 @@ import { Header } from '~/widgets/header';
 import type { Route } from './+types/edit-user';
 import * as styles from './edit-user.css';
 
-export const loader = async ({ params, context }: Route.LoaderArgs) => {
+export const loader = async ({
+  request,
+  params,
+  context,
+}: Route.LoaderArgs) => {
+  // 비로그인이면 사용자 조회 전에 로그인 페이지로 보낸다
+  const authUser = requireAuth(request, context);
+
   const { env } = context.get(cloudflareContext);
 
   const userRepository = createUserRepository({
@@ -40,15 +48,13 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
     });
   }
 
-  const authUser = context.get(authUserContext);
-
-  if (user.id !== authUser?.id) {
+  if (user.id !== authUser.id) {
     throw data(COMMON_ERROR.FORBIDDEN.message, {
       status: COMMON_ERROR.FORBIDDEN.status,
     });
   }
 
-  return { user };
+  return { user: userResponseAdapter(user) };
 };
 
 const Page = ({ params }: Route.ComponentProps) => {
