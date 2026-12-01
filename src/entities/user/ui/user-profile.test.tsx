@@ -73,4 +73,22 @@ describe('UserInfo', () => {
 
     expect(screen.getByText('자기소개가 없습니다.')).toBeInTheDocument();
   });
+
+  it('아바타가 없으면 빈 이미지 대신 이름 첫 글자를 보여준다', () => {
+    const { container } = render(<UserInfo username="hee" avatarUrl={null} />);
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText('H')).toBeInTheDocument();
+  });
+
+  it('아바타가 있으면 이미지를 보여준다', () => {
+    const { container } = render(
+      <UserInfo username="hee" avatarUrl="https://cdn.test/hee.png" />,
+    );
+
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://cdn.test/hee.png',
+    );
+  });
 });

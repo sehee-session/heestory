@@ -1,6 +1,6 @@
-import type { Story } from '~/entities/story';
 import { MarkdownViewer } from '~/shared/ui';
 import { formatDate } from '../lib/format-date';
+import type { Story } from '../model/entity';
 import * as styles from './story-detail.css';
 import { StoryThumbnail } from './story-thumbnail';
 
@@ -10,10 +10,7 @@ export const StoryDetail = ({
   content,
   createdAt,
   actions,
-}: Omit<
-  Story,
-  'id' | 'updatedAt' | 'userProfile' | 'userKey' | 'userProfiles'
-> & {
+}: Omit<Story, 'id' | 'updatedAt' | 'userKey' | 'userProfiles'> & {
   actions?: React.ReactNode;
 }) => {
   return (

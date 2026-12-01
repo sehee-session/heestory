@@ -12,7 +12,13 @@ export const UserInfo = ({
   actions,
 }: UserInfoProps & { actions?: React.ReactNode }) => (
   <section className={styles.root}>
-    <img className={styles.avatar} src={avatarUrl ?? ''} alt="" />
+    {avatarUrl ? (
+      <img className={styles.avatar} src={avatarUrl} alt="" />
+    ) : (
+      <span className={styles.avatarFallback} aria-hidden="true">
+        {username?.charAt(0).toUpperCase()}
+      </span>
+    )}
     <div className={styles.content}>
       <h2>{username} </h2>
       <p className={styles.intro}>{intro || '자기소개가 없습니다.'}</p>
