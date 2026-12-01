@@ -32,6 +32,7 @@ const validBody = {
 
 const updateStory = vi.fn();
 const deleteStory = vi.fn();
+const getStoryById = vi.fn();
 
 let supabase: SupabaseMock | null;
 
@@ -55,9 +56,13 @@ describe('/api/stories/:id', () => {
     supabase = createSupabaseMock();
     updateStory.mockReset().mockResolvedValue({ id: STORY_ID });
     deleteStory.mockReset().mockResolvedValue({ id: STORY_ID });
+    getStoryById
+      .mockReset()
+      .mockResolvedValue({ id: STORY_ID, user_key: TEST_USER.id });
     vi.mocked(createStoryRepository).mockReturnValue({
       updateStory,
       deleteStory,
+      getStoryById,
     } as unknown as ReturnType<typeof createStoryRepository>);
   });
 
@@ -115,6 +120,45 @@ describe('/api/stories/:id', () => {
     });
   });
 
+  describe('글 존재·작성자 확인', () => {
+    it.each(['PATCH', 'DELETE'])('%s: 글이 없으면 404', async (method) => {
+      getStoryById.mockResolvedValue(undefined);
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, method, validBody)),
+      );
+
+      expect(result).toMatchObject({
+        status: 404,
+        body: { error: '스토리를 찾을 수 없습니다.' },
+      });
+      expect(getStoryById).toHaveBeenCalledWith(STORY_ID);
+      expect(updateStory).not.toHaveBeenCalled();
+      expect(deleteStory).not.toHaveBeenCalled();
+    });
+
+    it.each(['PATCH', 'DELETE'])(
+      '%s: 다른 사람의 글이면 403',
+      async (method) => {
+        getStoryById.mockResolvedValue({
+          id: STORY_ID,
+          user_key: 'someone-else',
+        });
+
+        const result = await toRouteResult(
+          await run(jsonRequest(ENDPOINT, method, validBody)),
+        );
+
+        expect(result).toMatchObject({
+          status: 403,
+          body: { error: '접근 권한이 없습니다.' },
+        });
+        expect(updateStory).not.toHaveBeenCalled();
+        expect(deleteStory).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   describe('DELETE', () => {
     it('글을 삭제하고 storyId를 돌려준다', async () => {
       const result = await toRouteResult(
@@ -128,7 +172,7 @@ describe('/api/stories/:id', () => {
       expect(deleteStory).toHaveBeenCalledWith(STORY_ID);
     });
 
-    it('삭제된 글이 없으면(권한 없음 포함) 500', async () => {
+    it('삭제 결과가 없으면 500', async () => {
       deleteStory.mockResolvedValue(null);
 
       const result = await toRouteResult(
@@ -155,6 +199,24 @@ describe('/api/stories/:id', () => {
       expect(updateStory).toHaveBeenCalledWith(validBody);
     });
 
+    it('body의 id·userKey가 달라도 주소의 id와 로그인 사용자로 수정한다', async () => {
+      const otherId = '11111111-2222-4333-8444-555555555555';
+
+      await run(
+        jsonRequest(ENDPOINT, 'PATCH', {
+          ...validBody,
+          id: otherId,
+          userKey: otherId,
+        }),
+      );
+
+      expect(updateStory).toHaveBeenCalledWith({
+        ...validBody,
+        id: STORY_ID,
+        userKey: TEST_USER.id,
+      });
+    });
+
     it.each([
       [
         'JSON이 아닌 body',
@@ -175,7 +237,7 @@ describe('/api/stories/:id', () => {
       expect(updateStory).not.toHaveBeenCalled();
     });
 
-    it('수정된 글이 없으면(작성자가 아님 포함) 500', async () => {
+    it('수정 결과가 없으면 500', async () => {
       updateStory.mockResolvedValue(null);
 
       const result = await toRouteResult(
