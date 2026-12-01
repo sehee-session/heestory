@@ -7,14 +7,14 @@ export const SignInForm = () => {
   const mutation = useSignIn();
   const [searchParams] = useSearchParams();
 
-  const onSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+  // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+  const onSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const result = await mutation.mutateAsync({
-      returnTo: searchParams.get('returnTo') ?? '',
-    });
-
-    window.location.assign(result.returnUrl);
+    mutation.mutate(
+      { returnTo: searchParams.get('returnTo') ?? '' },
+      { onSuccess: (result) => window.location.assign(result.returnUrl) },
+    );
   };
 
   return (

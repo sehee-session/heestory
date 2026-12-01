@@ -90,4 +90,18 @@ describe('Confirm', () => {
     );
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
+
+  it('onConfirm이 실패하면 다이얼로그를 유지하고 버튼을 다시 풀어 준다', async () => {
+    const onConfirm = vi.fn().mockRejectedValue(new Error('삭제 실패'));
+    const { user } = setup(onConfirm);
+
+    await open(user);
+    await user.click(screen.getByRole('button', { name: '삭제하기' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '삭제하기' })).toBeEnabled(),
+    );
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '취소' })).toBeEnabled();
+  });
 });

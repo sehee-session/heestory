@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub, Outlet } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -78,5 +78,16 @@ describe('SignOutForm', () => {
     await userEvent.click(button);
 
     expect(button).toBeDisabled();
+  });
+
+  it('로그아웃에 실패하면 이동하지 않고 버튼을 다시 풀어 준다', async () => {
+    vi.mocked(fetcher.post).mockRejectedValue(new Error('로그아웃 실패'));
+    renderSignOut(user);
+
+    const button = await screen.findByRole('button', { name: '로그아웃' });
+    await userEvent.click(button);
+
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.queryByText('로그아웃 완료')).not.toBeInTheDocument();
   });
 });

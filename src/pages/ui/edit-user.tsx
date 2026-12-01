@@ -58,13 +58,17 @@ const Page = ({ params }: Route.ComponentProps) => {
   const navigate = useNavigate();
   const form = useForm({
     defaultValues: { intro: user?.intro ?? '' },
-    onSubmit: async ({ value }) => {
-      const result = await mutation.mutateAsync({
-        id: user.id,
-        intro: value.intro,
-      });
-      toast.success(USER_TOAST_MESSAGE.EDIT_SUCCESS);
-      navigate(PATHS.USERS.DETAIL(result.username));
+    // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+    onSubmit: ({ value }) => {
+      mutation.mutate(
+        { id: user.id, intro: value.intro },
+        {
+          onSuccess: (result) => {
+            toast.success(USER_TOAST_MESSAGE.EDIT_SUCCESS);
+            navigate(PATHS.USERS.DETAIL(result.username));
+          },
+        },
+      );
     },
   });
 

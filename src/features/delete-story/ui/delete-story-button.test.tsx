@@ -76,4 +76,20 @@ describe('DeleteStoryButton', () => {
     expect(fetcher.delete).toHaveBeenCalledWith('/api/stories/s1');
     expect(toast.success).toHaveBeenCalledWith('스토리가 삭제되었습니다.');
   });
+
+  it('삭제에 실패하면 이동하지 않고 다이얼로그를 유지한다', async () => {
+    vi.mocked(fetcher.delete).mockRejectedValue(new Error('삭제 실패'));
+    vi.mocked(toast.success).mockClear();
+    const user = renderButton();
+
+    await openDialog(user);
+    await user.click(screen.getByRole('button', { name: '글 삭제' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '글 삭제' })).toBeEnabled(),
+    );
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(screen.queryByText('홈')).not.toBeInTheDocument();
+    expect(toast.success).not.toHaveBeenCalled();
+  });
 });
