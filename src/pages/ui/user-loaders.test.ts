@@ -87,15 +87,45 @@ describe('user 페이지 loader (/users/:username)', () => {
 });
 
 describe('edit-user 페이지 loader (/users/:username/edit)', () => {
-  it('본인이면 사용자 응답을 돌려준다', async () => {
-    await expect(editUserLoader(args({ user: TEST_USER }))).resolves.toEqual({
-      user: userResponse,
+  const editArgs = ({
+    username = 'hee',
+    user = null,
+  }: {
+    username?: string;
+    user?: AuthUser | null;
+  } = {}) =>
+    routeArgs<never>({
+      request: new Request(`https://heestory.test/users/${username}/edit`),
+      params: { username },
+      context: createTestContext({ user }),
     });
+
+  it('본인이면 User 엔티티로 변환해 돌려준다', async () => {
+    const { user } = await editUserLoader(editArgs({ user: TEST_USER }));
+
+    expect(user).toEqual({
+      id: TEST_USER.id,
+      username: 'hee',
+      avatarUrl: null,
+      intro: 'hello',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+  });
+
+  it('비로그인이면 사용자를 조회하지 않고 로그인 페이지로 보낸다', async () => {
+    const result = await catchRouteResult(() => editUserLoader(editArgs()));
+
+    expect(result.status).toBe(302);
+    expect(result.headers.get('Location')).toBe(
+      '/sign-in?returnTo=%2Fusers%2Fhee%2Fedit',
+    );
+    expect(fetchUser).not.toHaveBeenCalled();
   });
 
   it('username이 없으면 400을 throw한다', async () => {
     const result = await catchRouteResult(() =>
-      editUserLoader(args({ username: '', user: TEST_USER })),
+      editUserLoader(editArgs({ username: '', user: TEST_USER })),
     );
 
     expect(result.status).toBe(400);
@@ -105,17 +135,16 @@ describe('edit-user 페이지 loader (/users/:username/edit)', () => {
     fetchUser.mockResolvedValue(undefined);
 
     const result = await catchRouteResult(() =>
-      editUserLoader(args({ user: TEST_USER })),
+      editUserLoader(editArgs({ user: TEST_USER })),
     );
 
     expect(result.status).toBe(404);
   });
 
-  it.each([
-    ['비로그인', null],
-    ['다른 사용자', { ...TEST_USER, id: 'someone-else' }],
-  ])('%s 이면 403을 throw한다', async (_, user) => {
-    const result = await catchRouteResult(() => editUserLoader(args({ user })));
+  it('다른 사용자의 프로필이면 403을 throw한다', async () => {
+    const result = await catchRouteResult(() =>
+      editUserLoader(editArgs({ user: { ...TEST_USER, id: 'someone-else' } })),
+    );
 
     expect(result).toMatchObject({
       status: 403,
