@@ -64,15 +64,13 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     );
   }
 
+  // 계정은 이미 삭제됐으므로 로그아웃(세션 쿠키 정리)이 실패해도 탈퇴는 성공으로 응답한다.
   const { error: signOutError } = await supabase.auth.signOut({
     scope: 'local',
   });
 
   if (signOutError) {
-    return data(
-      { error: AUTH_ERROR.SIGN_OUT_FAILED.message },
-      { status: AUTH_ERROR.SIGN_OUT_FAILED.status },
-    );
+    console.error('Failed to sign out after withdrawal:', signOutError.message);
   }
 
   return data({});

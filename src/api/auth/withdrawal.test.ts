@@ -96,14 +96,16 @@ describe('DELETE /api/auth/withdrawal', () => {
     expect(supabase!.auth.signOut).not.toHaveBeenCalled();
   });
 
-  it('삭제 후 로그아웃에 실패하면 500', async () => {
+  it('계정을 지운 뒤 로그아웃에 실패해도 탈퇴는 성공으로 응답한다', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
     supabase!.auth.signOut.mockResolvedValue({ error: new Error('x') });
 
     const result = await toRouteResult(await run());
 
-    expect(result).toMatchObject({
-      status: 500,
-      body: { error: '로그아웃에 실패했습니다.' },
-    });
+    expect(result).toMatchObject({ status: 200, body: {} });
+    expect(deleteUser).toHaveBeenCalledWith(TEST_USER.id);
+    expect(consoleError).toHaveBeenCalled();
   });
 });
