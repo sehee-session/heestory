@@ -48,7 +48,7 @@ describe('useStoryListQuery', () => {
     vi.mocked(fetcher.get).mockReset();
   });
 
-  it('첫 페이지를 2개씩 요청하고 응답을 Story 엔티티로 바꾼다', async () => {
+  it('첫 페이지를 10개씩 요청하고 응답을 Story 엔티티로 바꾼다', async () => {
     vi.mocked(fetcher.get).mockResolvedValue(page(['1', '2'], 'c2', true));
 
     const { result } = renderQuery();
@@ -59,7 +59,7 @@ describe('useStoryListQuery', () => {
       '/api/stories/list',
       expect.any(URLSearchParams),
     );
-    expect(lastParams()).toEqual({ first: '2' });
+    expect(lastParams()).toEqual({ first: '10' });
 
     const [story] = result.current.data!.pages[0].stories;
     expect(story).toMatchObject({ id: '1', title: 'title 1', userKey: 'u1' });
@@ -73,7 +73,7 @@ describe('useStoryListQuery', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(lastParams()).toEqual({ first: '2', user_key: 'u1' });
+    expect(lastParams()).toEqual({ first: '10', user_key: 'u1' });
     expect(queryClient.getQueryData(['stories', 'list', 'u1'])).toBeDefined();
   });
 
@@ -89,7 +89,7 @@ describe('useStoryListQuery', () => {
     await act(() => result.current.fetchNextPage());
 
     await waitFor(() => expect(result.current.data!.pages).toHaveLength(2));
-    expect(lastParams()).toEqual({ first: '2', after: 'c2' });
+    expect(lastParams()).toEqual({ first: '10', after: 'c2' });
     expect(result.current.hasNextPage).toBe(false);
   });
 
