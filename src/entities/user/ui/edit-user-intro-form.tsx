@@ -11,9 +11,8 @@ export const EditUserIntroForm = ({
 } & React.FormHTMLAttributes<HTMLFormElement>) => {
   return (
     <form {...props} className={styles.form}>
-      <form.Field
-        name="intro"
-        children={(field) => (
+      <form.Field name="intro">
+        {(field) => (
           <label htmlFor={field.name}>
             <Input
               placeholder="Introduce yourself"
@@ -25,7 +24,7 @@ export const EditUserIntroForm = ({
             />
           </label>
         )}
-      />
+      </form.Field>
     </form>
   );
 };
