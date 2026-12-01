@@ -14,7 +14,7 @@ import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/write-story';
 
-export const meta = [
+export const meta = () => [
   { title: `Write Story` },
   { name: 'description', content: `Write your Development Story.` },
 ];
