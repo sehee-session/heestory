@@ -19,7 +19,7 @@ import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/edit-story';
 
-export const meta = [
+export const meta = () => [
   { title: `Edit Story` },
   { name: 'description', content: `Edit your Development Story.` },
 ];
