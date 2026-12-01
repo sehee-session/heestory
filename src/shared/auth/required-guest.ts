@@ -1,5 +1,6 @@
 import type { RouterContextProvider } from 'react-router';
 import { redirect } from 'react-router';
+import { getSafeReturnTo } from '../lib/safe-return-to';
 import { authUserContext } from './auth';
 
 export const requireGuest = (
@@ -10,16 +11,8 @@ export const requireGuest = (
 
   if (user) {
     const url = new URL(request.url);
-    const returnTo = url.searchParams.get('returnTo');
+    const returnTo = getSafeReturnTo(url.searchParams.get('returnTo'));
 
-    const destination = returnTo
-      ? new URL(returnTo, url.origin)
-      : new URL('/', url.origin);
-
-    throw redirect(
-      destination.origin === url.origin
-        ? `${destination.pathname}${destination.search}${destination.hash}`
-        : '/',
-    );
+    throw redirect(returnTo ?? '/');
   }
 };

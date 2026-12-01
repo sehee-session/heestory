@@ -61,17 +61,18 @@ describe('requireGuest', () => {
     ).toBe('/stories/1?tab=a#top');
   });
 
-  it.each(['https://evil.test/phish', '//evil.test/phish'])(
-    '다른 origin의 returnTo(%s)는 무시하고 홈으로 보낸다',
-    (returnTo) => {
-      const request = new Request(
-        `https://heestory.test/sign-in?returnTo=${encodeURIComponent(returnTo)}`,
-      );
+  it.each([
+    'https://evil.test/phish',
+    '//evil.test/phish',
+    '/\\evil.test/phish',
+    '/stories\nnew',
+  ])('안전하지 않은 returnTo(%j)는 무시하고 홈으로 보낸다', (returnTo) => {
+    const request = new Request(
+      `https://heestory.test/sign-in?returnTo=${encodeURIComponent(returnTo)}`,
+    );
 
-      expect(
-        catchRedirect(() => requireGuest(request, createContext(user)))
-          .location,
-      ).toBe('/');
-    },
-  );
+    expect(
+      catchRedirect(() => requireGuest(request, createContext(user))).location,
+    ).toBe('/');
+  });
 });

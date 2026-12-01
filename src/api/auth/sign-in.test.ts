@@ -54,7 +54,7 @@ describe('POST /api/auth/sign-in', () => {
     expect(redirectTo().searchParams.get('returnTo')).toBe('/stories/new?x=1');
   });
 
-  it.each(['', 'https://evil.test', '//evil.test', 'stories'])(
+  it.each(['', 'https://evil.test', '//evil.test', '/\\evil.test', 'stories'])(
     'returnTo가 %j 이면 콜백 주소에 붙이지 않는다',
     async (returnTo) => {
       await run(jsonRequest(ENDPOINT, 'POST', { returnTo }));
