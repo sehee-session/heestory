@@ -1,0 +1,69 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { toast } from '../lib/toast';
+import { MarkdownViewer } from './md-viewer';
+
+vi.mock('../lib/toast', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
+
+const writeText = vi.fn<(text: string) => Promise<void>>();
+
+describe('MarkdownViewer', () => {
+  beforeEach(() => {
+    writeText.mockReset();
+    // userEvent.setup()이 clipboard를 덮어쓰므로 그 뒤에 stub한다
+    userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+  });
+
+  it('heading에 목차와 같은 id를 붙인다', () => {
+    render(<MarkdownViewer content={'# Intro\n\n## Intro'} />);
+
+    const headings = screen.getAllByRole('heading');
+    expect(headings.map((heading) => heading.id)).toEqual(['intro', 'intro-1']);
+  });
+
+  it('GFM 문법(표, 취소선)을 렌더링한다', () => {
+    render(
+      <MarkdownViewer content={'| a | b |\n| - | - |\n| 1 | 2 |\n\n~~old~~'} />,
+    );
+
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.getByText('old').tagName).toBe('DEL');
+  });
+
+  it('코드 블록 복사 버튼을 누르면 코드를 복사하고 성공 토스트를 띄운다', async () => {
+    writeText.mockResolvedValue();
+    render(<MarkdownViewer content={'```js\nconst a = 1;\n```'} />);
+
+    const button = screen.getByRole('button');
+    expect(button.querySelector('svg')).toHaveClass('lucide-clipboard');
+
+    button.click();
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('성공적으로 복사되었습니다.'),
+    );
+    expect(writeText).toHaveBeenCalledWith('const a = 1;\n');
+    expect(button.querySelector('svg')).toHaveClass('lucide-clipboard-check');
+  });
+
+  it('복사에 실패하면 에러 토스트를 띄운다', async () => {
+    writeText.mockRejectedValue(new Error('denied'));
+    render(<MarkdownViewer content={'```\ncode\n```'} />);
+
+    const button = screen.getByRole('button');
+    button.click();
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('복사에 실패했습니다.'),
+    );
+    expect(button.querySelector('svg')).toHaveClass('lucide-clipboard');
+  });
+});

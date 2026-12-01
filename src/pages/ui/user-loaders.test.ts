@@ -1,0 +1,125 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createUserRepository } from '~/entities/user';
+import type { UserResponse } from '~/entities/user/model/response';
+import type { AuthUser } from '~/shared/auth';
+import {
+  catchRouteResult,
+  createTestContext,
+  routeArgs,
+  TEST_USER,
+} from '~/shared/config/route-test-utils';
+
+import { loader as editUserLoader } from './edit-user';
+import { loader as userLoader } from './user';
+
+vi.mock('~/entities/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~/entities/user')>()),
+  createUserRepository: vi.fn(),
+}));
+
+const userResponse: UserResponse = {
+  id: TEST_USER.id,
+  username: 'hee',
+  avatar_url: null,
+  intro: 'hello',
+  created_at: '2026-01-01T00:00:00.000Z',
+  updated_at: '2026-01-01T00:00:00.000Z',
+};
+
+const fetchUser = vi.fn();
+
+const args = ({
+  username = 'hee',
+  user = null,
+}: {
+  username?: string;
+  user?: AuthUser | null;
+} = {}) =>
+  routeArgs<never>({
+    request: new Request(`https://heestory.test/users/${username}`),
+    params: { username },
+    context: createTestContext({ user }),
+  });
+
+beforeEach(() => {
+  fetchUser.mockReset().mockResolvedValue(userResponse);
+  vi.mocked(createUserRepository).mockReturnValue({
+    fetchUser,
+  } as unknown as ReturnType<typeof createUserRepository>);
+});
+
+describe('user 페이지 loader (/users/:username)', () => {
+  it('사용자를 조회해 User 엔티티로 돌려준다', async () => {
+    const { user } = await userLoader(args());
+
+    expect(fetchUser).toHaveBeenCalledWith('hee');
+    expect(user).toMatchObject({
+      id: TEST_USER.id,
+      username: 'hee',
+      intro: 'hello',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+  });
+
+  it('username이 없으면 400을 throw한다', async () => {
+    const result = await catchRouteResult(() =>
+      userLoader(args({ username: '' })),
+    );
+
+    expect(result).toMatchObject({
+      status: 400,
+      body: '사용자 이름이 필요합니다.',
+    });
+  });
+
+  it('사용자가 없으면 404를 throw한다', async () => {
+    fetchUser.mockResolvedValue(undefined);
+
+    const result = await catchRouteResult(() => userLoader(args()));
+
+    expect(result).toMatchObject({
+      status: 404,
+      body: '사용자를 찾을 수 없습니다.',
+    });
+  });
+});
+
+describe('edit-user 페이지 loader (/users/:username/edit)', () => {
+  it('본인이면 사용자 응답을 돌려준다', async () => {
+    await expect(editUserLoader(args({ user: TEST_USER }))).resolves.toEqual({
+      user: userResponse,
+    });
+  });
+
+  it('username이 없으면 400을 throw한다', async () => {
+    const result = await catchRouteResult(() =>
+      editUserLoader(args({ username: '', user: TEST_USER })),
+    );
+
+    expect(result.status).toBe(400);
+  });
+
+  it('사용자가 없으면 404를 throw한다', async () => {
+    fetchUser.mockResolvedValue(undefined);
+
+    const result = await catchRouteResult(() =>
+      editUserLoader(args({ user: TEST_USER })),
+    );
+
+    expect(result.status).toBe(404);
+  });
+
+  it.each([
+    ['비로그인', null],
+    ['다른 사용자', { ...TEST_USER, id: 'someone-else' }],
+  ])('%s 이면 403을 throw한다', async (_, user) => {
+    const result = await catchRouteResult(() => editUserLoader(args({ user })));
+
+    expect(result).toMatchObject({
+      status: 403,
+      body: '접근 권한이 없습니다.',
+    });
+  });
+});
