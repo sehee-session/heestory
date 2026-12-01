@@ -2,24 +2,9 @@ import { redirect } from 'react-router';
 import { createUserRepository } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
 import { cloudflareContext } from '~/shared/lib/cloudflare';
+import { getSafeReturnTo } from '~/shared/lib/safe-return-to';
 import { supabaseContext } from '~/shared/supabase';
 import type { Route } from './+types/callback';
-
-const getSafeReturnTo = (value: string | null) => {
-  if (
-    !value ||
-    !value.startsWith('/') ||
-    value.startsWith('//') ||
-    value.includes('\\') ||
-    [...value].some(
-      (char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
-    )
-  ) {
-    return null;
-  }
-
-  return value;
-};
 
 const getSignInUrl = (returnTo: string | null) => {
   if (!returnTo) {

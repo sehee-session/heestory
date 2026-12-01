@@ -1,6 +1,7 @@
 import { data } from 'react-router';
 import { AUTH_ERROR, signInSchema } from '~/entities/auth';
 import { API_PATHS, COMMON_ERROR } from '~/shared/constants';
+import { getSafeReturnTo } from '~/shared/lib/safe-return-to';
 import { supabaseContext } from '~/shared/supabase';
 import type { Route } from './+types/sign-in';
 
@@ -35,9 +36,9 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   }
 
   const callbackUrl = new URL(API_PATHS.AUTH.CALLBACK(), request.url);
-  const { returnTo } = parsedBody.data;
+  const returnTo = getSafeReturnTo(parsedBody.data.returnTo);
 
-  if (returnTo.startsWith('/') && !returnTo.startsWith('//')) {
+  if (returnTo) {
     callbackUrl.searchParams.set('returnTo', returnTo);
   }
 
