@@ -14,9 +14,8 @@ export const StoryForm = ({
 
   return (
     <form className={styles.form} {...props}>
-      <form.Field
-        name="title"
-        children={(field) => (
+      <form.Field name="title">
+        {(field) => (
           <label htmlFor={field.name}>
             <Input
               placeholder="Title"
@@ -28,10 +27,9 @@ export const StoryForm = ({
             />
           </label>
         )}
-      />
-      <form.Field
-        name="content"
-        children={(field) => (
+      </form.Field>
+      <form.Field name="content">
+        {(field) => (
           <label htmlFor={field.name}>
             <MarkdownHelper
               textareaRef={ref}
@@ -52,7 +50,7 @@ export const StoryForm = ({
             />
           </label>
         )}
-      />
+      </form.Field>
     </form>
   );
 };
