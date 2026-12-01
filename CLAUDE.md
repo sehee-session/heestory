@@ -1,0 +1,118 @@
+# CLAUDE.md
+
+## 아키텍처: FSD (Feature-Sliced Design)
+
+모든 코드는 FSD 레이어 구조를 따른다. 소스 루트는 `src/`이고, import 별칭은 `~/*` → `src/*`이다.
+
+### 레이어 (위 → 아래)
+
+| 레이어 | 역할 | 예시 |
+| --- | --- | --- |
+| `pages` | 라우트에 연결되는 화면. 위젯·피처를 조합한다 | `pages/ui/stories.tsx` |
+| `widgets` | 여러 피처·엔티티를 조합한 독립적인 UI 블록 | `widgets/header`, `story-list` |
+| `features` | 사용자 행동 단위 기능 | `features/auth`, `delete-story` |
+| `entities` | 도메인 엔티티 (모델, 레포지토리, 쿼리 훅, 엔티티 UI) | `entities/story`, `user` |
+| `shared` | 도메인과 무관한 공용 코드 (UI 키트, lib, 설정, 프로바이더) | `shared/ui`, `shared/lib` |
+
+- `src/api/`는 React Router 리소스 라우트(서버 엔드포인트)이며 FSD 레이어 밖에 있다. 라우트 등록은 `src/routes.ts`에서 한다.
+
+### 규칙
+
+- **import는 아래 레이어 방향으로만 한다.** 같은 레이어의 다른 슬라이스나 위 레이어를 import하지 않는다.
+  - 예: `features`는 `entities`, `shared`만 import할 수 있다. `features/auth` → `features/delete-story` import 금지.
+- **슬라이스 외부에서는 public API(`index.ts`)로만 import한다.** 슬라이스 내부 파일 경로로 직접 import하지 않는다.
+  - O `import { StoryCard } from '~/entities/story';`
+  - X `import { StoryCard } from '~/entities/story/ui/story-card';`
+- 슬라이스 안에서 새로 만든 것을 밖에서 써야 하면 그 슬라이스의 `index.ts`에 export를 추가한다.
+- 세그먼트 구성은 기존 슬라이스를 따른다: `ui`, `model`, `api`, `lib`, `constants`, `repositories`.
+- 파일명은 kebab-case를 쓴다 (`story-card.tsx`, `story-card.css.ts`).
+
+## 코드 스타일
+
+### 함수는 화살표 함수로 작성한다
+
+컴포넌트, 훅, 유틸 모두 `function` 선언 대신 화살표 함수를 쓴다.
+
+```ts
+// O
+export const formatDate = (date: Date) => { ... };
+
+export const StoryCard = ({ story }: StoryCardProps) => { ... };
+
+// X
+export function formatDate(date: Date) { ... }
+```
+
+React Router가 이름으로 찾는 라우트 모듈 export(`loader`, `action`, `meta`, default 컴포넌트 등)도 화살표 함수로 작성한다.
+
+```ts
+export const loader = async ({ request }: Route.LoaderArgs) => { ... };
+
+const StoriesPage = () => { ... };
+export default StoriesPage;
+```
+
+### 타입은 `interface` 대신 `type`으로 정의한다
+
+```ts
+// O
+type StoryCardProps = {
+  story: Story;
+};
+
+// X
+interface StoryCardProps {
+  story: Story;
+}
+```
+
+확장이 필요하면 intersection(`&`)을 쓴다.
+
+```ts
+type ButtonProps = ComponentProps<'button'> & {
+  variant: 'primary' | 'ghost';
+};
+```
+
+## Git
+
+### 브랜치
+
+기능 개발은 `integration`에서 `features/{이슈번호}` 브랜치를 따서 한다.
+
+```bash
+git switch integration
+git pull
+git switch -c features/17
+```
+
+브랜치를 처음 만들면 바로 원격과 sync를 맞춘다.
+
+```bash
+git push --set-upstream origin features/17
+```
+
+### 커밋 메시지
+
+형식은 `{head}: {설명} #{이슈번호}`이다.
+
+```
+feat: init get image #17
+fix: update user intro api #17
+```
+
+| Head               | 설명               |
+| ------------------ | ------------------ |
+| `feat`             | 기능 추가          |
+| `fix`              | 버그 수정          |
+| `design`           | 디자인             |
+| `!breaking change` | 큰 API 변경        |
+| `!hotfix`          | 급한 버그          |
+| `style`            | 코드 포맷 변경     |
+| `refactor`         | 리팩토링           |
+| `comment`          | 주석 추가          |
+| `docs`             | 문서 작성          |
+| `test`             | 테스트             |
+| `chore`            | 패키지 매니저 설정 |
+| `rename`           | 파일명 수정        |
+| `remove`           | 파일 삭제          |
