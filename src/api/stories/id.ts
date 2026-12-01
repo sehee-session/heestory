@@ -34,7 +34,7 @@ export const action = async ({
     );
   }
 
-  requireAuth(request, context);
+  const authUser = requireAuth(request, context);
 
   const supabase = context.get(supabaseContext);
 
@@ -64,6 +64,23 @@ export const action = async ({
     apiKey: env.SUPABASE_PUBLISHABLE_KEY,
     accessToken: session.access_token,
   });
+
+  // 수정·삭제 전에 글이 있는지, 내 글인지 확인해서 404/403으로 구분한다
+  const story = await storyRepository.getStoryById(id);
+
+  if (!story) {
+    return data(
+      { error: STORY_ERROR.NOT_FOUND.message },
+      { status: STORY_ERROR.NOT_FOUND.status },
+    );
+  }
+
+  if (story.user_key !== authUser.id) {
+    return data(
+      { error: COMMON_ERROR.FORBIDDEN.message },
+      { status: COMMON_ERROR.FORBIDDEN.status },
+    );
+  }
 
   if (request.method === 'DELETE') {
     const result = await storyRepository.deleteStory(id);
@@ -98,7 +115,12 @@ export const action = async ({
     );
   }
 
-  const result = await storyRepository.updateStory(parsed.data);
+  // body의 id·userKey는 믿지 않고, 확인을 마친 주소의 id와 로그인 사용자로 수정한다
+  const result = await storyRepository.updateStory({
+    ...parsed.data,
+    id,
+    userKey: authUser.id,
+  });
 
   if (!result?.id) {
     return data(

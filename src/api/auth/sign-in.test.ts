@@ -76,15 +76,16 @@ describe('POST /api/auth/sign-in', () => {
     });
   });
 
-  it('JSON이 아닌 body는 500(OAuth 실패)으로 처리한다', async () => {
+  it('JSON이 아닌 body는 400', async () => {
     const result = await toRouteResult(
       await run(new Request(ENDPOINT, { method: 'POST', body: 'x' })),
     );
 
     expect(result).toMatchObject({
-      status: 500,
-      body: { error: 'OAuth 인증에 실패했습니다.' },
+      status: 400,
+      body: { error: '잘못된 요청입니다.' },
     });
+    expect(supabase!.auth.signInWithOAuth).not.toHaveBeenCalled();
   });
 
   it('returnTo가 없으면 400', async () => {
