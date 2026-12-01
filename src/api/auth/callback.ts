@@ -1,5 +1,5 @@
 import { redirect } from 'react-router';
-import { createUserRepository } from '~/entities/user';
+import { createUserRepository } from '~/entities/user/index.server';
 import { PATHS } from '~/shared/constants';
 import { cloudflareContext } from '~/shared/lib/cloudflare';
 import { getSafeReturnTo } from '~/shared/lib/safe-return-to';

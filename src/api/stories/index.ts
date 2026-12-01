@@ -1,9 +1,6 @@
 import { data } from 'react-router';
-import {
-  createStoryRepository,
-  createStorySchema,
-  STORY_ERROR,
-} from '~/entities/story';
+import { createStorySchema, STORY_ERROR } from '~/entities/story';
+import { createStoryRepository } from '~/entities/story/index.server';
 import { requireAuth } from '~/shared/auth';
 import { COMMON_ERROR } from '~/shared/constants';
 import { cloudflareContext } from '~/shared/lib';

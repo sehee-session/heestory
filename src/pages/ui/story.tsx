@@ -1,10 +1,10 @@
 import { data, useLoaderData, useRouteLoaderData } from 'react-router';
 import {
-  createStoryRepository,
   STORY_ERROR,
   StoryDetail,
   storyResponseAdapter,
 } from '~/entities/story';
+import { createStoryRepository } from '~/entities/story/index.server';
 import { UserInfo } from '~/entities/user';
 import { SignOutForm } from '~/features/sign-out';
 import { DeleteStoryButton } from '~/features/delete-story';

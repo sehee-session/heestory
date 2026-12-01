@@ -1,9 +1,7 @@
-import type { StoryAuthor } from '~/entities/story';
+import type { User } from '../model/entity';
 import * as styles from './user-info.css';
 
-type UserInfoProps = Partial<
-  Pick<StoryAuthor, 'username' | 'avatarUrl' | 'intro'>
->;
+type UserInfoProps = Partial<Pick<User, 'username' | 'avatarUrl' | 'intro'>>;
 
 export const UserInfo = ({
   username,

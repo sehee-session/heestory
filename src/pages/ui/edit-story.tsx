@@ -1,7 +1,6 @@
 import { useForm } from '@tanstack/react-form';
 import { data, useLoaderData, useNavigate } from 'react-router';
 import {
-  createStoryRepository,
   STORY_ERROR,
   STORY_TOAST_MESSAGE,
   StoryDetail,
@@ -9,6 +8,7 @@ import {
   storyResponseAdapter,
   useEditStory,
 } from '~/entities/story';
+import { createStoryRepository } from '~/entities/story/index.server';
 import { requireAuth } from '~/shared/auth';
 import { COMMON_ERROR } from '~/shared/constants';
 import { PATHS } from '~/shared/constants/paths';

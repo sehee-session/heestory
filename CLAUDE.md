@@ -24,6 +24,9 @@
   - O `import { StoryCard } from '~/entities/story';`
   - X `import { StoryCard } from '~/entities/story/ui/story-card';`
 - 슬라이스 안에서 새로 만든 것을 밖에서 써야 하면 그 슬라이스의 `index.ts`에 export를 추가한다.
+- **서버 전용 코드(`repositories` 등)는 `index.ts`가 아니라 `index.server.ts`로 내보낸다.** loader/action과 `src/api`에서만 import한다. React Router가 `.server` 모듈을 클라이언트 번들에서 제외해서, GraphQL 쿼리 같은 서버 코드가 브라우저로 나가지 않는다.
+  - O `import { createStoryRepository } from '~/entities/story/index.server';`
+  - X `index.ts`에서 `repositories`를 export
 - 세그먼트 구성은 기존 슬라이스를 따른다: `ui`, `model`, `api`, `lib`, `constants`, `repositories`.
 - 파일명은 kebab-case를 쓴다 (`story-card.tsx`, `story-card.css.ts`).
 
