@@ -11,7 +11,7 @@ import { createUserRepository } from '~/server/user/repository.server';
 import { WithdrawalForm } from '~/features/withdrawal';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR, PATHS } from '~/shared/constants';
-import { cloudflareContext } from '~/server/cloudflare/context.server';
+import { createPublicRepository } from '~/server/supabase/repository.server';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';
@@ -26,12 +26,7 @@ export const loader = async ({
   // 비로그인이면 사용자 조회 전에 로그인 페이지로 보낸다
   const authUser = requireAuth(request, context);
 
-  const { env } = context.get(cloudflareContext);
-
-  const userRepository = createUserRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-  });
+  const userRepository = createPublicRepository(context, createUserRepository);
 
   const { username } = params;
 

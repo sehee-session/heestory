@@ -27,7 +27,7 @@
 | --- | --- |
 | `story`, `user` | 도메인별 repository, GraphQL 쿼리(`gql/`) |
 | `auth` | 로그인 사용자 context(`authUserContext`), loader/action 인증 가드(`requireAuth`, `requireGuest`) |
-| `supabase` | Supabase 서버 클라이언트 context, 세션 쿠키를 처리하는 미들웨어 |
+| `supabase` | Supabase 서버 클라이언트 context, 세션 쿠키를 처리하는 미들웨어, repository 생성 헬퍼 |
 | `cloudflare` | Worker `env`·`ctx` context |
 | `color-mode` | color-mode 쿠키 |
 | `route-test-utils.ts` | 라우트·loader 테스트용 context, mock 헬퍼 |
@@ -37,6 +37,7 @@
   - O `import { createStoryRepository } from '~/server/story/repository.server';`
 - GraphQL 쿼리는 도메인 폴더의 `gql/`에 쿼리 하나당 파일 하나로 둔다. 파일명은 `{동작}-{대상}.ts`, 상수명은 `{동작}_{대상}_GQL`로 짓는다.
   - O `server/story/gql/delete-story.ts` → `export const DELETE_STORY_GQL`
+- repository는 직접 만들지 않고 헬퍼로 만든다. 공개 데이터 조회는 `createPublicRepository(context, createStoryRepository)`, 로그인 사용자 권한(RLS)이 필요하면 `await createSessionRepository(context, createStoryRepository)`를 쓴다. 세션이 없으면 헬퍼가 401 Response를 throw한다.
 - 프론트와 서버가 같이 쓰는 타입·스키마·상수는 FSD 쪽(`entities`, 도메인과 무관하면 `shared/constants`)에 두고, 서버 코드는 public API(`~/entities/story`, `~/shared/constants`)로 import한다.
 
 ### 규칙

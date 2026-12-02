@@ -3,7 +3,7 @@ import { USER_ERROR, UserInfo, userResponseAdapter } from '~/entities/user';
 import { createUserRepository } from '~/server/user/repository.server';
 import { SignOutForm } from '~/features/sign-out';
 import { PATHS } from '~/shared/constants/paths';
-import { cloudflareContext } from '~/server/cloudflare/context.server';
+import { createPublicRepository } from '~/server/supabase/repository.server';
 import { Button } from '~/shared/ui';
 import { Icon } from '~/shared/ui/icon';
 import { Header } from '~/widgets/header';
@@ -21,12 +21,7 @@ export const meta = ({ params }: Route.MetaArgs) => [
 ];
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
-  const { env } = context.get(cloudflareContext);
-
-  const userRepository = createUserRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-  });
+  const userRepository = createPublicRepository(context, createUserRepository);
 
   const { username } = params;
 

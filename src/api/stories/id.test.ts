@@ -98,8 +98,8 @@ describe('/api/stories/:id', () => {
     it('supabase context가 없으면 500', async () => {
       supabase = null;
 
-      const result = await toRouteResult(
-        await run(jsonRequest(ENDPOINT, 'DELETE')),
+      const result = await catchRouteResult(() =>
+        run(jsonRequest(ENDPOINT, 'DELETE')),
       );
 
       expect(result.status).toBe(500);
@@ -111,8 +111,8 @@ describe('/api/stories/:id', () => {
         error: new Error('expired'),
       });
 
-      const result = await toRouteResult(
-        await run(jsonRequest(ENDPOINT, 'DELETE')),
+      const result = await catchRouteResult(() =>
+        run(jsonRequest(ENDPOINT, 'DELETE')),
       );
 
       expect(result.status).toBe(401);

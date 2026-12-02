@@ -1,7 +1,7 @@
 import { data } from 'react-router';
 import { USER_ERROR } from '~/entities/user';
 import { createUserRepository } from '~/server/user/repository.server';
-import { cloudflareContext } from '~/server/cloudflare/context.server';
+import { createPublicRepository } from '~/server/supabase/repository.server';
 import type { Route } from './+types';
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
@@ -14,12 +14,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
     });
   }
 
-  const { env } = context.get(cloudflareContext);
-
-  const userRepository = createUserRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-  });
+  const userRepository = createPublicRepository(context, createUserRepository);
 
   const user = await userRepository.fetchUser(username);
 
