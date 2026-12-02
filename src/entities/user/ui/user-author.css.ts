@@ -5,10 +5,8 @@ export const author = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: vars.spacing.sm,
-  width: '100%',
   color: vars.color.text,
   textDecoration: 'none',
-  padding: vars.spacing.md,
 });
 
 export const avatar = style({

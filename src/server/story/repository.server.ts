@@ -65,7 +65,6 @@ export const createStoryRepository = createRepository((request) => ({
     thumbnailUrl,
     userKey,
   }: UpdateStorySchema) => {
-    // thumbnailUrl이 undefined면 set에 넣지 않아서 기존 썸네일을 유지하고, null이면 지운다
     const set = {
       title,
       content,

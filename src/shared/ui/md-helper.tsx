@@ -39,7 +39,7 @@ export const MarkdownHelper = ({
   };
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} role="toolbar" aria-label="서식">
       <div className={styles.group}>
         <select
           className={styles.headingSelect}

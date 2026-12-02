@@ -34,7 +34,7 @@ export const Confirm = ({
       await onConfirm();
       setOpen(false);
     } catch {
-      // 실패 안내(토스트 등)는 onConfirm 쪽에서 처리한다. 다이얼로그는 열어 둬서 다시 시도할 수 있게 한다.
+      // 실패 안내는 onConfirm 쪽에서 하고, 다이얼로그는 열어 둬서 다시 시도하게 한다
     } finally {
       setIsPending(false);
     }

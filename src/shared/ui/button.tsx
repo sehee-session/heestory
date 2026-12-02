@@ -5,35 +5,44 @@ import { buttonVariants } from './button.css';
 
 type ButtonVariant = keyof typeof buttonVariants;
 
-type ButtonProps = Omit<
-  React.ComponentProps<typeof BaseButton>,
-  'className' | 'render'
-> & {
+type StyleProps = {
   variant?: ButtonVariant;
   className?: string;
-  to?: React.ComponentProps<typeof Link>['to'];
 };
 
-export const Button = ({
-  variant = 'primary',
-  className,
-  to,
-  ...props
-}: ButtonProps) => {
-  const mergedClassName = [buttonVariants[variant], className]
-    .filter(Boolean)
-    .join(' ');
+type NativeButtonProps = Omit<
+  React.ComponentProps<typeof BaseButton>,
+  'className' | 'render'
+> &
+  StyleProps & {
+    to?: never;
+  };
 
-  if (to) {
+type LinkButtonProps = Omit<React.ComponentProps<typeof Link>, 'className'> &
+  StyleProps & {
+    to: React.ComponentProps<typeof Link>['to'];
+  };
+
+type ButtonProps = NativeButtonProps | LinkButtonProps;
+
+const mergeClassName = (variant: ButtonVariant, className?: string) =>
+  [buttonVariants[variant], className].filter(Boolean).join(' ');
+
+export const Button = (props: ButtonProps) => {
+  if (props.to !== undefined) {
+    const { variant = 'primary', className, ...linkProps } = props;
+
     return (
-      <BaseButton
-        {...props}
-        render={<Link to={to} />}
-        nativeButton={false}
-        className={mergedClassName}
-      />
+      <Link {...linkProps} className={mergeClassName(variant, className)} />
     );
   }
 
-  return <BaseButton {...props} className={mergedClassName} />;
+  const { variant = 'primary', className, ...buttonProps } = props;
+
+  return (
+    <BaseButton
+      {...buttonProps}
+      className={mergeClassName(variant, className)}
+    />
+  );
 };

@@ -30,9 +30,9 @@ const TestStoryForm = ({
   );
 };
 
-const getTitle = () => screen.getByPlaceholderText('Title');
+const getTitle = () => screen.getByPlaceholderText('제목');
 const getContent = () =>
-  screen.getByPlaceholderText<HTMLTextAreaElement>('Tell your story...');
+  screen.getByPlaceholderText<HTMLTextAreaElement>('이야기를 들려주세요');
 
 describe('StoryForm', () => {
   it('thumbnail을 넘기면 폼 맨 위에 보여준다', () => {
@@ -76,9 +76,33 @@ describe('StoryForm', () => {
     const user = userEvent.setup();
     render(<TestStoryForm />);
 
-    await user.click(screen.getByRole('button', { name: 'Bold' }));
+    await user.click(screen.getByRole('button', { name: '굵게' }));
 
     expect(getContent()).toHaveValue('**text**');
+  });
+
+  it('제목 입력칸 이름은 "제목"이다', () => {
+    render(<TestStoryForm />);
+
+    expect(screen.getByRole('textbox', { name: '제목' })).toBe(getTitle());
+  });
+
+  it('본문 입력칸 이름은 "본문"이고 서식 도구 글자가 섞이지 않는다', () => {
+    render(<TestStoryForm />);
+
+    const content = screen.getByRole('textbox', { name: '본문' });
+    expect(content).toBe(getContent());
+    // 도구 모음을 label로 감싸면 버튼·select 글자가 입력칸 이름에 섞인다
+    expect(content.closest('label')).toBeNull();
+  });
+
+  it('서식 도구는 이름 있는 toolbar로 묶는다', () => {
+    render(<TestStoryForm />);
+
+    const toolbar = screen.getByRole('toolbar', { name: '서식' });
+    expect(toolbar).toContainElement(
+      screen.getByRole('button', { name: '굵게' }),
+    );
   });
 
   it('목록에서 Enter를 누르면 다음 항목을 이어 준다', async () => {

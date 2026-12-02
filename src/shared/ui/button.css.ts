@@ -31,7 +31,6 @@ globalStyle(`${base} > svg`, {
   height: vars.size.md,
 });
 
-// 배경·테두리 없이 글자만 보이는 가벼운 버튼. 테두리를 투명하게 둬서 다른 변형과 높이를 맞춘다.
 const ghost = style({
   backgroundColor: 'transparent',
   color: vars.color.text,

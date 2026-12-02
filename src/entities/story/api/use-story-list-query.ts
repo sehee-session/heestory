@@ -5,7 +5,6 @@ import { storyResponseAdapter } from '../lib/story-response-adapter';
 import { storyQueryKeys } from '../model/query-keys';
 import type { StoryResponse } from '../model/response';
 
-// 서버(`/api/stories/list`) 기본값과 같은 값. 서버 최대값은 12다.
 const PAGE_SIZE = 10;
 
 export const useStoryListQuery = ({ userKey }: { userKey?: string }) =>
@@ -35,7 +34,6 @@ export const useStoryListQuery = ({ userKey }: { userKey?: string }) =>
       lastPage.hasNextPage && lastPage.nextCursor
         ? lastPage.nextCursor
         : undefined,
-    // with adapter
     select: (data) => ({
       pages: data.pages.map((page) => ({
         ...page,

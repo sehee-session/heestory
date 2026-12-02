@@ -39,7 +39,7 @@ describe('MarkdownToc', () => {
   it('heading 링크를 레벨에 맞는 들여쓰기로 보여준다', () => {
     render(<MarkdownToc content={content} />);
 
-    const nav = screen.getByRole('navigation', { name: 'Table of contents' });
+    const nav = screen.getByRole('navigation', { name: '목차' });
     expect(nav).toBeInTheDocument();
 
     const links = screen.getAllByRole('link');

@@ -14,14 +14,11 @@ const getBaseConfig = (context: Context) => {
   return { url: env.SUPABASE_URL, apiKey: env.SUPABASE_PUBLISHABLE_KEY };
 };
 
-// 비로그인으로 조회하는 repository. 공개 데이터만 읽을 수 있다.
 export const createPublicRepository = <T>(
   context: Context,
   createRepository: CreateRepository<T>,
 ) => createRepository(getBaseConfig(context));
 
-// 로그인 사용자의 access token을 붙인 repository. Supabase RLS가 이 사용자로 적용된다.
-// 세션을 확인할 수 없으면 에러 Response를 throw한다 (resource route는 그대로 응답으로 돌려준다).
 export const createSessionRepository = async <T>(
   context: Context,
   createRepository: CreateRepository<T>,

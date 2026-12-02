@@ -54,10 +54,13 @@ export const InfiniteStoryList = ({
     >
       {stories.map((story) => (
         <article key={story.id}>
-          <StoryCard {...story} />
-          {showAuthor && story.userProfiles && (
-            <UserAuthor {...story.userProfiles} />
-          )}
+          <StoryCard
+            {...story}
+            author={
+              showAuthor &&
+              story.userProfiles && <UserAuthor {...story.userProfiles} />
+            }
+          />
         </article>
       ))}
 

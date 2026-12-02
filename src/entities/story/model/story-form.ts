@@ -4,7 +4,6 @@ import type {
   ReactFormExtendedApi,
 } from '@tanstack/react-form';
 
-// thumbnailUrl: 업로드 API가 돌려준 주소, 없으면 null
 export type StoryFormValues = {
   title: string;
   content: string;

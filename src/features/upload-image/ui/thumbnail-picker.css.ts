@@ -7,7 +7,6 @@ export const picker = style({
   gap: vars.spacing.sm,
 });
 
-// 파일 선택 창은 버튼으로 연다. input은 보이지 않게 두되 스크린 리더와 테스트에서는 찾을 수 있게 한다.
 export const input = style({
   position: 'absolute',
   width: 1,
@@ -20,7 +19,6 @@ export const input = style({
   border: 0,
 });
 
-// 비어 있을 때와 업로드 중일 때는 낮은 띠로 보여줘서 제목·본문 자리를 덜 차지한다
 const placeholder = style({
   display: 'flex',
   alignItems: 'center',
@@ -53,7 +51,6 @@ export const empty = style([
   },
 ]);
 
-// 썸네일이 있을 때는 목록·상세 썸네일(StoryThumbnail)과 같은 16:10 비율로 보여준다
 export const image = style({
   display: 'block',
   width: '100%',

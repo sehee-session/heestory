@@ -32,7 +32,6 @@ import {
 } from 'lucide-react';
 
 const ICON_LIST = {
-  // General icons
   signOut: LogOutIcon,
   preview: EyeIcon,
   save: SaveIcon,
@@ -49,11 +48,9 @@ const ICON_LIST = {
 
   withdrawal: UserXIcon,
 
-  // api status icon
   error: CircleAlertIcon,
   empty: FileTextIcon,
 
-  // Markdown icons
   copy: ClipboardIcon,
   copy_success: ClipboardCheckIcon,
   bold: BoldIcon,
@@ -65,7 +62,6 @@ const ICON_LIST = {
   lineThrough: StrikethroughIcon,
   table: TableIcon,
 
-  // toast icons
   toast_success: CheckCircle2Icon,
   toast_error: CircleAlertIcon,
   toast_info: InfoIcon,

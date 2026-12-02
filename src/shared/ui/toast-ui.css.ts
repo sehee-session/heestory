@@ -46,7 +46,6 @@ export const viewport = style({
   pointerEvents: 'none',
 });
 
-// 겹쳐진 토스트 간격
 globalStyle(`${viewport} > * + *`, {
   marginTop: `calc(${vars.size['3xl']} * -1)`,
 });

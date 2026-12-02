@@ -30,7 +30,6 @@ globalStyle(
   },
 );
 
-// Heading
 globalStyle(`${root} h1`, {
   fontSize: vars.fontSize['3xl'],
 });
@@ -55,12 +54,10 @@ globalStyle(`${root} h6`, {
   fontSize: vars.fontSize.sm,
 });
 
-// Paragraph
 globalStyle(`${root} p`, {
   fontSize: vars.fontSize.sm,
 });
 
-// Text Formatting
 globalStyle(`${root} strong`, {
   fontWeight: vars.fontWeight.bold,
 });
@@ -71,13 +68,10 @@ globalStyle(`${root} del`, {
   textDecoration: 'line-through',
 });
 
-// Link
 globalStyle(`${root} a`, {});
 globalStyle(`${root} a:hover`, {});
 globalStyle(`${root} a:focus-visible`, {});
 
-// List
-// List
 globalStyle(`${root} ul, ${root} ol`, {
   paddingLeft: vars.spacing.md,
   margin: 0,
@@ -122,7 +116,6 @@ globalStyle(`${root} ol > li::before`, {
   color: vars.color.accent,
 });
 
-// Blockquote
 globalStyle(`${root} blockquote`, {
   padding: vars.spacing.md,
   borderRight: 1,
@@ -139,7 +132,6 @@ globalStyle(`${root} blockquote p`, {
   margin: vars.spacing.sm,
 });
 
-// Code
 globalStyle(`${root} pre`, {
   padding: vars.size.lg,
   borderRadius: vars.radius.md,
@@ -159,14 +151,12 @@ globalStyle(`${root} :not(pre) > code`, {
 
 globalStyle(`${root} .hljs`, {});
 
-// Image
 globalStyle(`${root} img`, {
   display: 'block',
   maxWidth: '100%',
   height: 'auto',
 });
 
-// Table
 globalStyle(`${root} table`, {
   width: '100%',
   overflowX: 'auto',
@@ -205,7 +195,6 @@ globalStyle(`${root} th`, {
   backgroundColor: vars.color.white,
 });
 
-// Horizontal Rule
 globalStyle(`${root} hr`, {
   border: 0,
   borderTop: `1px solid ${vars.color.border}`,
@@ -213,7 +202,6 @@ globalStyle(`${root} hr`, {
   marginBottom: vars.spacing.xl,
 });
 
-// Footnote
 globalStyle(`${root} sup`, {
   fontSize: vars.fontSize.xs,
   lineHeight: 1,
