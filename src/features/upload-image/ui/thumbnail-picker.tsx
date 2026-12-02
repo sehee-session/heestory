@@ -52,12 +52,12 @@ export const ThumbnailPicker = ({ value, onChange }: ThumbnailPickerProps) => {
         <>
           <img className={styles.image} src={value} alt="썸네일 미리보기" />
           <div className={styles.actions}>
-            <Button type="button" variant="secondary" onClick={openFileDialog}>
+            <Button type="button" variant="ghost" onClick={openFileDialog}>
               바꾸기
             </Button>
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               onClick={() => onChange(null)}
             >
               지우기
