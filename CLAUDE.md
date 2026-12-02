@@ -2,7 +2,7 @@
 
 ## 아키텍처: FSD (Feature-Sliced Design)
 
-모든 코드는 FSD 레이어 구조를 따른다. 소스 루트는 `src/`이고, import 별칭은 `~/*` → `src/*`이다.
+프론트엔드 코드는 FSD 레이어 구조를 따른다. 서버 전용 코드는 FSD 밖(`src/server`, `src/api`)에 둔다. 소스 루트는 `src/`이고, import 별칭은 `~/*` → `src/*`이다.
 
 ### 레이어 (위 → 아래)
 
@@ -11,10 +11,22 @@
 | `pages` | 라우트에 연결되는 화면. 위젯·피처를 조합한다 | `pages/ui/stories.tsx` |
 | `widgets` | 여러 피처·엔티티를 조합한 독립적인 UI 블록 | `widgets/header`, `story-list` |
 | `features` | 사용자 행동 단위 기능. 슬라이스 이름은 행동(동사-명사)으로 짓는다 | `features/sign-in`, `sign-out`, `withdrawal`, `delete-story` |
-| `entities` | 도메인 엔티티 (모델, 레포지토리, 쿼리 훅, 엔티티 UI) | `entities/story`, `user` |
+| `entities` | 도메인 엔티티 (모델·타입·스키마, 쿼리 훅, 엔티티 UI) | `entities/story`, `user` |
 | `shared` | 도메인과 무관한 공용 코드 (UI 키트, lib, 설정, 프로바이더) | `shared/ui`, `shared/lib` |
 
-- `src/api/`는 React Router 리소스 라우트(서버 엔드포인트)이며 FSD 레이어 밖에 있다. 라우트 등록은 `src/routes.ts`에서 한다.
+### FSD 밖 (서버)
+
+| 폴더 | 역할 | 예시 |
+| --- | --- | --- |
+| `src/api` | React Router 리소스 라우트(서버 엔드포인트). 라우트 등록은 `src/routes.ts`에서 한다 | `api/stories/id.ts` |
+| `src/server` | 서버 전용 도메인 코드. 도메인별 폴더에 repository, GraphQL 쿼리를 둔다 | `server/story/repository.server.ts` |
+
+- `src/server`는 `src/api`와 `pages`의 loader/action에서만 import한다. 컴포넌트·훅 등 클라이언트 코드에서는 import하지 않는다.
+- `src/server`에서 외부로 쓰이는 파일은 이름에 `.server`를 붙인다. React Router가 `.server` 모듈을 클라이언트 번들에서 제외해서, GraphQL 쿼리 같은 서버 코드가 브라우저로 나가지 않는다.
+  - O `import { createStoryRepository } from '~/server/story/repository.server';`
+- GraphQL 쿼리는 도메인 폴더의 `gql/`에 쿼리 하나당 파일 하나로 둔다. 파일명은 `{동작}-{대상}.ts`, 상수명은 `{동작}_{대상}_GQL`로 짓는다.
+  - O `server/story/gql/delete-story.ts` → `export const DELETE_STORY_GQL`
+- 프론트와 서버가 같이 쓰는 타입·스키마·에러 상수는 `entities`에 두고, 서버 코드는 public API(`~/entities/story`)로 import한다.
 
 ### 규칙
 
@@ -24,10 +36,8 @@
   - O `import { StoryCard } from '~/entities/story';`
   - X `import { StoryCard } from '~/entities/story/ui/story-card';`
 - 슬라이스 안에서 새로 만든 것을 밖에서 써야 하면 그 슬라이스의 `index.ts`에 export를 추가한다.
-- **서버 전용 코드(`repositories` 등)는 `index.ts`가 아니라 `index.server.ts`로 내보낸다.** loader/action과 `src/api`에서만 import한다. React Router가 `.server` 모듈을 클라이언트 번들에서 제외해서, GraphQL 쿼리 같은 서버 코드가 브라우저로 나가지 않는다.
-  - O `import { createStoryRepository } from '~/entities/story/index.server';`
-  - X `index.ts`에서 `repositories`를 export
-- 세그먼트 구성은 기존 슬라이스를 따른다: `ui`, `model`, `api`, `lib`, `constants`, `repositories`.
+- FSD 레이어 안에는 서버 전용 코드(repository, GraphQL 쿼리 등)를 두지 않는다. `src/server`에 둔다.
+- 세그먼트 구성은 기존 슬라이스를 따른다: `ui`, `model`, `api`, `lib`, `constants`.
 - 파일명은 kebab-case를 쓴다 (`story-card.tsx`, `story-card.css.ts`).
 
 ## 코드 스타일

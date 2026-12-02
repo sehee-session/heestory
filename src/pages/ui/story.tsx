@@ -4,7 +4,7 @@ import {
   StoryDetail,
   storyResponseAdapter,
 } from '~/entities/story';
-import { createStoryRepository } from '~/entities/story/index.server';
+import { createStoryRepository } from '~/server/story/repository.server';
 import { UserInfo } from '~/entities/user';
 import { SignOutForm } from '~/features/sign-out';
 import { DeleteStoryButton } from '~/features/delete-story';

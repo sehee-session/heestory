@@ -7,7 +7,7 @@ import {
   USER_TOAST_MESSAGE,
   userResponseAdapter,
 } from '~/entities/user';
-import { createUserRepository } from '~/entities/user/index.server';
+import { createUserRepository } from '~/server/user/repository.server';
 import { WithdrawalForm } from '~/features/withdrawal';
 import { requireAuth } from '~/shared/auth';
 import { COMMON_ERROR, PATHS } from '~/shared/constants';

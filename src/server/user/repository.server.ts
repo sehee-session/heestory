@@ -1,8 +1,8 @@
 import { createRepository } from '~/shared/api';
-import type { UserResponse } from '../model/response';
-import { FETCH_USER_BY_USERNAME_GQL } from './fetch-user-gql';
-import { SYNC_USER_PROFILE_GQL } from './sync-profile-gql';
-import { UPDATE_USER_INTRO_GQL } from './update-user-intro-gql';
+import type { UserResponse } from '~/entities/user';
+import { FETCH_USER_GQL } from './gql/fetch-user';
+import { SYNC_USER_PROFILE_GQL } from './gql/sync-user-profile';
+import { UPDATE_USER_INTRO_GQL } from './gql/update-user-intro';
 
 export const createUserRepository = createRepository((request) => ({
   syncUserProfile: async (params: {
@@ -23,7 +23,7 @@ export const createUserRepository = createRepository((request) => ({
       user_profilesCollection: {
         edges: { node: UserResponse }[];
       } | null;
-    }>(FETCH_USER_BY_USERNAME_GQL, { filter: { username: { eq: username } } });
+    }>(FETCH_USER_GQL, { filter: { username: { eq: username } } });
 
     return result.user_profilesCollection?.edges?.at(0)?.node;
   },

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createStoryRepository } from '~/entities/story/index.server';
+import { createStoryRepository } from '~/server/story/repository.server';
 import type { StoryResponse } from '~/entities/story/model/response';
 import type { AuthUser } from '~/shared/auth';
 import {
@@ -16,7 +16,7 @@ import { loader as editStoryLoader } from './edit-story';
 import { loader as storyLoader } from './story';
 import { loader as writeStoryLoader } from './write-story';
 
-vi.mock('~/entities/story/index.server', () => ({
+vi.mock('~/server/story/repository.server', () => ({
   createStoryRepository: vi.fn(),
 }));
 

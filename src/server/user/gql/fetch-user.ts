@@ -1,6 +1,6 @@
 import { gql } from 'graphql-request';
 
-export const FETCH_USER_BY_USERNAME_GQL = gql`
+export const FETCH_USER_GQL = gql`
   query FetchUserByUsername($filter: UserProfilesFilter) {
     user_profilesCollection(filter: $filter) {
       edges {

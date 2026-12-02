@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CREATE_STORY_GQL } from './create-story-gql';
-import { DELETE_STORY } from './delete-story.gql';
-import { GET_STORY_GQL } from './fetch-story-gql';
-import { GET_STORY_LIST_GQL } from './fetch-story-list-gql';
-import { createStoryRepository } from './repository';
-import { UPDATE_STORY_GQL } from './update-story-gql';
+import { CREATE_STORY_GQL } from './gql/create-story';
+import { DELETE_STORY_GQL } from './gql/delete-story';
+import { FETCH_STORY_GQL } from './gql/fetch-story';
+import { FETCH_STORY_LIST_GQL } from './gql/fetch-story-list';
+import { createStoryRepository } from './repository.server';
+import { UPDATE_STORY_GQL } from './gql/update-story';
 
 const { requestMock } = vi.hoisted(() => ({ requestMock: vi.fn() }));
 
@@ -34,7 +34,7 @@ describe('createStoryRepository', () => {
       });
 
       await expect(repository().getStoryById('1')).resolves.toEqual(node('1'));
-      expect(requestMock).toHaveBeenCalledWith(GET_STORY_GQL, { id: '1' });
+      expect(requestMock).toHaveBeenCalledWith(FETCH_STORY_GQL, { id: '1' });
     });
 
     it.each([
@@ -63,7 +63,7 @@ describe('createStoryRepository', () => {
         nextCursor: 'cursor-2',
         hasNextPage: true,
       });
-      expect(requestMock).toHaveBeenCalledWith(GET_STORY_LIST_GQL, {
+      expect(requestMock).toHaveBeenCalledWith(FETCH_STORY_LIST_GQL, {
         first: 10,
         after: null,
         filter: null,
@@ -75,7 +75,7 @@ describe('createStoryRepository', () => {
 
       await repository().getStoryList({ first: 2, after: 'c1', userKey: 'u1' });
 
-      expect(requestMock).toHaveBeenCalledWith(GET_STORY_LIST_GQL, {
+      expect(requestMock).toHaveBeenCalledWith(FETCH_STORY_LIST_GQL, {
         first: 2,
         after: 'c1',
         filter: { user_key: { eq: 'u1' } },
@@ -127,7 +127,7 @@ describe('createStoryRepository', () => {
       await expect(repository().deleteStory('1')).resolves.toEqual({
         id: '1',
       });
-      expect(requestMock).toHaveBeenCalledWith(DELETE_STORY, { id: '1' });
+      expect(requestMock).toHaveBeenCalledWith(DELETE_STORY_GQL, { id: '1' });
     });
 
     it('삭제된 레코드가 없으면 null을 돌려준다', async () => {

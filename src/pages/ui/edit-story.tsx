@@ -8,7 +8,7 @@ import {
   storyResponseAdapter,
   useEditStory,
 } from '~/entities/story';
-import { createStoryRepository } from '~/entities/story/index.server';
+import { createStoryRepository } from '~/server/story/repository.server';
 import { requireAuth } from '~/shared/auth';
 import { COMMON_ERROR } from '~/shared/constants';
 import { PATHS } from '~/shared/constants/paths';

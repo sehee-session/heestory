@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createUserRepository } from '~/entities/user/index.server';
+import { createUserRepository } from '~/server/user/repository.server';
 import type { AuthUser } from '~/shared/auth';
 import {
   catchRouteResult,
@@ -17,7 +17,7 @@ import {
 
 import { action } from './id';
 
-vi.mock('~/entities/user/index.server', () => ({
+vi.mock('~/server/user/repository.server', () => ({
   createUserRepository: vi.fn(),
 }));
 
