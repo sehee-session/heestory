@@ -8,13 +8,15 @@ export const SignOutForm = () => {
   const mutation = useSignOut();
   const navigate = useNavigate();
 
-  // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-  const onSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    mutation.mutate(undefined, {
-      onSuccess: (result) => navigate(result.returnUrl),
-    });
+    try {
+      const result = await mutation.mutateAsync();
+      navigate(result.returnUrl);
+    } catch {
+      // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+    }
   };
 
   if (!isAuthenticated) return null;

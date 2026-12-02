@@ -11,25 +11,29 @@ type ThumbnailPickerProps = {
   onChange: (url: string | null) => void;
 };
 
-// 썸네일을 고르면 바로 업로드하고, 받은 주소를 onChange로 넘긴다.
-// 업로드에 실패하면 onChange를 부르지 않아서 기존 썸네일이 그대로 남는다.
 export const ThumbnailPicker = ({ value, onChange }: ThumbnailPickerProps) => {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const mutation = useUploadImage();
 
   const openFileDialog = () => inputRef.current?.click();
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0];
 
-    // 같은 파일을 다시 골라도 change가 일어나도록 비운다
     event.target.value = '';
 
     if (!file) {
       return;
     }
 
-    mutation.mutate(file, { onSuccess: ({ url }) => onChange(url) });
+    try {
+      const { url } = await mutation.mutateAsync(file);
+      onChange(url);
+    } catch {
+      // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+    }
   };
 
   return (

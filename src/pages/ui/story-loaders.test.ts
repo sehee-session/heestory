@@ -65,7 +65,9 @@ beforeEach(() => {
 
 describe('story 페이지 loader (/stories/:id)', () => {
   it('글을 조회해 Story 엔티티로 돌려준다 (비로그인도 가능)', async () => {
-    const { story } = await storyLoader(args({ url: '/stories/s1' }));
+    const { story, origin } = await storyLoader(args({ url: '/stories/s1' }));
+
+    expect(origin).toBe('https://heestory.test');
 
     expect(getStoryById).toHaveBeenCalledWith(STORY_ID);
     expect(createStoryRepository).toHaveBeenCalledWith({

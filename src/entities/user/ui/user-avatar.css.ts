@@ -1,14 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '~/shared/styles';
 
-export const author = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: vars.spacing.sm,
-  color: vars.color.text,
-  textDecoration: 'none',
-});
-
 export const avatar = style({
   width: vars.size.lg,
   height: vars.size.lg,

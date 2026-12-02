@@ -1,6 +1,12 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '~/shared/styles';
 
+export const root = style({
+  display: 'flex',
+  flexDirection: 'column',
+  width: '100%',
+});
+
 export const card = style({
   display: 'flex',
   flexDirection: 'column',
@@ -8,7 +14,6 @@ export const card = style({
   overflow: 'hidden',
   color: 'inherit',
   textDecoration: 'none',
-  transition: 'transform 150ms ease',
 
   selectors: {
     '&:focus-visible': {
@@ -46,8 +51,17 @@ export const summary = style({
   WebkitBoxOrient: 'vertical',
 });
 
-export const date = style({
+export const meta = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: vars.spacing.sm,
+  padding: `0 ${vars.spacing.md} ${vars.spacing.md}`,
   color: vars.color.textDim,
   fontSize: vars.fontSize.xs,
-  textAlign: 'end',
+});
+
+export const date = style({
+  marginLeft: 'auto',
+  color: vars.color.textDim,
+  fontSize: vars.fontSize.xs,
 });

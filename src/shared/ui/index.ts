@@ -14,3 +14,4 @@ export * from './spinner';
 export * from './tabs';
 export * from './textarea';
 export * from './toast-ui';
+export * from './visually-hidden';

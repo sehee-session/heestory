@@ -15,10 +15,10 @@ export const StatusUI = ({
   description,
   actions,
 }: ErrorPageProps) => (
-  <main className={styles.root}>
+  <div className={styles.root}>
     <Header text={code} />
 
-    <div className={styles.content}>
+    <main className={styles.content}>
       <section className={styles.message}>
         <span className={styles.code}>{code}</span>
         <h1 className={styles.heading}>{title}</h1>
@@ -29,11 +29,11 @@ export const StatusUI = ({
           {actions}
         </div>
       </section>
-    </div>
+    </main>
 
     <footer className={styles.footer}>
       <span>{code.replaceAll(' ', '_').toUpperCase()}</span>
       <span>KEEP BUILDING. KEEP SHARING.</span>
     </footer>
-  </main>
+  </div>
 );

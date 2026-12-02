@@ -30,7 +30,6 @@ export const action = handleApiError(
       createStoryRepository,
     );
 
-    // 수정·삭제 전에 글이 있는지, 내 글인지 확인해서 404/403으로 구분한다
     const owned = await getOwnedStory(storyRepository, {
       id,
       userId: authUser.id,
@@ -64,7 +63,6 @@ export const action = handleApiError(
       return errorResponse(STORY_ERROR.INVALID_INPUT);
     }
 
-    // body의 id·userKey는 믿지 않고, 확인을 마친 주소의 id와 로그인 사용자로 수정한다
     const result = await storyRepository.updateStory({
       ...parsed.data,
       id,

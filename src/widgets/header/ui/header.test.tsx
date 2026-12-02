@@ -3,6 +3,7 @@ import { createRoutesStub } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { Header } from './header';
+import * as styles from './header.css';
 
 // ColorModeToggle이 useFetcher를 쓰므로 data router 안에서 렌더링한다
 const renderHeader = (props: React.ComponentProps<typeof Header>) => {
@@ -17,9 +18,18 @@ describe('Header', () => {
   it('홈 링크와 현재 위치 텍스트를 보여준다', async () => {
     renderHeader({ text: 'stories' });
 
-    const home = await screen.findByRole('link', { name: '~/' });
+    const home = await screen.findByRole('link', { name: '홈' });
     expect(home).toHaveAttribute('href', '/');
+    expect(home).toHaveTextContent('~/');
     expect(home.parentElement).toHaveTextContent('~/stories');
+  });
+
+  it('홈 링크에 누르는 영역을 넓히는 스타일을 붙인다', async () => {
+    renderHeader({ text: 'stories' });
+
+    expect(await screen.findByRole('link', { name: '홈' })).toHaveClass(
+      styles.home,
+    );
   });
 
   it('색상 모드 토글을 항상 보여준다', async () => {

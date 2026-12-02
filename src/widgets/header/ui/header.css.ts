@@ -15,6 +15,16 @@ export const logo = style({
   letterSpacing: '-0.04em',
 });
 
+export const home = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minWidth: 24,
+  minHeight: 24,
+  padding: '0 3px',
+  margin: '0 -3px',
+});
+
 export const actions = style({
   display: 'flex',
   alignItems: 'center',

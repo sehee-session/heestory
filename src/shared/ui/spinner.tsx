@@ -6,6 +6,10 @@ type SpinnerProps = {
 
 export const Spinner = ({ size = 'lg' }: SpinnerProps) => {
   return (
-    <span className={styles.spinner[size]} role="status" aria-label="Loading" />
+    <span
+      className={styles.spinner[size]}
+      role="status"
+      aria-label="불러오는 중"
+    />
   );
 };

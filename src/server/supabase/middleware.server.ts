@@ -79,8 +79,6 @@ export const supabaseMiddleware: MiddlewareFunction<Response> = async (
     response.headers.set(key, value);
   }
 
-  // 로그인 사용자마다 다른 화면이나 로그인 쿠키를 새로 심는 응답은 브라우저·CDN에 저장되면 안 된다.
-  // 이미지처럼 응답이 직접 캐시를 정한 경우는, 쿠키를 심지 않을 때만 그 설정을 그대로 둔다.
   if (pendingCookies.length > 0 || !response.headers.has('Cache-Control')) {
     response.headers.set('Cache-Control', 'private, no-store');
   }

@@ -1,10 +1,9 @@
 import React from 'react';
 import { handleMarkdownEnter } from '~/shared/lib';
-import { Input, MarkdownHelper, Textarea } from '~/shared/ui';
+import { Input, MarkdownHelper, Textarea, VisuallyHidden } from '~/shared/ui';
 import type { StoryFormApi } from '../model/story-form';
 import * as styles from './story-form.css';
 
-// thumbnail: 폼 맨 위에 놓을 썸네일 선택 UI. 업로드는 feature라 entities가 직접 가져올 수 없어서 페이지가 넘겨준다.
 export const StoryForm = ({
   form,
   thumbnail,
@@ -21,8 +20,9 @@ export const StoryForm = ({
       <form.Field name="title">
         {(field) => (
           <label htmlFor={field.name}>
+            <VisuallyHidden>제목</VisuallyHidden>
             <Input
-              placeholder="Title"
+              placeholder="제목"
               id={field.name}
               name={field.name}
               value={field.state.value}
@@ -34,7 +34,7 @@ export const StoryForm = ({
       </form.Field>
       <form.Field name="content">
         {(field) => (
-          <label htmlFor={field.name}>
+          <div>
             <MarkdownHelper
               textareaRef={ref}
               onChangeTextarea={field.handleChange}
@@ -42,7 +42,8 @@ export const StoryForm = ({
             <Textarea
               ref={ref}
               rows={15}
-              placeholder="Tell your story..."
+              placeholder="이야기를 들려주세요"
+              aria-label="본문"
               id={field.name}
               name={field.name}
               value={field.state.value}
@@ -52,7 +53,7 @@ export const StoryForm = ({
                 handleMarkdownEnter(event, field.handleChange)
               }
             />
-          </label>
+          </div>
         )}
       </form.Field>
     </form>

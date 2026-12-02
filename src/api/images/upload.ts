@@ -18,7 +18,6 @@ export const action = handleApiError(
 
     const user = requireAuth(request, context);
 
-    // 본문을 읽기 전에 크기부터 확인해서 너무 큰 요청은 메모리에 올리지 않는다
     const contentLength = Number(request.headers.get('content-length') ?? 0);
 
     if (contentLength > IMAGE_UPLOAD.MAX_REQUEST_SIZE) {

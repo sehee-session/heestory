@@ -14,9 +14,23 @@ import { authUserContext } from '~/server/auth/context.server';
 import type { Route } from './+types/root';
 import { StatusUI } from './pages';
 import { getColorMode } from '~/server/color-mode/cookie.server';
+import { SITE_NAME } from './shared/constants';
+import { pageTitle } from './shared/lib';
 import { ReactQueryProvider } from './shared/provider';
 import './shared/styles';
 import { ToastProvider } from './shared/ui';
+
+export const meta = ({ error }: Route.MetaArgs) => {
+  if (!error) return [{ title: SITE_NAME }];
+
+  return [
+    {
+      title: pageTitle(
+        isRouteErrorResponse(error) ? `${error.status} 오류` : '오류',
+      ),
+    },
+  ];
+};
 
 export const links: Route.LinksFunction = () => [
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -44,7 +58,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
   const rootData = useRouteLoaderData<typeof loader>('root');
 
   return (
-    <html lang="ko" data-mode={rootData?.colorMode ?? 'white'}>
+    <html lang="ko" data-mode={rootData?.colorMode ?? undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,7 +67,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
       </head>
       <body>
         <ToastProvider />
-        <main className="root">{children}</main>
+        <div className="root">{children}</div>
         <ScrollRestoration />
         <Scripts />
       </body>
