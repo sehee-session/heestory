@@ -48,6 +48,49 @@ describe('updateStorySchema', () => {
   });
 });
 
+describe('thumbnailUrl', () => {
+  const thumbnailUrl = `/images/${uuid}/${otherUuid}.png`;
+  const create = { title: 't', content: 'c' };
+  const update = { id: uuid, title: 't', content: 'c', userKey: otherUuid };
+
+  it.each([
+    ['생성', createStorySchema, create],
+    ['수정', updateStorySchema, update],
+  ] as const)(
+    '%s: 업로드 주소, null, 생략 모두 통과한다',
+    (_, schema, base) => {
+      expect(schema.parse({ ...base, thumbnailUrl })).toMatchObject({
+        thumbnailUrl,
+      });
+      expect(schema.parse({ ...base, thumbnailUrl: null })).toMatchObject({
+        thumbnailUrl: null,
+      });
+      expect(schema.parse(base)).not.toHaveProperty('thumbnailUrl');
+    },
+  );
+
+  it.each([
+    ['다른 사이트 주소', 'https://evil.test/a.png'],
+    ['프로토콜 없는 외부 주소', '//evil.test/images/a.png'],
+    ['javascript 주소', 'javascript:alert(1)'],
+    ['경로 이동', `/images/../${otherUuid}.png`],
+    ['uuid가 아닌 파일 이름', `/images/${uuid}/photo.png`],
+    ['허용하지 않는 확장자', `/images/${uuid}/${otherUuid}.svg`],
+    ['쿼리 붙은 주소', `/images/${uuid}/${otherUuid}.png?x=1`],
+    ['빈 문자열', ''],
+  ])('%s 는 실패한다', (_, value) => {
+    for (const [schema, base] of [
+      [createStorySchema, create],
+      [updateStorySchema, update],
+    ] as const) {
+      const result = schema.safeParse({ ...base, thumbnailUrl: value });
+
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0].path).toEqual(['thumbnailUrl']);
+    }
+  });
+});
+
 describe('storyQueryKeys', () => {
   it('목록 키는 userKey로 구분된다', () => {
     expect(storyQueryKeys.all).toEqual(['stories']);

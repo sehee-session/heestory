@@ -101,7 +101,12 @@ describe('InfiniteStoryList', () => {
   });
 
   describe('작성자 표시', () => {
-    const author = { id: 'u1', username: 'hee', avatar_url: null };
+    const author = {
+      id: 'u1',
+      username: 'hee',
+      avatar_url: null,
+      intro: null,
+    };
 
     it('showAuthor가 false(기본값)면 작성자를 보여주지 않는다', async () => {
       vi.mocked(fetcher.get).mockResolvedValue(

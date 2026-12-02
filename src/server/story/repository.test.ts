@@ -70,6 +70,20 @@ describe('createStoryRepository', () => {
       });
     });
 
+    // 목록과 상세가 같은 StoryResponse로 바뀌므로 작성자 필드도 같아야 한다
+    it('목록 쿼리도 상세 쿼리와 같은 작성자 필드(intro 포함)를 가져온다', () => {
+      const authorFields = (query: string) =>
+        query
+          .match(/user_profiles\s*{([^}]*)}/)?.[1]
+          .split(/\s+/)
+          .filter(Boolean);
+
+      expect(authorFields(FETCH_STORY_LIST_GQL)).toEqual(
+        authorFields(FETCH_STORY_GQL),
+      );
+      expect(authorFields(FETCH_STORY_LIST_GQL)).toContain('intro');
+    });
+
     it('userKey가 있으면 작성자로 필터링한다', async () => {
       requestMock.mockResolvedValue(listResponse);
 
@@ -94,6 +108,25 @@ describe('createStoryRepository', () => {
     expect(requestMock).toHaveBeenCalledWith(CREATE_STORY_GQL, {
       title: 't',
       content: 'c',
+      thumbnailUrl: null,
+    });
+  });
+
+  it('createStory는 썸네일 주소를 함께 저장한다', async () => {
+    requestMock.mockResolvedValue({
+      insertIntostoriesCollection: { records: [node('new')] },
+    });
+
+    await repository().createStory({
+      title: 't',
+      content: 'c',
+      thumbnailUrl: '/images/u1/a.png',
+    });
+
+    expect(requestMock).toHaveBeenCalledWith(CREATE_STORY_GQL, {
+      title: 't',
+      content: 'c',
+      thumbnailUrl: '/images/u1/a.png',
     });
   });
 
@@ -106,7 +139,28 @@ describe('createStoryRepository', () => {
       });
 
       await expect(repository().updateStory(input)).resolves.toEqual(node('1'));
-      expect(requestMock).toHaveBeenCalledWith(UPDATE_STORY_GQL, input);
+      expect(requestMock).toHaveBeenCalledWith(UPDATE_STORY_GQL, {
+        id: '1',
+        userKey: 'u1',
+        set: { title: 't', content: 'c' },
+      });
+    });
+
+    it.each([
+      ['주소가 있으면 바꾼다', '/images/u1/a.png'],
+      ['null이면 지운다', null],
+    ])('thumbnailUrl: %s', async (_, thumbnailUrl) => {
+      requestMock.mockResolvedValue({
+        updatestoriesCollection: { records: [node('1')] },
+      });
+
+      await repository().updateStory({ ...input, thumbnailUrl });
+
+      expect(requestMock).toHaveBeenCalledWith(UPDATE_STORY_GQL, {
+        id: '1',
+        userKey: 'u1',
+        set: { title: 't', content: 'c', thumbnail_url: thumbnailUrl },
+      });
     });
 
     it('수정된 레코드가 없으면(작성자가 아니면) null을 돌려준다', async () => {

@@ -11,6 +11,7 @@ export * from './lib/story-response-adapter';
 export * from './api/use-story-list-query';
 export * from './model/create-story-schema';
 export * from './model/entity';
+export type { StoryFormApi, StoryFormValues } from './model/story-form';
 export * from './model/update-story-schema';
 
 export * from './ui/story-card';

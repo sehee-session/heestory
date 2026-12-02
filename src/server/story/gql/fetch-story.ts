@@ -17,6 +17,7 @@ export const FETCH_STORY_GQL = gql`
             id
             username
             avatar_url
+            intro
           }
 
           created_at

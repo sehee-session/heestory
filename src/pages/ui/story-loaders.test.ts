@@ -29,7 +29,12 @@ const storyResponse: StoryResponse = {
   summary: 'summary',
   content: 'content',
   user_key: TEST_USER.id,
-  user_profiles: { id: TEST_USER.id, username: 'hee', avatar_url: null },
+  user_profiles: {
+    id: TEST_USER.id,
+    username: 'hee',
+    avatar_url: null,
+    intro: null,
+  },
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-02T00:00:00.000Z',
 };

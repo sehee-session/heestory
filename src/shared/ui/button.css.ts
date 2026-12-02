@@ -31,6 +31,17 @@ globalStyle(`${base} > svg`, {
   height: vars.size.md,
 });
 
+// 배경·테두리 없이 글자만 보이는 가벼운 버튼. 테두리를 투명하게 둬서 다른 변형과 높이를 맞춘다.
+const ghost = style({
+  backgroundColor: 'transparent',
+  color: vars.color.text,
+  border: '1px solid transparent',
+
+  ':hover': {
+    backgroundColor: vars.color.surface,
+  },
+});
+
 export const buttonVariants = styleVariants({
   primary: [
     base,
@@ -58,19 +69,16 @@ export const buttonVariants = styleVariants({
     },
   ],
 
+  ghost: [base, ghost],
+
   icon: [
     base,
+    ghost,
     {
       padding: 0,
       width: `calc(${vars.fontSize.sm} * 1.5 + ${vars.spacing.sm} * 2 + 2px)`,
       height: `calc(${vars.fontSize.sm} * 1.5 + ${vars.spacing.sm} * 2 + 2px)`,
-      color: vars.color.text,
       border: 'none',
-      backgroundColor: 'transparent',
-
-      ':hover': {
-        backgroundColor: vars.color.surface,
-      },
     },
   ],
 
