@@ -135,6 +135,24 @@ describe('InfiniteStoryList', () => {
       expect(authorLinks).toHaveLength(1);
       expect(authorLinks[0]).toHaveAttribute('href', '/users/hee');
     });
+
+    it('작성자는 글 링크 아래, 날짜와 같은 줄에 둔다', async () => {
+      vi.mocked(fetcher.get).mockResolvedValue(
+        page([storyResponse('1', author)]),
+      );
+
+      renderList({ showAuthor: true });
+
+      const storyLink = await screen.findByRole('link', { name: 'title 1' });
+      const authorLink = screen.getByRole('link', { name: /hee/ });
+
+      expect(storyLink).not.toContainElement(authorLink);
+      expect(
+        storyLink.compareDocumentPosition(authorLink) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(authorLink.parentElement?.querySelector('time')).not.toBeNull();
+    });
   });
 
   it('글이 없으면 작성 안내를 보여준다', async () => {

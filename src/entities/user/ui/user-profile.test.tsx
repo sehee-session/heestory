@@ -30,6 +30,12 @@ describe('UserAuthor', () => {
     expect(link.querySelector('img')).toBeNull();
     expect(link).toHaveTextContent('Hhee');
   });
+
+  it('아바타가 없어도 링크 이름은 사용자 이름만이다', () => {
+    withRouter(<UserAuthor username="hee" avatarUrl={null} />);
+
+    expect(screen.getByRole('link', { name: 'hee' })).toBeInTheDocument();
+  });
 });
 
 describe('UserAvatar', () => {

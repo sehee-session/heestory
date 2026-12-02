@@ -47,4 +47,40 @@ describe('StoryCard', () => {
       '/no-image.png',
     );
   });
+
+  it('링크 이름은 제목만이고, 날짜는 링크 밖 요약 뒤에 둔다', () => {
+    render(
+      <MemoryRouter>
+        <StoryCard {...story} />
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByRole('link', { name: '첫 글' });
+    const summary = screen.getByText('요약입니다');
+    const time = screen.getByText('Jan 1, 2026');
+
+    expect(link).not.toContainElement(time);
+    expect(
+      summary.compareDocumentPosition(time) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('author를 넘기면 날짜 앞에 같은 줄로 보여준다', () => {
+    render(
+      <MemoryRouter>
+        <StoryCard {...story} author={<a href="/users/hee">hee</a>} />
+      </MemoryRouter>,
+    );
+
+    const author = screen.getByRole('link', { name: 'hee' });
+    const time = screen.getByText('Jan 1, 2026');
+
+    expect(author.parentElement).toBe(time.parentElement);
+    expect(
+      author.compareDocumentPosition(time) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByRole('link', { name: '첫 글' })).not.toContainElement(
+      author,
+    );
+  });
 });

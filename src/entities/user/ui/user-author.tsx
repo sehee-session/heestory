@@ -10,7 +10,7 @@ export const UserAuthor = ({ username, avatarUrl }: UserAuthorProps) => (
     {avatarUrl ? (
       <img className={styles.avatar} src={avatarUrl} alt="" />
     ) : (
-      <span className={styles.avatarFallback}>
+      <span className={styles.avatarFallback} aria-hidden="true">
         {username?.charAt(0).toUpperCase()}
       </span>
     )}
