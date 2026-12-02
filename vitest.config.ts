@@ -10,5 +10,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/shared/config/vitest-setup.ts'],
     restoreMocks: true,
+    // CPU 부하가 큰 pre-commit에서는 한 테스트가 3~4초까지 걸려서 기본값(5초)보다 여유를 둔다
+    testTimeout: 10_000,
   },
 });
