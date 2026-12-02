@@ -1,3 +1,4 @@
+import { createPageMeta } from '~/shared/lib';
 import { useForm } from '@tanstack/react-form';
 import { data, useLoaderData, useNavigate } from 'react-router';
 import {
@@ -17,6 +18,12 @@ import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/edit-user';
 import * as styles from './edit-user.css';
+
+export const meta = () =>
+  createPageMeta({
+    title: '프로필 수정',
+    description: '자기소개를 고치거나 계정을 관리하세요.',
+  });
 
 export const loader = async ({
   request,

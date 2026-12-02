@@ -1,3 +1,4 @@
+import { createPageMeta } from '~/shared/lib';
 import { useForm } from '@tanstack/react-form';
 import { useIsMutating } from '@tanstack/react-query';
 import { data, useLoaderData, useNavigate } from 'react-router';
@@ -25,10 +26,11 @@ import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/edit-story';
 
-export const meta = () => [
-  { title: `Edit Story` },
-  { name: 'description', content: `Edit your Development Story.` },
-];
+export const meta = () =>
+  createPageMeta({
+    title: '글 수정',
+    description: '내가 쓴 개발 이야기를 고쳐 보세요.',
+  });
 
 export const loader = async ({
   request,

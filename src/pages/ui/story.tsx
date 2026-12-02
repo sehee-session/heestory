@@ -1,5 +1,6 @@
 import { data, useLoaderData, useRouteLoaderData } from 'react-router';
 import {
+  createStoryMeta,
   STORY_ERROR,
   StoryDetail,
   storyResponseAdapter,
@@ -15,15 +16,14 @@ import type { Route } from './+types/story';
 import { EditStoryNavigationButton } from './edit-story-navigation';
 import { WriteStoryNavigationButton } from './write-story-navigation';
 
-export const meta = () => [
-  { title: '' },
-  {
-    name: 'description',
-    content: 'Explore developer stories and experiences.',
-  },
-];
+export const meta = ({ loaderData }: Route.MetaArgs) =>
+  createStoryMeta(loaderData);
 
-export const loader = async ({ params, context }: Route.LoaderArgs) => {
+export const loader = async ({
+  request,
+  params,
+  context,
+}: Route.LoaderArgs) => {
   const storyRepository = createPublicRepository(
     context,
     createStoryRepository,
@@ -45,7 +45,10 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
     });
   }
 
-  return { story: storyResponseAdapter(story) };
+  return {
+    story: storyResponseAdapter(story),
+    origin: new URL(request.url).origin,
+  };
 };
 
 const Page = () => {

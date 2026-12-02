@@ -1,3 +1,4 @@
+import { createPageMeta } from '~/shared/lib';
 import { SignOutForm } from '~/features/sign-out';
 import { Icon, Tabs, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
@@ -5,13 +6,11 @@ import { InfiniteStoryList } from '~/widgets/story-list';
 import { UserDetailNavigationButton } from './user-detail-navigation';
 import { WriteStoryNavigationButton } from './write-story-navigation';
 
-export const meta = () => [
-  { title: 'Stories | Seehistory' },
-  {
-    name: 'description',
-    content: 'Explore developer stories and experiences.',
-  },
-];
+export const meta = () =>
+  createPageMeta({
+    title: '글 목록',
+    description: '개발자들의 이야기와 경험을 둘러보세요.',
+  });
 
 const TAB = { LATEST: 'latest' } as const;
 

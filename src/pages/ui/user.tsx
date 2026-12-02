@@ -1,3 +1,4 @@
+import { createPageMeta } from '~/shared/lib';
 import { data, useLoaderData, useRouteLoaderData } from 'react-router';
 import { USER_ERROR, UserInfo, userResponseAdapter } from '~/entities/user';
 import { createUserRepository } from '~/server/user/repository.server';
@@ -12,13 +13,11 @@ import type { Route } from './+types/user';
 import * as styles from './user.css';
 import { WriteStoryNavigationButton } from './write-story-navigation';
 
-export const meta = ({ params }: Route.MetaArgs) => [
-  { title: `${params.username}'s history` },
-  {
-    name: 'description',
-    content: `Explore ${params.username}'s developer stories and experiences.`,
-  },
-];
+export const meta = ({ params }: Route.MetaArgs) =>
+  createPageMeta({
+    title: `${params.username}의 글`,
+    description: `${params.username}의 개발 이야기와 경험을 둘러보세요.`,
+  });
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
   const userRepository = createPublicRepository(context, createUserRepository);

@@ -1,3 +1,4 @@
+import { createPageMeta } from '~/shared/lib';
 import { useForm } from '@tanstack/react-form';
 import { useIsMutating } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -20,10 +21,11 @@ import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/write-story';
 
-export const meta = () => [
-  { title: `Write Story` },
-  { name: 'description', content: `Write your Development Story.` },
-];
+export const meta = () =>
+  createPageMeta({
+    title: '글쓰기',
+    description: '나의 개발 이야기를 써 보세요.',
+  });
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const user = requireAuth(request, context);
