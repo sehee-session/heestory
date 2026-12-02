@@ -2,7 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { RouterContextProvider } from 'react-router';
 import { vi } from 'vitest';
 
-import { authUserContext, type AuthUser } from '~/server/auth/context.server';
+import type { AuthUser } from '~/entities/auth';
+import { authUserContext } from '~/server/auth/context.server';
 import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { supabaseContext } from '~/server/supabase/context.server';
 
