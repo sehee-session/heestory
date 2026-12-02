@@ -27,10 +27,10 @@
 | --- | --- |
 | `story`, `user` | 도메인별 repository, GraphQL 쿼리(`gql/`), 여러 단계가 묶인 도메인 로직(`service.server.ts`) |
 | `auth` | 로그인 사용자 context(`authUserContext`), loader/action 인증 가드(`requireAuth`, `requireGuest`) |
-| `supabase` | Supabase 서버 클라이언트 context, 세션 쿠키를 처리하는 미들웨어, repository 생성 헬퍼 |
+| `supabase` | Supabase 서버 클라이언트 context, 세션 쿠키를 처리하는 미들웨어, repository 생성 헬퍼, 관리자 클라이언트(`admin.server.ts`, secret key는 여기서만 읽는다) |
 | `cloudflare` | Worker `env`·`ctx` context |
 | `color-mode` | color-mode 쿠키 |
-| `http` | API 응답 헬퍼 (`errorResponse`) |
+| `http` | API 라우트 헬퍼 (`errorResponse`, `checkMethod`, `handleApiError`) |
 | `route-test-utils.ts` | 라우트·loader 테스트용 context, mock 헬퍼 |
 
 - `src/server`는 `src/api`, `workers`, route 모듈(`root.tsx`, `pages`)의 loader/action/middleware에서만 import한다. 컴포넌트·훅 등 클라이언트 코드에서는 import하지 않는다.
@@ -39,6 +39,7 @@
 - GraphQL 쿼리는 도메인 폴더의 `gql/`에 쿼리 하나당 파일 하나로 둔다. 파일명은 `{동작}-{대상}.ts`, 상수명은 `{동작}_{대상}_GQL`로 짓는다.
   - O `server/story/gql/delete-story.ts` → `export const DELETE_STORY_GQL`
 - `src/api`의 에러 응답은 `errorResponse(STORY_ERROR.NOT_FOUND)`로 만든다. 응답 body는 항상 `{ error: string }`이다.
+- `src/api`의 loader/action은 `handleApiError(async (args) => { ... })`로 감싸서 예상하지 못한 예외를 500 `{ error }`로 돌려준다. 메서드는 `checkMethod(request, ['POST'])`로 확인한다.
 - repository는 직접 만들지 않고 헬퍼로 만든다. 공개 데이터 조회는 `createPublicRepository(context, createStoryRepository)`, 로그인 사용자 권한(RLS)이 필요하면 `await createSessionRepository(context, createStoryRepository)`를 쓴다. 세션이 없으면 헬퍼가 401 Response를 throw한다.
 - 프론트와 서버가 같이 쓰는 타입·스키마·상수는 FSD 쪽(`entities`, 도메인과 무관하면 `shared/constants`)에 두고, 서버 코드는 public API(`~/entities/story`, `~/shared/constants`)로 import한다.
 

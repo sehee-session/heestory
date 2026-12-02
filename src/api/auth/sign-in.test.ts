@@ -113,3 +113,22 @@ describe('POST /api/auth/sign-in', () => {
     expect(result.status).toBe(500);
   });
 });
+
+it('POST가 아니면 405와 Allow 헤더를 돌려준다', async () => {
+  const result = await toRouteResult(
+    await action(
+      routeArgs({
+        request: new Request('https://heestory.test/api/auth/sign-in', {
+          method: 'PUT',
+        }),
+        context: createTestContext({ supabase: createSupabaseMock() }),
+      }),
+    ),
+  );
+
+  expect(result).toMatchObject({
+    status: 405,
+    body: { error: '허용되지 않은 요청 방식입니다.' },
+  });
+  expect(result.headers.get('Allow')).toBe('POST');
+});

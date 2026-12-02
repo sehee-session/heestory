@@ -2,44 +2,47 @@ import { data } from 'react-router';
 import { createStorySchema, STORY_ERROR } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
-import { COMMON_ERROR } from '~/shared/constants';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import type { Route } from './+types/index';
 import { errorResponse } from '~/server/http/error-response.server';
+import { checkMethod } from '~/server/http/method.server';
+import { handleApiError } from '~/server/http/handle-api-error.server';
 
-export const action = async ({ request, context }: Route.ActionArgs) => {
-  if (request.method !== 'POST') {
-    return errorResponse(COMMON_ERROR.METHOD_NOT_ALLOWED, {
-      headers: { Allow: 'POST' },
-    });
-  }
+export const action = handleApiError(
+  async ({ request, context }: Route.ActionArgs) => {
+    const methodError = checkMethod(request, ['POST']);
 
-  requireAuth(request, context);
+    if (methodError) {
+      return methodError;
+    }
 
-  const storyRepository = await createSessionRepository(
-    context,
-    createStoryRepository,
-  );
+    requireAuth(request, context);
 
-  let body: unknown;
+    const storyRepository = await createSessionRepository(
+      context,
+      createStoryRepository,
+    );
 
-  try {
-    body = await request.json();
-  } catch {
-    return errorResponse(STORY_ERROR.INVALID_INPUT);
-  }
+    let body: unknown;
 
-  const parsed = createStorySchema.safeParse(body);
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponse(STORY_ERROR.INVALID_INPUT);
+    }
 
-  if (!parsed.success) {
-    return errorResponse(STORY_ERROR.INVALID_INPUT);
-  }
+    const parsed = createStorySchema.safeParse(body);
 
-  const result = await storyRepository.createStory(parsed.data);
+    if (!parsed.success) {
+      return errorResponse(STORY_ERROR.INVALID_INPUT);
+    }
 
-  if (!result?.id) {
-    return errorResponse(STORY_ERROR.CREATE_FAILED);
-  }
+    const result = await storyRepository.createStory(parsed.data);
 
-  return data({ success: true, storyId: result.id });
-};
+    if (!result?.id) {
+      return errorResponse(STORY_ERROR.CREATE_FAILED);
+    }
+
+    return data({ success: true, storyId: result.id });
+  },
+);

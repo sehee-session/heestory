@@ -23,4 +23,8 @@ export const COMMON_ERROR = {
     status: 404,
     message: '요청한 리소스를 찾을 수 없습니다.',
   },
+  INTERNAL_SERVER_ERROR: {
+    status: 500,
+    message: '서버에서 문제가 발생했습니다. 잠시 후 다시 시도해주세요.',
+  },
 } as const;
