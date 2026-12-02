@@ -5,6 +5,7 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import type { Route } from './+types/id';
+import { errorResponse } from '~/server/http/error-response.server';
 
 export const action = async ({
   params,
@@ -12,13 +13,9 @@ export const action = async ({
   context,
 }: Route.ActionArgs) => {
   if (request.method !== 'PATCH') {
-    return data(
-      { error: COMMON_ERROR.METHOD_NOT_ALLOWED.message },
-      {
-        status: COMMON_ERROR.METHOD_NOT_ALLOWED.status,
-        headers: { Allow: 'PATCH' },
-      },
-    );
+    return errorResponse(COMMON_ERROR.METHOD_NOT_ALLOWED, {
+      headers: { Allow: 'PATCH' },
+    });
   }
 
   const authUser = requireAuth(request, context);
@@ -30,17 +27,11 @@ export const action = async ({
 
   const { id } = params;
   if (!id) {
-    return data(
-      { error: USER_ERROR.ID_REQUIRED.message },
-      { status: USER_ERROR.ID_REQUIRED.status },
-    );
+    return errorResponse(USER_ERROR.ID_REQUIRED);
   }
 
   if (authUser.id !== id) {
-    return data(
-      { error: COMMON_ERROR.FORBIDDEN.message },
-      { status: COMMON_ERROR.FORBIDDEN.status },
-    );
+    return errorResponse(COMMON_ERROR.FORBIDDEN);
   }
 
   let body: unknown;
@@ -48,19 +39,13 @@ export const action = async ({
   try {
     body = await request.json();
   } catch {
-    return data(
-      { error: USER_ERROR.INVALID_INPUT.message },
-      { status: USER_ERROR.INVALID_INPUT.status },
-    );
+    return errorResponse(USER_ERROR.INVALID_INPUT);
   }
 
   const parsedBody = updateUserIntroSchema.safeParse(body);
 
   if (!parsedBody.success) {
-    return data(
-      { error: USER_ERROR.INVALID_INPUT.message },
-      { status: USER_ERROR.INVALID_INPUT.status },
-    );
+    return errorResponse(USER_ERROR.INVALID_INPUT);
   }
 
   const result = await userRepository.editUserIntro({
@@ -69,10 +54,7 @@ export const action = async ({
   });
 
   if (!result?.username) {
-    return data(
-      { error: USER_ERROR.UPDATE_FAILED.message },
-      { status: USER_ERROR.UPDATE_FAILED.status },
-    );
+    return errorResponse(USER_ERROR.UPDATE_FAILED);
   }
 
   return data(result, { status: 200 });

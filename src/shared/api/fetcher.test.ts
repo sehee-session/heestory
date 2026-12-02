@@ -96,4 +96,12 @@ describe('fetcher', () => {
 
     await expect(fetcher.get('/api/stories')).rejects.toThrow('Request failed');
   });
+
+  it('실패 응답이 JSON이 아니어도 Request failed로 던진다', async () => {
+    fetchMock.mockImplementation(
+      async () => new Response('Unexpected Server Error', { status: 500 }),
+    );
+
+    await expect(fetcher.get('/api/stories')).rejects.toThrow('Request failed');
+  });
 });

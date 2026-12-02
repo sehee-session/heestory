@@ -6,6 +6,7 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import type { Route } from './+types/id';
+import { errorResponse } from '~/server/http/error-response.server';
 
 export const action = async ({
   request,
@@ -15,20 +16,13 @@ export const action = async ({
   const { id } = params;
 
   if (!id) {
-    return data(
-      { error: STORY_ERROR.ID_REQUIRED.message },
-      { status: STORY_ERROR.ID_REQUIRED.status },
-    );
+    return errorResponse(STORY_ERROR.ID_REQUIRED);
   }
 
   if (!['PATCH', 'DELETE'].includes(request.method)) {
-    return data(
-      { error: COMMON_ERROR.METHOD_NOT_ALLOWED.message },
-      {
-        status: COMMON_ERROR.METHOD_NOT_ALLOWED.status,
-        headers: { Allow: 'PATCH, DELETE' },
-      },
-    );
+    return errorResponse(COMMON_ERROR.METHOD_NOT_ALLOWED, {
+      headers: { Allow: 'PATCH, DELETE' },
+    });
   }
 
   const authUser = requireAuth(request, context);
@@ -45,17 +39,14 @@ export const action = async ({
   });
 
   if (!owned.ok) {
-    return data({ error: owned.error.message }, { status: owned.error.status });
+    return errorResponse(owned.error);
   }
 
   if (request.method === 'DELETE') {
     const result = await storyRepository.deleteStory(id);
 
     if (!result?.id) {
-      return data(
-        { error: STORY_ERROR.DELETE_FAILED.message },
-        { status: STORY_ERROR.DELETE_FAILED.status },
-      );
+      return errorResponse(STORY_ERROR.DELETE_FAILED);
     }
 
     return data({ success: true, storyId: result.id });
@@ -66,19 +57,13 @@ export const action = async ({
   try {
     body = await request.json();
   } catch {
-    return data(
-      { error: STORY_ERROR.INVALID_INPUT.message },
-      { status: STORY_ERROR.INVALID_INPUT.status },
-    );
+    return errorResponse(STORY_ERROR.INVALID_INPUT);
   }
 
   const parsed = updateStorySchema.safeParse(body);
 
   if (!parsed.success) {
-    return data(
-      { error: STORY_ERROR.INVALID_INPUT.message },
-      { status: STORY_ERROR.INVALID_INPUT.status },
-    );
+    return errorResponse(STORY_ERROR.INVALID_INPUT);
   }
 
   // body의 id·userKey는 믿지 않고, 확인을 마친 주소의 id와 로그인 사용자로 수정한다
@@ -89,10 +74,7 @@ export const action = async ({
   });
 
   if (!result?.id) {
-    return data(
-      { error: STORY_ERROR.UPDATE_FAILED.message },
-      { status: STORY_ERROR.UPDATE_FAILED.status },
-    );
+    return errorResponse(STORY_ERROR.UPDATE_FAILED);
   }
 
   return data({ success: true, storyId: result.id });

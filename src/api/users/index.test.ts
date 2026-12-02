@@ -47,7 +47,7 @@ describe('GET /api/users', () => {
 
     expect(result).toMatchObject({
       status: 400,
-      body: '사용자 이름이 필요합니다.',
+      body: { error: '사용자 이름이 필요합니다.' },
     });
     expect(fetchUser).not.toHaveBeenCalled();
   });
@@ -59,7 +59,7 @@ describe('GET /api/users', () => {
 
     expect(result).toMatchObject({
       status: 404,
-      body: '사용자를 찾을 수 없습니다.',
+      body: { error: '사용자를 찾을 수 없습니다.' },
     });
   });
 });

@@ -3,6 +3,7 @@ import type { RepositoryConfig } from '~/shared/api';
 import { COMMON_ERROR } from '~/shared/constants';
 import { cloudflareContext } from '../cloudflare/context.server';
 import { supabaseContext } from './context.server';
+import { errorResponse } from '../http/error-response.server';
 
 type Context = Readonly<RouterContextProvider>;
 type CreateRepository<T> = (config: RepositoryConfig) => T;
@@ -28,10 +29,7 @@ export const createSessionRepository = async <T>(
   const supabase = context.get(supabaseContext);
 
   if (!supabase) {
-    throw Response.json(
-      { error: COMMON_ERROR.CONTEXT_NOT_FOUND.message },
-      { status: COMMON_ERROR.CONTEXT_NOT_FOUND.status },
-    );
+    throw errorResponse(COMMON_ERROR.CONTEXT_NOT_FOUND);
   }
 
   const {
@@ -40,10 +38,7 @@ export const createSessionRepository = async <T>(
   } = await supabase.auth.getSession();
 
   if (error || !session) {
-    throw Response.json(
-      { error: COMMON_ERROR.SESSION_NOT_FOUND.message },
-      { status: COMMON_ERROR.SESSION_NOT_FOUND.status },
-    );
+    throw errorResponse(COMMON_ERROR.SESSION_NOT_FOUND);
   }
 
   return createRepository({
