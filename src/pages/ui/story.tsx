@@ -61,19 +61,21 @@ const Page = () => {
           <SignOutForm key="sign-out" />,
         ]}
       />
-      <StoryDetail
-        {...story}
-        actions={
-          user?.id === story.userKey ? (
-            <>
-              <EditStoryNavigationButton id={story.id} key="edit" />
-              <DeleteStoryButton id={story.id} key="delete" />
-            </>
-          ) : undefined
-        }
-      />
-      <MarkdownToc {...story} />
-      {story.userProfiles && <UserInfo {...story.userProfiles} />}
+      <main>
+        <StoryDetail
+          {...story}
+          actions={
+            user?.id === story.userKey ? (
+              <>
+                <EditStoryNavigationButton id={story.id} key="edit" />
+                <DeleteStoryButton id={story.id} key="delete" />
+              </>
+            ) : undefined
+          }
+        />
+        <MarkdownToc {...story} />
+        {story.userProfiles && <UserInfo {...story.userProfiles} />}
+      </main>
     </>
   );
 };

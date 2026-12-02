@@ -53,7 +53,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
       </head>
       <body>
         <ToastProvider />
-        <main className="root">{children}</main>
+        <div className="root">{children}</div>
         <ScrollRestoration />
         <Scripts />
       </body>

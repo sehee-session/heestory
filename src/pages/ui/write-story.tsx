@@ -16,7 +16,7 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
 import { toast } from '~/shared/lib/toast';
-import { Button, Icon } from '~/shared/ui';
+import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/write-story';
 
@@ -91,29 +91,37 @@ const Page = () => {
           </Button>,
         ]}
       />
-      {preview ? (
-        <StoryDetail
-          summary=""
-          thumbnailUrl={form.state.values.thumbnailUrl}
-          title={form.state.values.title}
-          createdAt={new Date()}
-          content={form.state.values.content}
-        />
-      ) : (
-        <StoryForm
-          form={form}
-          thumbnail={
-            <form.Field name="thumbnailUrl">
-              {(field) => (
-                <ThumbnailPicker
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                />
-              )}
-            </form.Field>
-          }
-        />
-      )}
+      <main>
+        {/* 미리보기는 StoryDetail이 글 제목을 h1로 그린다 */}
+        {!preview && (
+          <h1>
+            <VisuallyHidden>글쓰기</VisuallyHidden>
+          </h1>
+        )}
+        {preview ? (
+          <StoryDetail
+            summary=""
+            thumbnailUrl={form.state.values.thumbnailUrl}
+            title={form.state.values.title}
+            createdAt={new Date()}
+            content={form.state.values.content}
+          />
+        ) : (
+          <StoryForm
+            form={form}
+            thumbnail={
+              <form.Field name="thumbnailUrl">
+                {(field) => (
+                  <ThumbnailPicker
+                    value={field.state.value}
+                    onChange={field.handleChange}
+                  />
+                )}
+              </form.Field>
+            }
+          />
+        )}
+      </main>
     </>
   );
 };

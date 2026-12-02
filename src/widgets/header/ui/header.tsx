@@ -10,15 +10,15 @@ type HeaderProps = {
 
 export const Header = ({ text, actions }: HeaderProps) => {
   return (
-    <ul className={styles.header}>
-      <li className={styles.logo}>
+    <header className={styles.header}>
+      <div className={styles.logo}>
         <Link to="/">~/</Link>
         {text}
-      </li>
-      <li className={styles.actions}>
+      </div>
+      <div className={styles.actions}>
         <ColorModeToggle />
         {actions}
-      </li>
-    </ul>
+      </div>
+    </header>
   );
 };

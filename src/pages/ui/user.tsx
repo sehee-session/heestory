@@ -4,7 +4,7 @@ import { createUserRepository } from '~/server/user/repository.server';
 import { SignOutForm } from '~/features/sign-out';
 import { PATHS } from '~/shared/constants/paths';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { Button } from '~/shared/ui';
+import { Button, VisuallyHidden } from '~/shared/ui';
 import { Icon } from '~/shared/ui/icon';
 import { Header } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
@@ -55,23 +55,28 @@ const Page = ({ params }: Route.ComponentProps) => {
           <SignOutForm key="sign-out" />,
         ]}
       />
-      <UserInfo
-        {...user}
-        actions={
-          me?.id === user.id ? (
-            <Button
-              variant="icon"
-              aria-label="settings"
-              to={PATHS.USERS.EDIT(user.username)}
-            >
-              <Icon key="settings" icon="settings" />
-            </Button>
-          ) : undefined
-        }
-      />
-      <div className={styles.list}>
-        <InfiniteStoryList userKey={user.id} />
-      </div>
+      <main>
+        <h1>
+          <VisuallyHidden>{`${params.username}의 글`}</VisuallyHidden>
+        </h1>
+        <UserInfo
+          {...user}
+          actions={
+            me?.id === user.id ? (
+              <Button
+                variant="icon"
+                aria-label="settings"
+                to={PATHS.USERS.EDIT(user.username)}
+              >
+                <Icon key="settings" icon="settings" />
+              </Button>
+            ) : undefined
+          }
+        />
+        <div className={styles.list}>
+          <InfiniteStoryList userKey={user.id} />
+        </div>
+      </main>
     </>
   );
 };

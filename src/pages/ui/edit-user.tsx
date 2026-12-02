@@ -92,7 +92,7 @@ const Page = ({ params }: Route.ComponentProps) => {
       />
       <main className={styles.main}>
         <div className={styles.section}>
-          <h2>{params.username} 정보 수정</h2>
+          <h1>{params.username} 정보 수정</h1>
           <EditUserIntroForm form={form} />
         </div>
         <WithdrawalForm />

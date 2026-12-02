@@ -1,5 +1,5 @@
 import { SignOutForm } from '~/features/sign-out';
-import { Icon, Tabs } from '~/shared/ui';
+import { Icon, Tabs, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
 import { UserDetailNavigationButton } from './user-detail-navigation';
@@ -19,7 +19,7 @@ const tabs = [{ label: 'Latest', value: TAB.LATEST, icon: 'latest' }] as const;
 
 const Page = () => {
   return (
-    <main>
+    <>
       <Header
         text="stories"
         actions={[
@@ -28,20 +28,25 @@ const Page = () => {
           <SignOutForm key="sign-out" />,
         ]}
       />
-      <Tabs.Root defaultValue={TAB.LATEST}>
-        <Tabs.List>
-          {tabs.map(({ label, value, icon }) => (
-            <Tabs.Tab key={value} value={value}>
-              {<Icon icon={icon} size={16} />} {label}
-            </Tabs.Tab>
-          ))}
-          <Tabs.Indicator />
-        </Tabs.List>
-        <Tabs.Panel value={TAB.LATEST}>
-          <InfiniteStoryList showAuthor />
-        </Tabs.Panel>
-      </Tabs.Root>
-    </main>
+      <main>
+        <h1>
+          <VisuallyHidden>글 목록</VisuallyHidden>
+        </h1>
+        <Tabs.Root defaultValue={TAB.LATEST}>
+          <Tabs.List>
+            {tabs.map(({ label, value, icon }) => (
+              <Tabs.Tab key={value} value={value}>
+                {<Icon icon={icon} size={16} />} {label}
+              </Tabs.Tab>
+            ))}
+            <Tabs.Indicator />
+          </Tabs.List>
+          <Tabs.Panel value={TAB.LATEST}>
+            <InfiniteStoryList showAuthor />
+          </Tabs.Panel>
+        </Tabs.Root>
+      </main>
+    </>
   );
 };
 

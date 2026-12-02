@@ -21,7 +21,7 @@ import { PATHS } from '~/shared/constants/paths';
 import { useToggle } from '~/shared/hooks';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { toast } from '~/shared/lib/toast';
-import { Button, Icon } from '~/shared/ui';
+import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/edit-story';
 
@@ -130,29 +130,37 @@ const Page = () => {
           </Button>,
         ]}
       />
-      {preview ? (
-        <StoryDetail
-          summary={story?.summary ?? ''}
-          thumbnailUrl={form.state.values.thumbnailUrl}
-          title={form.state.values.title}
-          createdAt={story?.createdAt ?? new Date()}
-          content={form.state.values.content}
-        />
-      ) : (
-        <StoryForm
-          form={form}
-          thumbnail={
-            <form.Field name="thumbnailUrl">
-              {(field) => (
-                <ThumbnailPicker
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                />
-              )}
-            </form.Field>
-          }
-        />
-      )}
+      <main>
+        {/* 미리보기는 StoryDetail이 글 제목을 h1로 그린다 */}
+        {!preview && (
+          <h1>
+            <VisuallyHidden>글 수정</VisuallyHidden>
+          </h1>
+        )}
+        {preview ? (
+          <StoryDetail
+            summary={story?.summary ?? ''}
+            thumbnailUrl={form.state.values.thumbnailUrl}
+            title={form.state.values.title}
+            createdAt={story?.createdAt ?? new Date()}
+            content={form.state.values.content}
+          />
+        ) : (
+          <StoryForm
+            form={form}
+            thumbnail={
+              <form.Field name="thumbnailUrl">
+                {(field) => (
+                  <ThumbnailPicker
+                    value={field.state.value}
+                    onChange={field.handleChange}
+                  />
+                )}
+              </form.Field>
+            }
+          />
+        )}
+      </main>
     </>
   );
 };
