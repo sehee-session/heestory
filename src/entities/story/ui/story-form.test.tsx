@@ -30,9 +30,9 @@ const TestStoryForm = ({
   );
 };
 
-const getTitle = () => screen.getByPlaceholderText('Title');
+const getTitle = () => screen.getByPlaceholderText('제목');
 const getContent = () =>
-  screen.getByPlaceholderText<HTMLTextAreaElement>('Tell your story...');
+  screen.getByPlaceholderText<HTMLTextAreaElement>('이야기를 들려주세요');
 
 describe('StoryForm', () => {
   it('thumbnail을 넘기면 폼 맨 위에 보여준다', () => {
@@ -76,7 +76,7 @@ describe('StoryForm', () => {
     const user = userEvent.setup();
     render(<TestStoryForm />);
 
-    await user.click(screen.getByRole('button', { name: 'Bold' }));
+    await user.click(screen.getByRole('button', { name: '굵게' }));
 
     expect(getContent()).toHaveValue('**text**');
   });
@@ -101,7 +101,7 @@ describe('StoryForm', () => {
 
     const toolbar = screen.getByRole('toolbar', { name: '서식' });
     expect(toolbar).toContainElement(
-      screen.getByRole('button', { name: 'Bold' }),
+      screen.getByRole('button', { name: '굵게' }),
     );
   });
 

@@ -105,8 +105,8 @@ describe('저장 실패', () => {
   it('글쓰기: 이동하지 않고 다시 저장할 수 있다', async () => {
     const user = renderPage('/stories/new');
 
-    await user.type(await screen.findByPlaceholderText('Title'), '새 글');
-    await user.type(screen.getByPlaceholderText('Tell your story...'), '본문');
+    await user.type(await screen.findByPlaceholderText('제목'), '새 글');
+    await user.type(screen.getByPlaceholderText('이야기를 들려주세요'), '본문');
     await user.click(saveButton());
 
     await expectStayed(vi.mocked(fetcher.post));

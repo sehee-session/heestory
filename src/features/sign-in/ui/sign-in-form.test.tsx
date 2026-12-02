@@ -80,4 +80,14 @@ describe('SignInForm', () => {
     await waitFor(() => expect(fetcher.post).toHaveBeenCalled());
     expect(assign).not.toHaveBeenCalled();
   });
+
+  it('버튼 이름은 화면에 보이는 글자와 같다', async () => {
+    renderSignIn('/sign-in');
+
+    const button = await screen.findByRole('button', {
+      name: 'GitHub로 계속하기',
+    });
+    expect(button).toHaveTextContent('GitHub로 계속하기');
+    expect(button).not.toHaveAttribute('aria-label');
+  });
 });

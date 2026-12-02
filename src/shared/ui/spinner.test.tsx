@@ -8,7 +8,7 @@ describe('Spinner', () => {
   it('기본 크기는 lg다', () => {
     render(<Spinner />);
 
-    expect(screen.getByRole('status', { name: 'Loading' })).toHaveClass(
+    expect(screen.getByRole('status', { name: '불러오는 중' })).toHaveClass(
       spinnerStyles.spinner.lg,
     );
   });

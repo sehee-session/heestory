@@ -76,7 +76,9 @@ describe('InfiniteStoryList', () => {
 
     renderList({});
 
-    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('status', { name: '불러오는 중' }),
+    ).toBeInTheDocument();
   });
 
   it('스토리 카드 목록을 보여준다', async () => {

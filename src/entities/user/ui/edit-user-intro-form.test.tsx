@@ -33,7 +33,7 @@ describe('EditUserIntroForm', () => {
     render(<TestForm intro="" onSubmit={vi.fn()} />);
 
     expect(screen.getByRole('textbox', { name: '자기소개' })).toBe(
-      screen.getByPlaceholderText('Introduce yourself'),
+      screen.getByPlaceholderText('자기소개를 입력해 주세요'),
     );
   });
 
@@ -42,7 +42,7 @@ describe('EditUserIntroForm', () => {
     const user = userEvent.setup();
     render(<TestForm intro="안녕하세요" onSubmit={onSubmit} />);
 
-    const input = screen.getByPlaceholderText('Introduce yourself');
+    const input = screen.getByPlaceholderText('자기소개를 입력해 주세요');
     expect(input).toHaveValue('안녕하세요');
 
     await user.clear(input);

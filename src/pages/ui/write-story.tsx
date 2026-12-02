@@ -66,7 +66,7 @@ const Page = () => {
         actions={[
           <Button
             key="preview"
-            title="preview"
+            title="미리보기"
             variant="icon"
             aria-label="미리보기"
             onClick={onTogglePreview}
@@ -76,7 +76,7 @@ const Page = () => {
           </Button>,
           <Button
             key="save"
-            title="save"
+            title="저장"
             variant="icon"
             aria-label="저장"
             onClick={() => form.handleSubmit()}

@@ -83,8 +83,8 @@ describe('글 작성 페이지 썸네일', () => {
 
     await user.upload(await fileInput(), png());
     await screen.findByRole('img', { name: '썸네일 미리보기' });
-    await user.type(screen.getByPlaceholderText('Title'), '새 글');
-    await user.type(screen.getByPlaceholderText('Tell your story...'), '본문');
+    await user.type(screen.getByPlaceholderText('제목'), '새 글');
+    await user.type(screen.getByPlaceholderText('이야기를 들려주세요'), '본문');
     await user.click(saveButton());
 
     expect(await screen.findByText('상세 페이지')).toBeInTheDocument();
@@ -98,8 +98,8 @@ describe('글 작성 페이지 썸네일', () => {
   it('썸네일 없이 저장하면 null로 보낸다', async () => {
     const user = renderPage('/stories/new');
 
-    await user.type(await screen.findByPlaceholderText('Title'), '새 글');
-    await user.type(screen.getByPlaceholderText('Tell your story...'), '본문');
+    await user.type(await screen.findByPlaceholderText('제목'), '새 글');
+    await user.type(screen.getByPlaceholderText('이야기를 들려주세요'), '본문');
     await user.click(saveButton());
 
     await screen.findByText('상세 페이지');

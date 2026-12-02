@@ -65,7 +65,7 @@ const Page = ({ params }: Route.ComponentProps) => {
             me?.id === user.id ? (
               <Button
                 variant="icon"
-                aria-label="settings"
+                aria-label="프로필 수정"
                 to={PATHS.USERS.EDIT(user.username)}
               >
                 <Icon key="settings" icon="settings" />

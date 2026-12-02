@@ -22,8 +22,8 @@ export const SignInForm = () => {
 
   return (
     <Form onSubmit={onSubmit}>
-      <Button type="submit" aria-label="GitHub로 계속하기">
-        깃허브로 계속하기 <Icon icon="next" />
+      <Button type="submit">
+        GitHub로 계속하기 <Icon icon="next" />
       </Button>
     </Form>
   );

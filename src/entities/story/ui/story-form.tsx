@@ -22,7 +22,7 @@ export const StoryForm = ({
           <label htmlFor={field.name}>
             <VisuallyHidden>제목</VisuallyHidden>
             <Input
-              placeholder="Title"
+              placeholder="제목"
               id={field.name}
               name={field.name}
               value={field.state.value}
@@ -42,7 +42,7 @@ export const StoryForm = ({
             <Textarea
               ref={ref}
               rows={15}
-              placeholder="Tell your story..."
+              placeholder="이야기를 들려주세요"
               aria-label="본문"
               id={field.name}
               name={field.name}

@@ -38,7 +38,7 @@ export const MarkdownToc = ({ content }: MarkdownTocProps) => {
   if (headings.length === 0) return null;
 
   return (
-    <nav className={styles.toc} aria-label="Table of contents">
+    <nav className={styles.toc} aria-label="목차">
       <p className={styles.tocTitle}>On this page</p>
 
       <ul className={styles.tocList}>

@@ -156,38 +156,38 @@ export const MARKDOWN_STRATEGIES = {
   },
 
   bold: {
-    label: 'Bold',
+    label: '굵게',
     value: 'bold',
     execute: wrap('**', '**'),
   },
   italic: {
-    label: 'Italic',
+    label: '기울임',
     value: 'italic',
     execute: wrap('*', '*'),
   },
   strikethrough: {
-    label: 'Strikethrough',
+    label: '취소선',
     value: 'strikethrough',
     execute: wrap('~~', '~~'),
   },
 
   codeBlock: {
-    label: 'Code block',
+    label: '코드 블록',
     value: 'codeBlock',
     execute: wrap('```\n', '\n```'),
   },
   unorderedList: {
-    label: 'Unordered list',
+    label: '글머리 기호 목록',
     value: 'unorderedList',
     execute: line('- '),
   },
   orderedList: {
-    label: 'Ordered list',
+    label: '번호 목록',
     value: 'orderedList',
     execute: line('1. '),
   },
   link: {
-    label: 'Link',
+    label: '링크',
     value: 'link',
     execute: ({ value, selectionStart, selectionEnd }: MarkdownContext) => {
       const selected = value.slice(selectionStart, selectionEnd);
@@ -205,14 +205,14 @@ export const MARKDOWN_STRATEGIES = {
     },
   },
   table: {
-    label: 'Table',
+    label: '표',
     value: 'table',
     execute: template(
       '| Header 1 | Header 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |',
     ),
   },
   footnote: {
-    label: 'Footnote',
+    label: '각주',
     value: 'footnote',
     execute: template('[^1]\n\n[^1]: '),
   },

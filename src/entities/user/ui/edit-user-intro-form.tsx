@@ -16,7 +16,7 @@ export const EditUserIntroForm = ({
           <label htmlFor={field.name}>
             <VisuallyHidden>자기소개</VisuallyHidden>
             <Input
-              placeholder="Introduce yourself"
+              placeholder="자기소개를 입력해 주세요"
               id={field.name}
               name={field.name}
               value={field.state.value}
