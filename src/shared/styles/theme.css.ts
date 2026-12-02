@@ -15,7 +15,6 @@ export const vars = createThemeContract({
     text: null,
     textDim: null,
 
-    // color
     accent: null,
     success: null,
     error: null,
@@ -45,7 +44,6 @@ export const vars = createThemeContract({
   shadow: { sm: null, md: null, lg: null },
 });
 
-// Light Theme (Default)
 createGlobalTheme(':root', vars, {
   color,
   radius,
@@ -56,7 +54,6 @@ createGlobalTheme(':root', vars, {
   shadow,
 });
 
-// 사용자가 직접 dark를 선택한 경우
 globalStyle('[data-mode="dark"]', {
   vars: {
     [vars.color.accent]: '#0D9488',
@@ -71,7 +68,6 @@ globalStyle('[data-mode="dark"]', {
   },
 });
 
-// OS 설정이 dark일 때
 globalStyle(':root:not([data-mode])', {
   '@media': {
     '(prefers-color-scheme: dark)': {

@@ -1,7 +1,6 @@
 import { globalStyle } from '@vanilla-extract/css';
 import { vars } from './theme.css';
 
-// Reset CSS
 globalStyle('*, *::before, *::after', {
   boxSizing: 'border-box',
 });
@@ -63,7 +62,6 @@ globalStyle('table', {
   borderSpacing: 0,
 });
 
-// Global CSS
 globalStyle('html', {
   WebkitTextSizeAdjust: '100%',
   scrollbarGutter: 'stable',

@@ -43,7 +43,6 @@ export const action = handleApiError(
       return errorResponse(AUTH_ERROR.WITHDRAWAL_FAILED);
     }
 
-    // 계정은 이미 삭제됐으므로 로그아웃(세션 쿠키 정리)이 실패해도 탈퇴는 성공으로 응답한다.
     const { error: signOutError } = await supabase.auth.signOut({
       scope: 'local',
     });

@@ -8,8 +8,6 @@ type StoryRepository = Pick<
   'getStoryById'
 >;
 
-// 글이 있고 userId가 작성자일 때만 글을 돌려준다.
-// 응답 형태는 호출하는 쪽(resource route / page loader)마다 달라서, 에러는 throw하지 않고 결과로 돌려준다.
 export const getOwnedStory = async (
   repository: StoryRepository,
   { id, userId }: { id: string; userId: string },

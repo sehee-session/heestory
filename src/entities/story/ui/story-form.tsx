@@ -4,7 +4,6 @@ import { Input, MarkdownHelper, Textarea, VisuallyHidden } from '~/shared/ui';
 import type { StoryFormApi } from '../model/story-form';
 import * as styles from './story-form.css';
 
-// thumbnail: 폼 맨 위에 놓을 썸네일 선택 UI. 업로드는 feature라 entities가 직접 가져올 수 없어서 페이지가 넘겨준다.
 export const StoryForm = ({
   form,
   thumbnail,
@@ -35,7 +34,6 @@ export const StoryForm = ({
       </form.Field>
       <form.Field name="content">
         {(field) => (
-          // label로 감싸면 도구 모음 글자까지 본문 이름이 되므로 div로 묶고 이름은 aria-label로 준다
           <div>
             <MarkdownHelper
               textareaRef={ref}

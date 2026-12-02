@@ -23,7 +23,6 @@ export const loader = async ({
   params,
   context,
 }: Route.LoaderArgs) => {
-  // 비로그인이면 사용자 조회 전에 로그인 페이지로 보낸다
   const authUser = requireAuth(request, context);
 
   const userRepository = createPublicRepository(context, createUserRepository);
@@ -59,17 +58,17 @@ const Page = ({ params }: Route.ComponentProps) => {
   const navigate = useNavigate();
   const form = useForm({
     defaultValues: { intro: user?.intro ?? '' },
-    // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-    onSubmit: ({ value }) => {
-      mutation.mutate(
-        { id: user.id, intro: value.intro },
-        {
-          onSuccess: (result) => {
-            toast.success(USER_TOAST_MESSAGE.EDIT_SUCCESS);
-            navigate(PATHS.USERS.DETAIL(result.username));
-          },
-        },
-      );
+    onSubmit: async ({ value }) => {
+      try {
+        const result = await mutation.mutateAsync({
+          id: user.id,
+          intro: value.intro,
+        });
+        toast.success(USER_TOAST_MESSAGE.EDIT_SUCCESS);
+        navigate(PATHS.USERS.DETAIL(result.username));
+      } catch {
+        // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+      }
     },
   });
 

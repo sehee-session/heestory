@@ -34,7 +34,6 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
 const Page = () => {
   const [preview, onTogglePreview] = useToggle();
   const mutation = useWriteStory();
-  // 이미지 업로드 중에 저장하면 썸네일이 빠지므로 저장을 막는다
   const isUploading =
     useIsMutating({ mutationKey: UPLOAD_IMAGE_MUTATION_KEY }) > 0;
   const defaultValues: StoryFormValues = {
@@ -44,21 +43,18 @@ const Page = () => {
   };
   const form = useForm({
     defaultValues,
-    // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-    onSubmit: ({ value }) => {
-      mutation.mutate(
-        {
+    onSubmit: async ({ value }) => {
+      try {
+        const story = await mutation.mutateAsync({
           title: value.title.trim(),
           content: value.content.trim(),
           thumbnailUrl: value.thumbnailUrl,
-        },
-        {
-          onSuccess: (story) => {
-            toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
-            navigate(PATHS.STORY.DETAIL(story.storyId));
-          },
-        },
-      );
+        });
+        toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
+        navigate(PATHS.STORY.DETAIL(story.storyId));
+      } catch {
+        // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+      }
     },
   });
   const navigate = useNavigate();
@@ -74,7 +70,6 @@ const Page = () => {
             variant="icon"
             aria-label="미리보기"
             onClick={onTogglePreview}
-            // 미리보기로 바꾸면 업로드 UI가 사라져 끝난 업로드가 폼에 반영되지 않으므로 업로드 중에는 막는다
             disabled={isUploading}
           >
             {preview ? <Icon icon="write" /> : <Icon icon="preview" />}
@@ -92,7 +87,6 @@ const Page = () => {
         ]}
       />
       <main>
-        {/* 미리보기는 StoryDetail이 글 제목을 h1로 그린다 */}
         {!preview && (
           <h1>
             <VisuallyHidden>글쓰기</VisuallyHidden>

@@ -26,7 +26,6 @@ const wrap =
     const selected = value.slice(selectionStart, selectionEnd);
     const hasSelection = selectionStart !== selectionEnd;
 
-    // 선택 영역이 이미 동일한 서식으로 감싸져 있는지 확인
     const isWrapped =
       hasSelection &&
       value.slice(selectionStart - prefix.length, selectionStart) === prefix &&
@@ -56,7 +55,6 @@ const wrap =
     };
   };
 
-// 문단 단위 변환 전략
 const line =
   (prefix: string) =>
   ({
@@ -64,7 +62,6 @@ const line =
     selectionStart,
     selectionEnd,
   }: MarkdownContext): StrategyResult => {
-    // 현재 커서 또는 선택 영역이 포함된 문단 범위 계산
     const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1;
 
     const endPosition =
@@ -80,19 +77,16 @@ const line =
     const transformed = selectedLines
       .split('\n')
       .map((currentLine) => {
-        // 기존 헤딩 및 리스트 prefix
         const headingPrefix = currentLine.match(/^#{1,6}\s/)?.[0] ?? '';
         const listPrefix = currentLine.match(/^(?:[-*+]|\d+\.)\s+/)?.[0] ?? '';
 
         const currentPrefix = headingPrefix || listPrefix;
         const content = currentLine.slice(currentPrefix.length);
 
-        // 같은 prefix를 다시 선택하면 제거
         if (currentPrefix === prefix) {
           return content;
         }
 
-        // 다른 prefix가 있으면 교체
         return `${prefix}${content}`;
       })
       .join('\n');
@@ -107,7 +101,6 @@ const line =
     };
   };
 
-// 템플릿 삽입 전략
 const template =
   (templateText: string) =>
   ({
@@ -126,7 +119,6 @@ const template =
   };
 
 export const MARKDOWN_STRATEGIES = {
-  // Heading
   h1: {
     label: 'Heading 1',
     value: 'h1',
@@ -163,7 +155,6 @@ export const MARKDOWN_STRATEGIES = {
     execute: line(''),
   },
 
-  // Text formatting
   bold: {
     label: 'Bold',
     value: 'bold',
@@ -180,7 +171,6 @@ export const MARKDOWN_STRATEGIES = {
     execute: wrap('~~', '~~'),
   },
 
-  // Other
   codeBlock: {
     label: 'Code block',
     value: 'codeBlock',

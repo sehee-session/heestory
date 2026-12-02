@@ -15,9 +15,7 @@ export const useColorMode = () => {
   );
   const fetcher = useFetcher<ColorModeActionData>();
 
-  // 저장 요청 전 모드. 저장이 실패하면 이 값으로 되돌린다.
   const previousModeRef = React.useRef<ColorMode | null>(null);
-  // submit 후 fetcher가 실제로 요청 상태를 거쳤는지 (요청 전 idle과 요청 후 idle을 구분)
   const wasSubmittingRef = React.useRef(false);
 
   React.useEffect(() => {
