@@ -1,11 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import {
-  colorModeCookie,
-  DEFAULT_COLOR_MODE,
-  getColorMode,
-} from './color-mode.server';
+import { colorModeCookie, getColorMode } from './cookie.server';
+import { DEFAULT_COLOR_MODE } from '~/shared/constants';
 
 const requestWithCookie = async (value?: string) => {
   const headers = new Headers();

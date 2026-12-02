@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createUserRepository } from '~/server/user/repository.server';
 import type { UserResponse } from '~/entities/user/model/response';
-import type { AuthUser } from '~/shared/auth';
+import type { AuthUser } from '~/server/auth/context.server';
 import {
   catchRouteResult,
   createTestContext,
   routeArgs,
   TEST_USER,
-} from '~/shared/config/route-test-utils';
+} from '~/server/route-test-utils';
 
 import { loader as editUserLoader } from './edit-user';
 import { loader as userLoader } from './user';

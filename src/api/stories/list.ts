@@ -1,6 +1,6 @@
 import { data } from 'react-router';
 import { createStoryRepository } from '~/server/story/repository.server';
-import { cloudflareContext } from '~/shared/lib';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
 import type { Route } from './+types/list';
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {

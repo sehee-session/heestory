@@ -8,7 +8,7 @@ import { createStoryRepository } from '~/server/story/repository.server';
 import { UserInfo } from '~/entities/user';
 import { SignOutForm } from '~/features/sign-out';
 import { DeleteStoryButton } from '~/features/delete-story';
-import { cloudflareContext } from '~/shared/lib/cloudflare';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { MarkdownToc } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/story';

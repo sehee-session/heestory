@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createStoryRepository } from '~/server/story/repository.server';
-import type { AuthUser } from '~/shared/auth';
+import type { AuthUser } from '~/server/auth/context.server';
 import {
   catchRouteResult,
   createSupabaseMock,
@@ -12,7 +12,7 @@ import {
   TEST_USER,
   toRouteResult,
   type SupabaseMock,
-} from '~/shared/config/route-test-utils';
+} from '~/server/route-test-utils';
 
 import { action } from './id';
 

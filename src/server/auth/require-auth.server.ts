@@ -1,7 +1,7 @@
 import type { RouterContextProvider } from 'react-router';
 import { redirect } from 'react-router';
 import { PATHS } from '~/shared/constants';
-import { authUserContext } from './auth';
+import { authUserContext } from './context.server';
 
 export const requireAuth = (
   request: Request,

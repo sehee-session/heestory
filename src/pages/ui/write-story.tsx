@@ -6,7 +6,7 @@ import {
   StoryForm,
   useWriteStory,
 } from '~/entities/story';
-import { requireAuth } from '~/shared/auth';
+import { requireAuth } from '~/server/auth/require-auth.server';
 import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
 import { toast } from '~/shared/lib/toast';

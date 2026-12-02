@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createStoryRepository } from '~/server/story/repository.server';
 import type { StoryResponse } from '~/entities/story/model/response';
-import type { AuthUser } from '~/shared/auth';
+import type { AuthUser } from '~/server/auth/context.server';
 import {
   catchRouteResult,
   createTestContext,
   routeArgs,
   TEST_ENV,
   TEST_USER,
-} from '~/shared/config/route-test-utils';
+} from '~/server/route-test-utils';
 
 import { loader as editStoryLoader } from './edit-story';
 import { loader as storyLoader } from './story';

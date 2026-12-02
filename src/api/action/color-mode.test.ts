@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { colorModeCookie } from '~/shared/actions';
+import { colorModeCookie } from '~/server/color-mode/cookie.server';
 import {
   createTestContext,
   routeArgs,
   toRouteResult,
-} from '~/shared/config/route-test-utils';
+} from '~/server/route-test-utils';
 
 import { action } from './color-mode';
 

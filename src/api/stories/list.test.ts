@@ -7,7 +7,7 @@ import {
   routeArgs,
   TEST_ENV,
   toRouteResult,
-} from '~/shared/config/route-test-utils';
+} from '~/server/route-test-utils';
 
 import { loader } from './list';
 

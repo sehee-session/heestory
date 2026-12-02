@@ -9,7 +9,7 @@ import {
   TEST_ENV,
   toRouteResult,
   type SupabaseMock,
-} from '~/shared/config/route-test-utils';
+} from '~/server/route-test-utils';
 
 import { loader } from './callback';
 

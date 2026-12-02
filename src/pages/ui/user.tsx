@@ -3,7 +3,7 @@ import { USER_ERROR, UserInfo, userResponseAdapter } from '~/entities/user';
 import { createUserRepository } from '~/server/user/repository.server';
 import { SignOutForm } from '~/features/sign-out';
 import { PATHS } from '~/shared/constants/paths';
-import { cloudflareContext } from '~/shared/lib';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { Button } from '~/shared/ui';
 import { Icon } from '~/shared/ui/icon';
 import { Header } from '~/widgets/header';

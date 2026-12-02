@@ -1,7 +1,5 @@
 import { createCookie } from 'react-router';
-
-export type ColorMode = 'dark' | 'white';
-export const DEFAULT_COLOR_MODE: ColorMode = 'white';
+import { type ColorMode, DEFAULT_COLOR_MODE } from '~/shared/constants';
 
 export const colorModeCookie = createCookie('color-mode', {
   path: '/',

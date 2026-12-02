@@ -1,7 +1,7 @@
 import { data } from 'react-router';
 import { USER_ERROR } from '~/entities/user';
 import { createUserRepository } from '~/server/user/repository.server';
-import { cloudflareContext } from '~/shared/lib';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
 import type { Route } from './+types';
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {

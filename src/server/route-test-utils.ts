@@ -2,9 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { RouterContextProvider } from 'react-router';
 import { vi } from 'vitest';
 
-import { authUserContext, type AuthUser } from '../auth';
-import { cloudflareContext } from '../lib/cloudflare';
-import { supabaseContext } from '../supabase';
+import { authUserContext, type AuthUser } from '~/server/auth/context.server';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
+import { supabaseContext } from '~/server/supabase/context.server';
 
 export const TEST_ENV = {
   SUPABASE_URL: 'https://project.supabase.test',

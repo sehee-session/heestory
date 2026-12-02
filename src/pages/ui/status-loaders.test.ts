@@ -7,7 +7,7 @@ import {
   routeArgs,
   TEST_USER,
   toRouteResult,
-} from '~/shared/config/route-test-utils';
+} from '~/server/route-test-utils';
 
 import { loader as notFoundLoader } from './not-found';
 import { loader as signInLoader } from './sign-in';
