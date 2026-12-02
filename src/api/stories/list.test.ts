@@ -94,16 +94,19 @@ describe('GET /api/stories/list', () => {
       );
     },
   );
-});
 
-it('조회 중 예외가 나면 500과 { error }를 돌려준다', async () => {
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-  getStoryList.mockRejectedValue(new Error('GraphQL Error'));
+  it('조회 중 예외가 나면 500과 { error }를 돌려준다', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    getStoryList.mockRejectedValue(new Error('GraphQL Error'));
 
-  const result = await toRouteResult(await run(''));
+    const result = await toRouteResult(await run(''));
 
-  expect(result).toMatchObject({
-    status: 500,
-    body: { error: '서버에서 문제가 발생했습니다. 잠시 후 다시 시도해주세요.' },
+    expect(result).toMatchObject({
+      status: 500,
+      body: {
+        error: '서버에서 문제가 발생했습니다. 잠시 후 다시 시도해주세요.',
+      },
+    });
+    expect(getStoryList).toHaveBeenCalled();
   });
 });

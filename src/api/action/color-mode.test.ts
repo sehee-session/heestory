@@ -53,23 +53,23 @@ describe('PATCH /color-mode', () => {
       expect(result.headers.has('Set-Cookie')).toBe(false);
     },
   );
-});
 
-it('PATCH가 아니면 405와 Allow 헤더를 돌려준다', async () => {
-  const result = await toRouteResult(
-    await action(
-      routeArgs({
-        request: new Request('https://heestory.test/color-mode', {
-          method: 'PUT',
+  it('PATCH가 아니면 405와 Allow 헤더를 돌려준다', async () => {
+    const result = await toRouteResult(
+      await action(
+        routeArgs({
+          request: new Request('https://heestory.test/color-mode', {
+            method: 'PUT',
+          }),
+          context: createTestContext(),
         }),
-        context: createTestContext(),
-      }),
-    ),
-  );
+      ),
+    );
 
-  expect(result).toMatchObject({
-    status: 405,
-    body: { error: '허용되지 않은 요청 방식입니다.' },
+    expect(result).toMatchObject({
+      status: 405,
+      body: { error: '허용되지 않은 요청 방식입니다.' },
+    });
+    expect(result.headers.get('Allow')).toBe('PATCH');
   });
-  expect(result.headers.get('Allow')).toBe('PATCH');
 });
