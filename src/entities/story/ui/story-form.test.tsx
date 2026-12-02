@@ -81,6 +81,12 @@ describe('StoryForm', () => {
     expect(getContent()).toHaveValue('**text**');
   });
 
+  it('제목 입력칸 이름은 "제목"이다', () => {
+    render(<TestStoryForm />);
+
+    expect(screen.getByRole('textbox', { name: '제목' })).toBe(getTitle());
+  });
+
   it('본문 입력칸 이름은 "본문"이고 서식 도구 글자가 섞이지 않는다', () => {
     render(<TestStoryForm />);
 

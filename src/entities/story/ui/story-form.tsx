@@ -1,6 +1,6 @@
 import React from 'react';
 import { handleMarkdownEnter } from '~/shared/lib';
-import { Input, MarkdownHelper, Textarea } from '~/shared/ui';
+import { Input, MarkdownHelper, Textarea, VisuallyHidden } from '~/shared/ui';
 import type { StoryFormApi } from '../model/story-form';
 import * as styles from './story-form.css';
 
@@ -21,6 +21,7 @@ export const StoryForm = ({
       <form.Field name="title">
         {(field) => (
           <label htmlFor={field.name}>
+            <VisuallyHidden>제목</VisuallyHidden>
             <Input
               placeholder="Title"
               id={field.name}

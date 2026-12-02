@@ -29,6 +29,14 @@ const TestForm = ({
 };
 
 describe('EditUserIntroForm', () => {
+  it('자기소개 입력칸 이름은 "자기소개"이다', () => {
+    render(<TestForm intro="" onSubmit={vi.fn()} />);
+
+    expect(screen.getByRole('textbox', { name: '자기소개' })).toBe(
+      screen.getByPlaceholderText('Introduce yourself'),
+    );
+  });
+
   it('기존 자기소개를 채우고 수정한 값으로 제출한다', async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();
