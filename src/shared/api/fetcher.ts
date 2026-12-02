@@ -9,10 +9,9 @@ const request = async <T>(url: string, init?: RequestInit): Promise<T> => {
     return undefined as T;
   }
 
-  // 서버가 처리하지 못한 에러는 JSON이 아닌 텍스트로 올 수 있다
-  const result: unknown = await response.json().catch(() => null);
-
   if (!response.ok) {
+    // 서버가 처리하지 못한 에러는 JSON이 아닌 텍스트로 올 수 있다
+    const result: unknown = await response.json().catch(() => null);
     const errorMessage =
       typeof result === 'object' &&
       result !== null &&
@@ -24,7 +23,7 @@ const request = async <T>(url: string, init?: RequestInit): Promise<T> => {
     throw new Error(errorMessage);
   }
 
-  return result as T;
+  return (await response.json()) as T;
 };
 
 const requestWithBody = async <T>(

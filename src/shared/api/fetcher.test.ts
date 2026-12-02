@@ -104,4 +104,10 @@ describe('fetcher', () => {
 
     await expect(fetcher.get('/api/stories')).rejects.toThrow('Request failed');
   });
+
+  it('성공 응답이 JSON이 아니면 에러를 던진다', async () => {
+    fetchMock.mockImplementation(async () => new Response('not json'));
+
+    await expect(fetcher.get('/api/stories')).rejects.toThrow();
+  });
 });

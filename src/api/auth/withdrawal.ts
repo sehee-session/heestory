@@ -4,8 +4,8 @@ import { AUTH_ERROR } from '~/entities/auth';
 import { COMMON_ERROR } from '~/shared/constants';
 import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { supabaseContext } from '~/server/supabase/context.server';
-import type { Route } from './+types/withdrawal';
 import { errorResponse } from '~/server/http/error-response.server';
+import type { Route } from './+types/withdrawal';
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   if (request.method !== 'DELETE') {

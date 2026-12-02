@@ -3,8 +3,8 @@ import { AUTH_ERROR, signInSchema } from '~/entities/auth';
 import { API_PATHS, COMMON_ERROR } from '~/shared/constants';
 import { getSafeReturnTo } from '~/shared/lib/safe-return-to';
 import { supabaseContext } from '~/server/supabase/context.server';
-import type { Route } from './+types/sign-in';
 import { errorResponse } from '~/server/http/error-response.server';
+import type { Route } from './+types/sign-in';
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const supabase = context.get(supabaseContext);

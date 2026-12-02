@@ -4,8 +4,8 @@ import { createStoryRepository } from '~/server/story/repository.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createSessionRepository } from '~/server/supabase/repository.server';
-import type { Route } from './+types/index';
 import { errorResponse } from '~/server/http/error-response.server';
+import type { Route } from './+types/index';
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   if (request.method !== 'POST') {

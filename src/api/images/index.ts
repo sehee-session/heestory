@@ -1,7 +1,7 @@
 import { COMMON_ERROR } from '~/shared/constants';
 import { cloudflareContext } from '~/server/cloudflare/context.server';
-import type { Route } from './+types/index';
 import { errorResponse } from '~/server/http/error-response.server';
+import type { Route } from './+types/index';
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
   const key = params['*'];
