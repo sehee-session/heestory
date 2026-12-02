@@ -110,9 +110,38 @@ describe('POST /api/stories', () => {
     });
   });
 
+  it('썸네일 주소가 있으면 함께 저장한다', async () => {
+    const thumbnailUrl = `/images/${TEST_USER.id}/9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d.jpg`;
+
+    const result = await toRouteResult(
+      await run(
+        jsonRequest(ENDPOINT, 'POST', {
+          title: 't',
+          content: 'c',
+          thumbnailUrl,
+        }),
+      ),
+    );
+
+    expect(result.status).toBe(200);
+    expect(createStory).toHaveBeenCalledWith({
+      title: 't',
+      content: 'c',
+      thumbnailUrl,
+    });
+  });
+
   it.each([
     ['JSON이 아닌 body', new Request(ENDPOINT, { method: 'POST', body: 'x' })],
     ['빈 제목', jsonRequest(ENDPOINT, 'POST', { title: '', content: 'c' })],
+    [
+      '업로드 주소가 아닌 썸네일',
+      jsonRequest(ENDPOINT, 'POST', {
+        title: 't',
+        content: 'c',
+        thumbnailUrl: '/images/../secret.png',
+      }),
+    ],
   ])('%s 은 400', async (_, request) => {
     const result = await toRouteResult(await run(request));
 

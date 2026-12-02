@@ -13,6 +13,8 @@ export const IMAGE_UPLOAD = {
   },
   // 업로드한 이미지를 돌려주는 주소의 앞부분 (GET /images/*)
   URL_PREFIX: '/images/',
+  // 업로드 API가 만드는 주소 모양: /images/{userId}/{uuid}.{ext}
+  URL_PATTERN: /^\/images\/[A-Za-z0-9-]+\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/,
   // FormData에서 파일을 담는 필드 이름
   FIELD: 'file',
 } as const;

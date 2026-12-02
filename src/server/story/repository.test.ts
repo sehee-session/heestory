@@ -94,6 +94,25 @@ describe('createStoryRepository', () => {
     expect(requestMock).toHaveBeenCalledWith(CREATE_STORY_GQL, {
       title: 't',
       content: 'c',
+      thumbnailUrl: null,
+    });
+  });
+
+  it('createStory는 썸네일 주소를 함께 저장한다', async () => {
+    requestMock.mockResolvedValue({
+      insertIntostoriesCollection: { records: [node('new')] },
+    });
+
+    await repository().createStory({
+      title: 't',
+      content: 'c',
+      thumbnailUrl: '/images/u1/a.png',
+    });
+
+    expect(requestMock).toHaveBeenCalledWith(CREATE_STORY_GQL, {
+      title: 't',
+      content: 'c',
+      thumbnailUrl: '/images/u1/a.png',
     });
   });
 
@@ -106,7 +125,28 @@ describe('createStoryRepository', () => {
       });
 
       await expect(repository().updateStory(input)).resolves.toEqual(node('1'));
-      expect(requestMock).toHaveBeenCalledWith(UPDATE_STORY_GQL, input);
+      expect(requestMock).toHaveBeenCalledWith(UPDATE_STORY_GQL, {
+        id: '1',
+        userKey: 'u1',
+        set: { title: 't', content: 'c' },
+      });
+    });
+
+    it.each([
+      ['주소가 있으면 바꾼다', '/images/u1/a.png'],
+      ['null이면 지운다', null],
+    ])('thumbnailUrl: %s', async (_, thumbnailUrl) => {
+      requestMock.mockResolvedValue({
+        updatestoriesCollection: { records: [node('1')] },
+      });
+
+      await repository().updateStory({ ...input, thumbnailUrl });
+
+      expect(requestMock).toHaveBeenCalledWith(UPDATE_STORY_GQL, {
+        id: '1',
+        userKey: 'u1',
+        set: { title: 't', content: 'c', thumbnail_url: thumbnailUrl },
+      });
     });
 
     it('수정된 레코드가 없으면(작성자가 아니면) null을 돌려준다', async () => {

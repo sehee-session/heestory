@@ -46,18 +46,35 @@ export const createStoryRepository = createRepository((request) => ({
     };
   },
 
-  createStory: async ({ title, content }: CreateStorySchema) => {
+  createStory: async ({ title, content, thumbnailUrl }: CreateStorySchema) => {
     const result = await request<{
       insertIntostoriesCollection: { records: StoryResponse[] };
-    }>(CREATE_STORY_GQL, { title, content });
+    }>(CREATE_STORY_GQL, {
+      title,
+      content,
+      thumbnailUrl: thumbnailUrl ?? null,
+    });
 
     return result.insertIntostoriesCollection.records[0];
   },
 
-  updateStory: async ({ id, title, content, userKey }: UpdateStorySchema) => {
+  updateStory: async ({
+    id,
+    title,
+    content,
+    thumbnailUrl,
+    userKey,
+  }: UpdateStorySchema) => {
+    // thumbnailUrl이 undefined면 set에 넣지 않아서 기존 썸네일을 유지하고, null이면 지운다
+    const set = {
+      title,
+      content,
+      ...(thumbnailUrl !== undefined && { thumbnail_url: thumbnailUrl }),
+    };
+
     const result = await request<{
       updatestoriesCollection: { records: StoryResponse[] };
-    }>(UPDATE_STORY_GQL, { id, title, content, userKey });
+    }>(UPDATE_STORY_GQL, { id, userKey, set });
 
     return result.updatestoriesCollection.records[0] ?? null;
   },
