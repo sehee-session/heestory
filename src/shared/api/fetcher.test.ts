@@ -77,6 +77,21 @@ describe('fetcher', () => {
     });
   });
 
+  it('FormData는 그대로 보내고 Content-Type은 브라우저에 맡긴다', async () => {
+    const body = new FormData();
+    body.set('file', new File(['x'], 'a.png', { type: 'image/png' }));
+
+    await fetcher.post('/api/images', body, {
+      headers: { 'X-Custom': '1' },
+    });
+
+    const { init } = lastCall();
+    expect(init.method).toBe('POST');
+    expect(init.body).toBe(body);
+    expect(init.headers.has('Content-Type')).toBe(false);
+    expect(init.headers.get('X-Custom')).toBe('1');
+  });
+
   it('204 응답은 undefined를 돌려준다', async () => {
     fetchMock.mockImplementation(
       async () => new Response(null, { status: 204 }),

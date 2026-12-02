@@ -1,11 +1,17 @@
 import { useForm } from '@tanstack/react-form';
+import { useIsMutating } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import {
   STORY_TOAST_MESSAGE,
   StoryDetail,
   StoryForm,
+  type StoryFormValues,
   useWriteStory,
 } from '~/entities/story';
+import {
+  ThumbnailPicker,
+  UPLOAD_IMAGE_MUTATION_KEY,
+} from '~/features/upload-image';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
@@ -28,12 +34,24 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
 const Page = () => {
   const [preview, onTogglePreview] = useToggle();
   const mutation = useWriteStory();
+  // 이미지 업로드 중에 저장하면 썸네일이 빠지므로 저장을 막는다
+  const isUploading =
+    useIsMutating({ mutationKey: UPLOAD_IMAGE_MUTATION_KEY }) > 0;
+  const defaultValues: StoryFormValues = {
+    title: '',
+    content: '',
+    thumbnailUrl: null,
+  };
   const form = useForm({
-    defaultValues: { title: '', content: '' },
+    defaultValues,
     // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
     onSubmit: ({ value }) => {
       mutation.mutate(
-        { title: value.title.trim(), content: value.content.trim() },
+        {
+          title: value.title.trim(),
+          content: value.content.trim(),
+          thumbnailUrl: value.thumbnailUrl,
+        },
         {
           onSuccess: (story) => {
             toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
@@ -65,7 +83,7 @@ const Page = () => {
             variant="icon"
             aria-label="저장"
             onClick={() => form.handleSubmit()}
-            disabled={mutation.isPending}
+            disabled={mutation.isPending || isUploading}
           >
             <Icon icon="save" />
           </Button>,
@@ -74,13 +92,25 @@ const Page = () => {
       {preview ? (
         <StoryDetail
           summary=""
-          thumbnailUrl=""
+          thumbnailUrl={form.state.values.thumbnailUrl}
           title={form.state.values.title}
           createdAt={new Date()}
           content={form.state.values.content}
         />
       ) : (
-        <StoryForm form={form} />
+        <StoryForm
+          form={form}
+          thumbnail={
+            <form.Field name="thumbnailUrl">
+              {(field) => (
+                <ThumbnailPicker
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                />
+              )}
+            </form.Field>
+          }
+        />
       )}
     </>
   );
