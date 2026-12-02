@@ -92,6 +92,16 @@ describe('fetcher', () => {
     expect(init.headers.get('X-Custom')).toBe('1');
   });
 
+  it('FormData는 호출하는 쪽이 넘긴 Content-Type도 지운다', async () => {
+    const body = new FormData();
+
+    await fetcher.post('/api/images', body, {
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    expect(lastCall().init.headers.has('Content-Type')).toBe(false);
+  });
+
   it('204 응답은 undefined를 돌려준다', async () => {
     fetchMock.mockImplementation(
       async () => new Response(null, { status: 204 }),

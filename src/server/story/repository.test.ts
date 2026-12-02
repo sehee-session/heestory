@@ -70,6 +70,20 @@ describe('createStoryRepository', () => {
       });
     });
 
+    // 목록과 상세가 같은 StoryResponse로 바뀌므로 작성자 필드도 같아야 한다
+    it('목록 쿼리도 상세 쿼리와 같은 작성자 필드(intro 포함)를 가져온다', () => {
+      const authorFields = (query: string) =>
+        query
+          .match(/user_profiles\s*{([^}]*)}/)?.[1]
+          .split(/\s+/)
+          .filter(Boolean);
+
+      expect(authorFields(FETCH_STORY_LIST_GQL)).toEqual(
+        authorFields(FETCH_STORY_GQL),
+      );
+      expect(authorFields(FETCH_STORY_LIST_GQL)).toContain('intro');
+    });
+
     it('userKey가 있으면 작성자로 필터링한다', async () => {
       requestMock.mockResolvedValue(listResponse);
 

@@ -67,6 +67,7 @@ const renderPage = (entry: string) => {
 const fileInput = () =>
   screen.findByLabelText<HTMLInputElement>('썸네일 이미지 선택');
 const saveButton = () => screen.getByRole('button', { name: '저장' });
+const previewButton = () => screen.getByRole('button', { name: '미리보기' });
 
 describe('글 작성 페이지 썸네일', () => {
   beforeEach(() => {
@@ -109,7 +110,7 @@ describe('글 작성 페이지 썸네일', () => {
     });
   });
 
-  it('업로드 중에는 저장 버튼을 막는다', async () => {
+  it('업로드 중에는 저장·미리보기 버튼을 막는다', async () => {
     let resolve: (value: { url: string }) => void = () => {};
     vi.mocked(fetcher.post).mockReturnValue(
       new Promise((done) => {
@@ -121,10 +122,16 @@ describe('글 작성 페이지 썸네일', () => {
     await user.upload(await fileInput(), png());
 
     await waitFor(() => expect(saveButton()).toBeDisabled());
+    // 미리보기로 바꾸면 업로드 UI가 사라져서 끝난 업로드가 폼에 반영되지 않는다
+    expect(previewButton()).toBeDisabled();
 
     resolve({ url: UPLOADED_URL });
 
     await waitFor(() => expect(saveButton()).toBeEnabled());
+    expect(previewButton()).toBeEnabled();
+    expect(
+      await screen.findByRole('img', { name: '썸네일 미리보기' }),
+    ).toHaveAttribute('src', UPLOADED_URL);
   });
 
   it('미리보기에 올린 썸네일을 보여준다', async () => {

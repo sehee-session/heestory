@@ -110,6 +110,8 @@ const Page = () => {
             variant="icon"
             aria-label="미리보기"
             onClick={onTogglePreview}
+            // 미리보기로 바꾸면 업로드 UI가 사라져 끝난 업로드가 폼에 반영되지 않으므로 업로드 중에는 막는다
+            disabled={isUploading}
           >
             {preview ? <Icon icon="write" /> : <Icon icon="preview" />}
           </Button>,

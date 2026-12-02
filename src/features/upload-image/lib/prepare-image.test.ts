@@ -37,6 +37,13 @@ describe('prepareImage', () => {
     },
   );
 
+  it('빈 파일은 읽지 않고 서버와 같은 "파일 없음" 오류를 던진다', async () => {
+    await expect(prepareImage(file('image/png', 0))).rejects.toThrow(
+      '업로드할 이미지 파일이 필요합니다.',
+    );
+    expect(resizeImage).not.toHaveBeenCalled();
+  });
+
   it('내용을 읽을 수 없는 이미지는 형식 오류를 던진다', async () => {
     vi.mocked(resizeImage).mockRejectedValue(new Error('decode failed'));
 
