@@ -1,9 +1,10 @@
 import {
+  assignVars,
   createGlobalTheme,
   createThemeContract,
   globalStyle,
 } from '@vanilla-extract/css';
-import { color, shadow } from './color';
+import { color, darkColor, shadow } from './color';
 import { fontSize, fontWeight, radius, size, spacing } from './size';
 
 export const vars = createThemeContract({
@@ -56,34 +57,14 @@ createGlobalTheme(':root', vars, {
 
 globalStyle('[data-mode="dark"]', {
   colorScheme: 'dark',
-  vars: {
-    [vars.color.accent]: '#0D9488',
-    [vars.color.white]: '#050505',
-    [vars.color.bg]: '#0d1117',
-    [vars.color.surface]: '#161b22',
-    [vars.color.border]: '#21262d',
-    [vars.color.text]: '#c9d1d9',
-    [vars.color.textDim]: '#6e7681',
-    [vars.color.error]: '#DC2626',
-    [vars.color.success]: '#16A34A',
-  },
+  vars: assignVars(vars.color, darkColor),
 });
 
 globalStyle(':root:not([data-mode])', {
   '@media': {
     '(prefers-color-scheme: dark)': {
       colorScheme: 'dark',
-      vars: {
-        [vars.color.accent]: '#0D9488',
-        [vars.color.white]: '#050505',
-        [vars.color.bg]: '#0d1117',
-        [vars.color.surface]: '#161b22',
-        [vars.color.border]: '#21262d',
-        [vars.color.text]: '#c9d1d9',
-        [vars.color.textDim]: '#6e7681',
-        [vars.color.error]: '#DC2626',
-        [vars.color.success]: '#16A34A',
-      },
+      vars: assignVars(vars.color, darkColor),
     },
   },
 });

@@ -1,12 +1,24 @@
 export const color = {
-  accent: '#0D9488',
+  accent: '#0f766e',
   white: '#fafafa',
   bg: '#f6f7f8',
   surface: '#eceef0',
   border: '#d5d9dd',
   text: '#1c2024',
-  textDim: '#6b7280',
-  error: '#DC2626',
+  textDim: '#636a75',
+  error: '#c81e1e',
+  success: '#16A34A',
+};
+
+export const darkColor: typeof color = {
+  accent: '#0D9488',
+  white: '#050505',
+  bg: '#0d1117',
+  surface: '#161b22',
+  border: '#21262d',
+  text: '#c9d1d9',
+  textDim: '#848d97',
+  error: '#f85149',
   success: '#16A34A',
 };
 
