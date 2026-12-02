@@ -4,10 +4,10 @@ import { createUserRepository } from '~/server/user/repository.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createSessionRepository } from '~/server/supabase/repository.server';
-import type { Route } from './+types/id';
 import { errorResponse } from '~/server/http/error-response.server';
 import { checkMethod } from '~/server/http/method.server';
 import { handleApiError } from '~/server/http/handle-api-error.server';
+import type { Route } from './+types/id';
 
 export const action = handleApiError(
   async ({ params, request, context }: Route.ActionArgs) => {

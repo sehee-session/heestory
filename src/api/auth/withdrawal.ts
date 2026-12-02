@@ -3,10 +3,10 @@ import { AUTH_ERROR } from '~/entities/auth';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createSupabaseAdminClient } from '~/server/supabase/admin.server';
 import { supabaseContext } from '~/server/supabase/context.server';
-import type { Route } from './+types/withdrawal';
 import { errorResponse } from '~/server/http/error-response.server';
 import { checkMethod } from '~/server/http/method.server';
 import { handleApiError } from '~/server/http/handle-api-error.server';
+import type { Route } from './+types/withdrawal';
 
 export const action = handleApiError(
   async ({ request, context }: Route.ActionArgs) => {

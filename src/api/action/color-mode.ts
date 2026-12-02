@@ -1,9 +1,9 @@
 import { colorModeCookie } from '~/server/color-mode/cookie.server';
 import { ACTION_ERROR } from '~/shared/constants';
-import type { Route } from './+types/color-mode';
 import { errorResponse } from '~/server/http/error-response.server';
 import { checkMethod } from '~/server/http/method.server';
 import { handleApiError } from '~/server/http/handle-api-error.server';
+import type { Route } from './+types/color-mode';
 
 export const action = handleApiError(async ({ request }: Route.ActionArgs) => {
   const methodError = checkMethod(request, ['PATCH']);

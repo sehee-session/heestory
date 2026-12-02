@@ -1,8 +1,8 @@
 import { COMMON_ERROR } from '~/shared/constants';
 import { cloudflareContext } from '~/server/cloudflare/context.server';
-import type { Route } from './+types/index';
 import { errorResponse } from '~/server/http/error-response.server';
 import { handleApiError } from '~/server/http/handle-api-error.server';
+import type { Route } from './+types/index';
 
 export const loader = handleApiError(
   async ({ params, context }: Route.LoaderArgs) => {

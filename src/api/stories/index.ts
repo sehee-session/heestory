@@ -3,10 +3,10 @@ import { createStorySchema, STORY_ERROR } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
-import type { Route } from './+types/index';
 import { errorResponse } from '~/server/http/error-response.server';
 import { checkMethod } from '~/server/http/method.server';
 import { handleApiError } from '~/server/http/handle-api-error.server';
+import type { Route } from './+types/index';
 
 export const action = handleApiError(
   async ({ request, context }: Route.ActionArgs) => {

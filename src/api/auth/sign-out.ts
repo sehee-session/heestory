@@ -2,10 +2,10 @@ import { data } from 'react-router';
 import { AUTH_ERROR } from '~/entities/auth';
 import { COMMON_ERROR, PATHS } from '~/shared/constants';
 import { supabaseContext } from '~/server/supabase/context.server';
-import type { Route } from './+types/sign-out';
 import { errorResponse } from '~/server/http/error-response.server';
 import { checkMethod } from '~/server/http/method.server';
 import { handleApiError } from '~/server/http/handle-api-error.server';
+import type { Route } from './+types/sign-out';
 
 export const action = handleApiError(
   async ({ request, context }: Route.ActionArgs) => {
