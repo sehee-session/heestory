@@ -33,22 +33,28 @@ describe('UserAuthor', () => {
 });
 
 describe('UserAvatar', () => {
-  it('이름이 들어간 alt로 아바타를 보여준다', () => {
-    withRouter(
+  // 링크·버튼 안에 넣어 쓰므로 자체 링크가 없고, 이름은 감싸는 요소가 맡아서 이미지는 장식이다
+  it('링크 없이 장식용 이미지만 그린다', () => {
+    const { container } = render(
       <UserAvatar username="hee" avatarUrl="https://cdn.test/hee.png" />,
     );
 
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/users/hee');
-    expect(screen.getByAltText("hee's avatar")).toHaveAttribute(
+    expect(container.querySelector('a')).not.toBeInTheDocument();
+    expect(container.querySelector('img')).toHaveAttribute('alt', '');
+    expect(container.querySelector('img')).toHaveAttribute(
       'src',
       'https://cdn.test/hee.png',
     );
   });
 
-  it('아바타가 없으면 첫 글자만 보여준다', () => {
-    withRouter(<UserAvatar username="hee" avatarUrl={null} />);
+  it('아바타가 없으면 첫 글자만 장식으로 보여준다', () => {
+    const { container } = render(
+      <UserAvatar username="hee" avatarUrl={null} />,
+    );
 
-    expect(screen.getByRole('link')).toHaveTextContent(/^H$/);
+    expect(container.querySelector('a')).not.toBeInTheDocument();
+    expect(container.firstElementChild).toHaveTextContent(/^H$/);
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
   });
 });
 
