@@ -25,7 +25,7 @@
 
 | 폴더 | 내용 |
 | --- | --- |
-| `story`, `user` | 도메인별 repository, GraphQL 쿼리(`gql/`) |
+| `story`, `user` | 도메인별 repository, GraphQL 쿼리(`gql/`), 여러 단계가 묶인 도메인 로직(`service.server.ts`) |
 | `auth` | 로그인 사용자 context(`authUserContext`), loader/action 인증 가드(`requireAuth`, `requireGuest`) |
 | `supabase` | Supabase 서버 클라이언트 context, 세션 쿠키를 처리하는 미들웨어, repository 생성 헬퍼 |
 | `cloudflare` | Worker `env`·`ctx` context |

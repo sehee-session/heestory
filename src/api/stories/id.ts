@@ -1,6 +1,7 @@
 import { data } from 'react-router';
 import { STORY_ERROR, updateStorySchema } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
+import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createSessionRepository } from '~/server/supabase/repository.server';
@@ -38,20 +39,13 @@ export const action = async ({
   );
 
   // 수정·삭제 전에 글이 있는지, 내 글인지 확인해서 404/403으로 구분한다
-  const story = await storyRepository.getStoryById(id);
+  const owned = await getOwnedStory(storyRepository, {
+    id,
+    userId: authUser.id,
+  });
 
-  if (!story) {
-    return data(
-      { error: STORY_ERROR.NOT_FOUND.message },
-      { status: STORY_ERROR.NOT_FOUND.status },
-    );
-  }
-
-  if (story.user_key !== authUser.id) {
-    return data(
-      { error: COMMON_ERROR.FORBIDDEN.message },
-      { status: COMMON_ERROR.FORBIDDEN.status },
-    );
+  if (!owned.ok) {
+    return data({ error: owned.error.message }, { status: owned.error.status });
   }
 
   if (request.method === 'DELETE') {
