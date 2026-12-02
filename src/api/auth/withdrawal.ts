@@ -2,8 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { data } from 'react-router';
 import { AUTH_ERROR } from '~/entities/auth';
 import { COMMON_ERROR } from '~/shared/constants';
-import { cloudflareContext } from '~/shared/lib';
-import { supabaseContext } from '~/shared/supabase';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
+import { supabaseContext } from '~/server/supabase/context.server';
 import type { Route } from './+types/withdrawal';
 
 export const action = async ({ request, context }: Route.ActionArgs) => {

@@ -9,9 +9,9 @@ import {
 } from '~/entities/user';
 import { createUserRepository } from '~/server/user/repository.server';
 import { WithdrawalForm } from '~/features/withdrawal';
-import { requireAuth } from '~/shared/auth';
+import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR, PATHS } from '~/shared/constants';
-import { cloudflareContext } from '~/shared/lib/cloudflare';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';

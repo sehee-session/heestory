@@ -19,14 +19,25 @@
 | 폴더 | 역할 | 예시 |
 | --- | --- | --- |
 | `src/api` | React Router 리소스 라우트(서버 엔드포인트). 라우트 등록은 `src/routes.ts`에서 한다 | `api/stories/id.ts` |
-| `src/server` | 서버 전용 도메인 코드. 도메인별 폴더에 repository, GraphQL 쿼리를 둔다 | `server/story/repository.server.ts` |
+| `src/server` | 서버 전용 코드. 도메인·관심사별 폴더로 나눈다 | `server/story/repository.server.ts` |
 
-- `src/server`는 `src/api`와 `pages`의 loader/action에서만 import한다. 컴포넌트·훅 등 클라이언트 코드에서는 import하지 않는다.
+`src/server` 구성:
+
+| 폴더 | 내용 |
+| --- | --- |
+| `story`, `user` | 도메인별 repository, GraphQL 쿼리(`gql/`) |
+| `auth` | 로그인 사용자 context(`authUserContext`), loader/action 인증 가드(`requireAuth`, `requireGuest`) |
+| `supabase` | Supabase 서버 클라이언트 context, 세션 쿠키를 처리하는 미들웨어 |
+| `cloudflare` | Worker `env`·`ctx` context |
+| `color-mode` | color-mode 쿠키 |
+| `route-test-utils.ts` | 라우트·loader 테스트용 context, mock 헬퍼 |
+
+- `src/server`는 `src/api`, `workers`, route 모듈(`root.tsx`, `pages`)의 loader/action/middleware에서만 import한다. 컴포넌트·훅 등 클라이언트 코드에서는 import하지 않는다.
 - `src/server`에서 외부로 쓰이는 파일은 이름에 `.server`를 붙인다. React Router가 `.server` 모듈을 클라이언트 번들에서 제외해서, GraphQL 쿼리 같은 서버 코드가 브라우저로 나가지 않는다.
   - O `import { createStoryRepository } from '~/server/story/repository.server';`
 - GraphQL 쿼리는 도메인 폴더의 `gql/`에 쿼리 하나당 파일 하나로 둔다. 파일명은 `{동작}-{대상}.ts`, 상수명은 `{동작}_{대상}_GQL`로 짓는다.
   - O `server/story/gql/delete-story.ts` → `export const DELETE_STORY_GQL`
-- 프론트와 서버가 같이 쓰는 타입·스키마·에러 상수는 `entities`에 두고, 서버 코드는 public API(`~/entities/story`)로 import한다.
+- 프론트와 서버가 같이 쓰는 타입·스키마·상수는 FSD 쪽(`entities`, 도메인과 무관하면 `shared/constants`)에 두고, 서버 코드는 public API(`~/entities/story`, `~/shared/constants`)로 import한다.
 
 ### 규칙
 

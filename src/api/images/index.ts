@@ -1,5 +1,5 @@
 import { COMMON_ERROR } from '~/shared/constants';
-import { cloudflareContext } from '~/shared/lib';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
 import type { Route } from './+types/index';
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {

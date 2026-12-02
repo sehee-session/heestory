@@ -1,10 +1,10 @@
 import { data } from 'react-router';
 import { updateUserIntroSchema, USER_ERROR } from '~/entities/user';
 import { createUserRepository } from '~/server/user/repository.server';
-import { requireAuth } from '~/shared/auth';
+import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
-import { cloudflareContext } from '~/shared/lib';
-import { supabaseContext } from '~/shared/supabase';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
+import { supabaseContext } from '~/server/supabase/context.server';
 import type { Route } from './+types/id';
 
 export const action = async ({

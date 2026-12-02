@@ -5,9 +5,9 @@ import {
   serializeCookieHeader,
 } from '@supabase/ssr';
 import type { MiddlewareFunction } from 'react-router';
-import { authUserContext } from '~/shared/auth';
-import { cloudflareContext } from '~/shared/lib';
-import { supabaseContext } from '~/shared/supabase';
+import { authUserContext } from '~/server/auth/context.server';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
+import { supabaseContext } from './context.server';
 
 type PendingCookie = {
   name: string;

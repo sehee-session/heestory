@@ -1,4 +1,4 @@
-import { colorModeCookie } from '~/shared/actions';
+import { colorModeCookie } from '~/server/color-mode/cookie.server';
 import { ACTION_ERROR } from '~/shared/constants';
 import type { Route } from './+types/color-mode';
 

@@ -10,7 +10,7 @@ import {
   TEST_USER,
   toRouteResult,
   type SupabaseMock,
-} from '~/shared/config/route-test-utils';
+} from '~/server/route-test-utils';
 
 import { action } from './withdrawal';
 

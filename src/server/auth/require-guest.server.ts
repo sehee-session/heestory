@@ -1,7 +1,7 @@
 import type { RouterContextProvider } from 'react-router';
 import { redirect } from 'react-router';
-import { getSafeReturnTo } from '../lib/safe-return-to';
-import { authUserContext } from './auth';
+import { getSafeReturnTo } from '~/shared/lib/safe-return-to';
+import { authUserContext } from './context.server';
 
 export const requireGuest = (
   request: Request,

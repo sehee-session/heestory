@@ -9,11 +9,11 @@ import {
   useEditStory,
 } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
-import { requireAuth } from '~/shared/auth';
+import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { PATHS } from '~/shared/constants/paths';
 import { useToggle } from '~/shared/hooks';
-import { cloudflareContext } from '~/shared/lib/cloudflare';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';

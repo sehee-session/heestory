@@ -9,11 +9,11 @@ import {
   useRouteError,
   useRouteLoaderData,
 } from 'react-router';
-import { supabaseMiddleware } from '~/middleware/supabase';
-import { authUserContext } from '~/shared/auth';
+import { supabaseMiddleware } from '~/server/supabase/middleware.server';
+import { authUserContext } from '~/server/auth/context.server';
 import type { Route } from './+types/root';
 import { StatusUI } from './pages';
-import { getColorMode } from './shared/actions';
+import { getColorMode } from '~/server/color-mode/cookie.server';
 import { ReactQueryProvider } from './shared/provider';
 import './shared/styles';
 import { ToastProvider } from './shared/ui';

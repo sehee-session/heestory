@@ -5,7 +5,7 @@ import {
   createTestContext,
   routeArgs,
   toRouteResult,
-} from '~/shared/config/route-test-utils';
+} from '~/server/route-test-utils';
 
 import { loader } from './index';
 

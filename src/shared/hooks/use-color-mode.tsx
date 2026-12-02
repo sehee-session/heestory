@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFetcher, useRouteLoaderData } from 'react-router';
-import type { ColorMode } from '../actions/color-mode.server';
+import type { ColorMode } from '../constants';
 
 type ColorModeActionData = { success: boolean };
 
