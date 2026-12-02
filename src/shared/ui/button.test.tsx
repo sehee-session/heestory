@@ -36,10 +36,25 @@ describe('Button', () => {
       </MemoryRouter>,
     );
 
-    const link = screen.getByRole('button', { name: 'write' });
-    expect(link.tagName).toBe('A');
+    // 페이지를 옮기는 링크라 버튼 역할(role="button")을 붙이지 않는다
+    const link = screen.getByRole('link', { name: 'write' });
     expect(link).toHaveAttribute('href', '/stories/new');
+    expect(link).not.toHaveAttribute('role');
     expect(link).toHaveClass(buttonVariants.primary);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('to가 있을 때 aria-label과 variant 클래스를 링크에 붙인다', () => {
+    render(
+      <MemoryRouter>
+        <Button to="/users/hee" variant="icon" aria-label="내 페이지">
+          <span>H</span>
+        </Button>
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByRole('link', { name: '내 페이지' });
+    expect(link).toHaveClass(buttonVariants.icon);
   });
 
   it('disabled를 전달한다', () => {

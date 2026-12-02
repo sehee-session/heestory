@@ -144,7 +144,7 @@ describe('InfiniteStoryList', () => {
       await screen.findByText('아직 스토리가 없습니다.'),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: '스토리 작성하기' }),
+      screen.getByRole('link', { name: '스토리 작성하기' }),
     ).toHaveAttribute('href', '/stories/new');
   });
 
