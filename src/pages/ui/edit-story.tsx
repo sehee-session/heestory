@@ -85,8 +85,11 @@ const Page = () => {
           id: story.id,
           title: value.title.trim(),
           content: value.content.trim(),
-          // 지금 값을 항상 보낸다. 지웠으면 null이 가서 썸네일이 지워진다.
-          thumbnailUrl: value.thumbnailUrl,
+          // 썸네일을 바꾸거나 지웠을 때만 보낸다(지웠으면 null). 그대로면 보내지 않아서 서버가 기존 값을 유지한다.
+          // 업로드 기능 이전의 외부 주소 썸네일은 주소 검사를 통과하지 못해서, 그대로 보내면 글을 수정할 수 없다.
+          ...(value.thumbnailUrl !== defaultValues.thumbnailUrl && {
+            thumbnailUrl: value.thumbnailUrl,
+          }),
           userKey: user.id,
         },
         {

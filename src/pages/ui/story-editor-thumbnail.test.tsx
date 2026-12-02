@@ -43,14 +43,14 @@ const story: Story = {
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
 
-const renderPage = (entry: string) => {
+const renderPage = (entry: string, editStory: Story = story) => {
   const { Wrapper } = createQueryWrapper();
   const Stub = createRoutesStub([
     { path: '/stories/new', Component: WriteStoryPage },
     {
       path: '/stories/:id/edit',
       Component: EditStoryPage,
-      loader: () => ({ story, user: { id: USER_ID } }),
+      loader: () => ({ story: editStory, user: { id: USER_ID } }),
     },
     { path: '/stories/:id', Component: () => <p>상세 페이지</p> },
   ]);
@@ -161,7 +161,7 @@ describe('글 수정 페이지 썸네일', () => {
       .mockResolvedValue({ storyId: STORY_ID });
   });
 
-  it('기존 썸네일을 보여주고, 그대로 저장하면 기존 주소를 보낸다', async () => {
+  it('기존 썸네일을 보여주고, 그대로 저장하면 썸네일을 보내지 않아 기존 값을 유지한다', async () => {
     const user = renderPage(editPath);
 
     expect(
@@ -175,9 +175,27 @@ describe('글 수정 페이지 썸네일', () => {
       id: STORY_ID,
       title: '기존 제목',
       content: '기존 본문',
-      thumbnailUrl: EXISTING_URL,
       userKey: USER_ID,
     });
+  });
+
+  // 업로드 기능 이전에 넣은 외부 주소는 썸네일 주소 검사를 통과하지 못한다
+  it('업로드 이전의 외부 주소 썸네일이 있는 글도 그대로 저장할 수 있다', async () => {
+    const legacyUrl =
+      'https://heestory.sehee.workers.dev/images/thumbnail/charlotte.gif';
+    const user = renderPage(editPath, { ...story, thumbnailUrl: legacyUrl });
+
+    expect(
+      await screen.findByRole('img', { name: '썸네일 미리보기' }),
+    ).toHaveAttribute('src', legacyUrl);
+
+    await user.click(saveButton());
+
+    await screen.findByText('상세 페이지');
+    expect(fetcher.patch).toHaveBeenCalledWith(
+      `/api/stories/${STORY_ID}`,
+      expect.not.objectContaining({ thumbnailUrl: expect.anything() }),
+    );
   });
 
   it('지우고 저장하면 null을 보내서 썸네일을 지운다', async () => {
