@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createStoryRepository } from '~/server/story/repository.server';
 import type { StoryResponse } from '~/entities/story/model/response';
-import type { AuthUser } from '~/server/auth/context.server';
+import type { AuthUser } from '~/entities/auth';
 import {
   catchRouteResult,
   createTestContext,
