@@ -81,6 +81,24 @@ describe('StoryForm', () => {
     expect(getContent()).toHaveValue('**text**');
   });
 
+  it('본문 입력칸 이름은 "본문"이고 서식 도구 글자가 섞이지 않는다', () => {
+    render(<TestStoryForm />);
+
+    const content = screen.getByRole('textbox', { name: '본문' });
+    expect(content).toBe(getContent());
+    // 도구 모음을 label로 감싸면 버튼·select 글자가 입력칸 이름에 섞인다
+    expect(content.closest('label')).toBeNull();
+  });
+
+  it('서식 도구는 이름 있는 toolbar로 묶는다', () => {
+    render(<TestStoryForm />);
+
+    const toolbar = screen.getByRole('toolbar', { name: '서식' });
+    expect(toolbar).toContainElement(
+      screen.getByRole('button', { name: 'Bold' }),
+    );
+  });
+
   it('목록에서 Enter를 누르면 다음 항목을 이어 준다', async () => {
     const user = userEvent.setup();
     render(<TestStoryForm />);

@@ -34,7 +34,8 @@ export const StoryForm = ({
       </form.Field>
       <form.Field name="content">
         {(field) => (
-          <label htmlFor={field.name}>
+          // label로 감싸면 도구 모음 글자까지 본문 이름이 되므로 div로 묶고 이름은 aria-label로 준다
+          <div>
             <MarkdownHelper
               textareaRef={ref}
               onChangeTextarea={field.handleChange}
@@ -43,6 +44,7 @@ export const StoryForm = ({
               ref={ref}
               rows={15}
               placeholder="Tell your story..."
+              aria-label="본문"
               id={field.name}
               name={field.name}
               value={field.state.value}
@@ -52,7 +54,7 @@ export const StoryForm = ({
                 handleMarkdownEnter(event, field.handleChange)
               }
             />
-          </label>
+          </div>
         )}
       </form.Field>
     </form>
