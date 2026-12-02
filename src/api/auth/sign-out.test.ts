@@ -51,4 +51,23 @@ describe('POST /api/auth/sign-out', () => {
       body: { error: '로그아웃에 실패했습니다.' },
     });
   });
+
+  it('POST가 아니면 405와 Allow 헤더를 돌려준다', async () => {
+    const result = await toRouteResult(
+      await action(
+        routeArgs({
+          request: new Request('https://heestory.test/api/auth/sign-out', {
+            method: 'PUT',
+          }),
+          context: createTestContext({ supabase: createSupabaseMock() }),
+        }),
+      ),
+    );
+
+    expect(result).toMatchObject({
+      status: 405,
+      body: { error: '허용되지 않은 요청 방식입니다.' },
+    });
+    expect(result.headers.get('Allow')).toBe('POST');
+  });
 });
