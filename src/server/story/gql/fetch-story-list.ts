@@ -1,6 +1,6 @@
 import { gql } from 'graphql-request';
 
-export const GET_STORY_LIST_GQL = gql`
+export const FETCH_STORY_LIST_GQL = gql`
   query GetStoryList($first: Int!, $after: Cursor, $filter: StoriesFilter) {
     storiesCollection(
       first: $first

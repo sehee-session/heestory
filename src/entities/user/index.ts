@@ -12,3 +12,5 @@ export * from './ui/edit-user-intro-form';
 export * from './ui/user-author';
 export * from './ui/user-avatar';
 export * from './ui/user-info';
+
+export * from './model/response';

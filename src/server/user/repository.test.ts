@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FETCH_USER_BY_USERNAME_GQL } from './fetch-user-gql';
-import { createUserRepository } from './repository';
-import { SYNC_USER_PROFILE_GQL } from './sync-profile-gql';
-import { UPDATE_USER_INTRO_GQL } from './update-user-intro-gql';
+import { FETCH_USER_GQL } from './gql/fetch-user';
+import { createUserRepository } from './repository.server';
+import { SYNC_USER_PROFILE_GQL } from './gql/sync-user-profile';
+import { UPDATE_USER_INTRO_GQL } from './gql/update-user-intro';
 
 const { requestMock } = vi.hoisted(() => ({ requestMock: vi.fn() }));
 
@@ -43,7 +43,7 @@ describe('createUserRepository', () => {
       });
 
       await expect(repository().fetchUser('hee')).resolves.toEqual(user);
-      expect(requestMock).toHaveBeenCalledWith(FETCH_USER_BY_USERNAME_GQL, {
+      expect(requestMock).toHaveBeenCalledWith(FETCH_USER_GQL, {
         filter: { username: { eq: 'hee' } },
       });
     });

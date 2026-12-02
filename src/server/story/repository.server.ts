@@ -1,18 +1,20 @@
 import { createRepository } from '~/shared/api';
-import type { CreateStorySchema } from '../model/create-story-schema';
-import type { StoryResponse } from '../model/response';
-import type { UpdateStorySchema } from '../model/update-story-schema';
-import { CREATE_STORY_GQL } from './create-story-gql';
-import { DELETE_STORY } from './delete-story.gql';
-import { GET_STORY_GQL } from './fetch-story-gql';
-import { GET_STORY_LIST_GQL } from './fetch-story-list-gql';
-import { UPDATE_STORY_GQL } from './update-story-gql';
+import type {
+  CreateStorySchema,
+  StoryResponse,
+  UpdateStorySchema,
+} from '~/entities/story';
+import { CREATE_STORY_GQL } from './gql/create-story';
+import { DELETE_STORY_GQL } from './gql/delete-story';
+import { FETCH_STORY_GQL } from './gql/fetch-story';
+import { FETCH_STORY_LIST_GQL } from './gql/fetch-story-list';
+import { UPDATE_STORY_GQL } from './gql/update-story';
 
 export const createStoryRepository = createRepository((request) => ({
   getStoryById: async (id?: string) => {
     const result = await request<{
       storiesCollection: { edges: { node: StoryResponse }[] } | null;
-    }>(GET_STORY_GQL, { id });
+    }>(FETCH_STORY_GQL, { id });
 
     return result.storiesCollection?.edges?.at(0)?.node;
   },
@@ -31,7 +33,7 @@ export const createStoryRepository = createRepository((request) => ({
         edges: { node: StoryResponse }[];
         pageInfo: { endCursor: string | null; hasNextPage: boolean };
       };
-    }>(GET_STORY_LIST_GQL, {
+    }>(FETCH_STORY_LIST_GQL, {
       first,
       after,
       filter: userKey ? { user_key: { eq: userKey } } : null,
@@ -62,7 +64,7 @@ export const createStoryRepository = createRepository((request) => ({
   deleteStory: async (id: string) => {
     const result = await request<{
       deleteFromstoriesCollection: { records: StoryResponse[] };
-    }>(DELETE_STORY, { id });
+    }>(DELETE_STORY_GQL, { id });
 
     return result.deleteFromstoriesCollection.records[0] ?? null;
   },

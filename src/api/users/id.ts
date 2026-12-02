@@ -1,6 +1,6 @@
 import { data } from 'react-router';
 import { updateUserIntroSchema, USER_ERROR } from '~/entities/user';
-import { createUserRepository } from '~/entities/user/index.server';
+import { createUserRepository } from '~/server/user/repository.server';
 import { requireAuth } from '~/shared/auth';
 import { COMMON_ERROR } from '~/shared/constants';
 import { cloudflareContext } from '~/shared/lib';

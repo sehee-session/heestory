@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createUserRepository } from '~/entities/user/index.server';
+import { createUserRepository } from '~/server/user/repository.server';
 import {
   createSupabaseMock,
   createTestContext,
@@ -13,7 +13,7 @@ import {
 
 import { loader } from './callback';
 
-vi.mock('~/entities/user/index.server', () => ({
+vi.mock('~/server/user/repository.server', () => ({
   createUserRepository: vi.fn(),
 }));
 

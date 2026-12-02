@@ -16,3 +16,5 @@ export * from './model/update-story-schema';
 export * from './ui/story-card';
 export * from './ui/story-detail';
 export * from './ui/story-form';
+
+export * from './model/response';

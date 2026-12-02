@@ -1,6 +1,6 @@
 import { data, useLoaderData, useRouteLoaderData } from 'react-router';
 import { USER_ERROR, UserInfo, userResponseAdapter } from '~/entities/user';
-import { createUserRepository } from '~/entities/user/index.server';
+import { createUserRepository } from '~/server/user/repository.server';
 import { SignOutForm } from '~/features/sign-out';
 import { PATHS } from '~/shared/constants/paths';
 import { cloudflareContext } from '~/shared/lib';
