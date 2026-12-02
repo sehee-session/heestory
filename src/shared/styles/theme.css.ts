@@ -55,6 +55,7 @@ createGlobalTheme(':root', vars, {
 });
 
 globalStyle('[data-mode="dark"]', {
+  colorScheme: 'dark',
   vars: {
     [vars.color.accent]: '#0D9488',
     [vars.color.white]: '#050505',
@@ -71,6 +72,7 @@ globalStyle('[data-mode="dark"]', {
 globalStyle(':root:not([data-mode])', {
   '@media': {
     '(prefers-color-scheme: dark)': {
+      colorScheme: 'dark',
       vars: {
         [vars.color.accent]: '#0D9488',
         [vars.color.white]: '#050505',

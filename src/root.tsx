@@ -44,7 +44,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
   const rootData = useRouteLoaderData<typeof loader>('root');
 
   return (
-    <html lang="ko" data-mode={rootData?.colorMode ?? 'white'}>
+    <html lang="ko" data-mode={rootData?.colorMode ?? undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
