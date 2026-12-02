@@ -1,5 +1,5 @@
-import { SignInForm } from '~/features/auth';
-import { requireGuest } from '~/shared/auth';
+import { SignInForm } from '~/features/sign-in';
+import { requireGuest } from '~/server/auth/require-guest.server';
 import type { Route } from './+types/sign-in';
 import { StatusUI } from './status-page';
 

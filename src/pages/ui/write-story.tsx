@@ -6,7 +6,7 @@ import {
   StoryForm,
   useWriteStory,
 } from '~/entities/story';
-import { requireAuth } from '~/shared/auth';
+import { requireAuth } from '~/server/auth/require-auth.server';
 import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
 import { toast } from '~/shared/lib/toast';
@@ -14,7 +14,7 @@ import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/write-story';
 
-export const meta = [
+export const meta = () => [
   { title: `Write Story` },
   { name: 'description', content: `Write your Development Story.` },
 ];
@@ -30,13 +30,17 @@ const Page = () => {
   const mutation = useWriteStory();
   const form = useForm({
     defaultValues: { title: '', content: '' },
-    onSubmit: async ({ value }) => {
-      const story = await mutation.mutateAsync({
-        title: value.title.trim(),
-        content: value.content.trim(),
-      });
-      toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
-      navigate(PATHS.STORY.DETAIL(story.storyId));
+    // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+    onSubmit: ({ value }) => {
+      mutation.mutate(
+        { title: value.title.trim(), content: value.content.trim() },
+        {
+          onSuccess: (story) => {
+            toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
+            navigate(PATHS.STORY.DETAIL(story.storyId));
+          },
+        },
+      );
     },
   });
   const navigate = useNavigate();

@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
-import type { StoryAuthor } from '~/entities/story';
+import type { User } from '../model/entity';
 import { PATHS } from '~/shared/constants';
 import * as styles from './user-author.css';
 
-type UserAuthorProps = Pick<StoryAuthor, 'username' | 'avatarUrl'>;
+type UserAuthorProps = Pick<User, 'username' | 'avatarUrl'>;
 
 export const UserAuthor = ({ username, avatarUrl }: UserAuthorProps) => (
   <Link to={PATHS.USERS.DETAIL(username)} className={styles.author}>

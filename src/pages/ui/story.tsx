@@ -1,14 +1,14 @@
 import { data, useLoaderData, useRouteLoaderData } from 'react-router';
 import {
-  createStoryRepository,
   STORY_ERROR,
   StoryDetail,
   storyResponseAdapter,
 } from '~/entities/story';
+import { createStoryRepository } from '~/server/story/repository.server';
 import { UserInfo } from '~/entities/user';
-import { SignOutForm } from '~/features/auth';
+import { SignOutForm } from '~/features/sign-out';
 import { DeleteStoryButton } from '~/features/delete-story';
-import { cloudflareContext } from '~/shared/lib/cloudflare';
+import { createPublicRepository } from '~/server/supabase/repository.server';
 import { MarkdownToc } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/story';
@@ -24,12 +24,10 @@ export const meta = () => [
 ];
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
-  const { env } = context.get(cloudflareContext);
-
-  const storyRepository = createStoryRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-  });
+  const storyRepository = createPublicRepository(
+    context,
+    createStoryRepository,
+  );
 
   const { id } = params;
 

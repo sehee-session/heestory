@@ -1,32 +1,31 @@
 import { data } from 'react-router';
-import { createUserRepository, USER_ERROR } from '~/entities/user';
-import { cloudflareContext } from '~/shared/lib';
+import { USER_ERROR } from '~/entities/user';
+import { createUserRepository } from '~/server/user/repository.server';
+import { createPublicRepository } from '~/server/supabase/repository.server';
+import { errorResponse } from '~/server/http/error-response.server';
+import { handleApiError } from '~/server/http/handle-api-error.server';
 import type { Route } from './+types';
 
-export const loader = async ({ request, context }: Route.LoaderArgs) => {
-  const url = new URL(request.url);
-  const username = url.searchParams.get('username');
+export const loader = handleApiError(
+  async ({ request, context }: Route.LoaderArgs) => {
+    const url = new URL(request.url);
+    const username = url.searchParams.get('username');
 
-  if (!username) {
-    return data(USER_ERROR.USERNAME_REQUIRED.message, {
-      status: USER_ERROR.USERNAME_REQUIRED.status,
-    });
-  }
+    if (!username) {
+      return errorResponse(USER_ERROR.USERNAME_REQUIRED);
+    }
 
-  const { env } = context.get(cloudflareContext);
+    const userRepository = createPublicRepository(
+      context,
+      createUserRepository,
+    );
 
-  const userRepository = createUserRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-  });
+    const user = await userRepository.fetchUser(username);
 
-  const user = await userRepository.fetchUser(username);
+    if (!user) {
+      return errorResponse(USER_ERROR.NOT_FOUND);
+    }
 
-  if (!user) {
-    return data(USER_ERROR.NOT_FOUND.message, {
-      status: USER_ERROR.NOT_FOUND.status,
-    });
-  }
-
-  return data(user);
-};
+    return data(user);
+  },
+);

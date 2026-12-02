@@ -1,26 +1,31 @@
 import { data } from 'react-router';
-import { createStoryRepository } from '~/entities/story';
-import { cloudflareContext } from '~/shared/lib';
+import { createStoryRepository } from '~/server/story/repository.server';
+import { createPublicRepository } from '~/server/supabase/repository.server';
+import { handleApiError } from '~/server/http/handle-api-error.server';
 import type { Route } from './+types/list';
 
-export const loader = async ({ request, context }: Route.LoaderArgs) => {
-  const url = new URL(request.url);
-  const requestedFirst = Number(url.searchParams.get('first') ?? 10);
-  const first =
-    Number.isInteger(requestedFirst) && requestedFirst >= 1
-      ? Math.min(requestedFirst, 12)
-      : 10;
-  const after = url.searchParams.get('after');
-  const userKey = url.searchParams.get('user_key');
+export const loader = handleApiError(
+  async ({ request, context }: Route.LoaderArgs) => {
+    const url = new URL(request.url);
+    const requestedFirst = Number(url.searchParams.get('first') ?? 10);
+    const first =
+      Number.isInteger(requestedFirst) && requestedFirst >= 1
+        ? Math.min(requestedFirst, 12)
+        : 10;
+    const after = url.searchParams.get('after');
+    const userKey = url.searchParams.get('user_key');
 
-  const { env } = context.get(cloudflareContext);
+    const storyRepository = createPublicRepository(
+      context,
+      createStoryRepository,
+    );
 
-  const storyRepository = createStoryRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-  });
+    const result = await storyRepository.getStoryList({
+      first,
+      after,
+      userKey,
+    });
 
-  const result = await storyRepository.getStoryList({ first, after, userKey });
-
-  return data(result);
-};
+    return data(result);
+  },
+);

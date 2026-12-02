@@ -1,32 +1,30 @@
 import { COMMON_ERROR } from '~/shared/constants';
-import { cloudflareContext } from '~/shared/lib';
+import { cloudflareContext } from '~/server/cloudflare/context.server';
+import { errorResponse } from '~/server/http/error-response.server';
+import { handleApiError } from '~/server/http/handle-api-error.server';
 import type { Route } from './+types/index';
 
-export const loader = async ({ params, context }: Route.LoaderArgs) => {
-  const key = params['*'];
+export const loader = handleApiError(
+  async ({ params, context }: Route.LoaderArgs) => {
+    const key = params['*'];
 
-  if (!key) {
-    return Response.json(
-      { success: false, message: COMMON_ERROR.NOT_FOUND.message },
-      { status: COMMON_ERROR.NOT_FOUND.status },
-    );
-  }
+    if (!key) {
+      return errorResponse(COMMON_ERROR.NOT_FOUND);
+    }
 
-  const { env } = context.get(cloudflareContext);
-  const object = await env.IMAGES.get(key);
+    const { env } = context.get(cloudflareContext);
+    const object = await env.IMAGES.get(key);
 
-  if (!object) {
-    return Response.json(
-      { success: false, message: COMMON_ERROR.NOT_FOUND.message },
-      { status: COMMON_ERROR.NOT_FOUND.status },
-    );
-  }
+    if (!object) {
+      return errorResponse(COMMON_ERROR.NOT_FOUND);
+    }
 
-  const headers = new Headers();
+    const headers = new Headers();
 
-  object.writeHttpMetadata(headers);
-  headers.set('etag', object.httpEtag);
-  headers.set('cache-control', 'public, max-age=3600');
+    object.writeHttpMetadata(headers);
+    headers.set('etag', object.httpEtag);
+    headers.set('cache-control', 'public, max-age=3600');
 
-  return new Response(object.body, { headers });
-};
+    return new Response(object.body, { headers });
+  },
+);

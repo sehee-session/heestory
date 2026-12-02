@@ -1,4 +1,4 @@
-import { SignOutForm } from '~/features/auth';
+import { SignOutForm } from '~/features/sign-out';
 import { Icon, Tabs } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';

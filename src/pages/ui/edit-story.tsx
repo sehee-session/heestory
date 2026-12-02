@@ -1,7 +1,6 @@
 import { useForm } from '@tanstack/react-form';
 import { data, useLoaderData, useNavigate } from 'react-router';
 import {
-  createStoryRepository,
   STORY_ERROR,
   STORY_TOAST_MESSAGE,
   StoryDetail,
@@ -9,17 +8,18 @@ import {
   storyResponseAdapter,
   useEditStory,
 } from '~/entities/story';
-import { requireAuth } from '~/shared/auth';
-import { COMMON_ERROR } from '~/shared/constants';
+import { createStoryRepository } from '~/server/story/repository.server';
+import { getOwnedStory } from '~/server/story/service.server';
+import { requireAuth } from '~/server/auth/require-auth.server';
 import { PATHS } from '~/shared/constants/paths';
 import { useToggle } from '~/shared/hooks';
-import { cloudflareContext } from '~/shared/lib/cloudflare';
+import { createPublicRepository } from '~/server/supabase/repository.server';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/edit-story';
 
-export const meta = [
+export const meta = () => [
   { title: `Edit Story` },
   { name: 'description', content: `Edit your Development Story.` },
 ];
@@ -31,8 +31,6 @@ export const loader = async ({
 }: Route.LoaderArgs) => {
   const user = requireAuth(request, context);
 
-  const { env } = context.get(cloudflareContext);
-
   const { id } = params;
 
   if (!id) {
@@ -41,27 +39,19 @@ export const loader = async ({
     });
   }
 
-  const storyRepository = createStoryRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-  });
+  const storyRepository = createPublicRepository(
+    context,
+    createStoryRepository,
+  );
 
-  const story = await storyRepository.getStoryById(id);
+  const owned = await getOwnedStory(storyRepository, { id, userId: user.id });
 
-  if (!story) {
-    throw data(STORY_ERROR.NOT_FOUND.message, {
-      status: STORY_ERROR.NOT_FOUND.status,
-    });
-  }
-
-  if (story.user_key !== user.id) {
-    throw data(COMMON_ERROR.FORBIDDEN.message, {
-      status: COMMON_ERROR.FORBIDDEN.status,
-    });
+  if (!owned.ok) {
+    throw data(owned.error.message, { status: owned.error.status });
   }
 
   return {
-    story: storyResponseAdapter(story),
+    story: storyResponseAdapter(owned.story),
     user,
   };
 };
@@ -74,15 +64,22 @@ const Page = () => {
   const navigate = useNavigate();
   const form = useForm({
     defaultValues: { title: story?.title ?? '', content: story?.content ?? '' },
-    onSubmit: async ({ value }) => {
-      const result = await mutation.mutateAsync({
-        id: story.id,
-        title: value.title.trim(),
-        content: value.content.trim(),
-        userKey: user.id,
-      });
-      toast.success(STORY_TOAST_MESSAGE.EDIT_SUCCESS);
-      navigate(PATHS.STORY.DETAIL(result.storyId));
+    // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+    onSubmit: ({ value }) => {
+      mutation.mutate(
+        {
+          id: story.id,
+          title: value.title.trim(),
+          content: value.content.trim(),
+          userKey: user.id,
+        },
+        {
+          onSuccess: (result) => {
+            toast.success(STORY_TOAST_MESSAGE.EDIT_SUCCESS);
+            navigate(PATHS.STORY.DETAIL(result.storyId));
+          },
+        },
+      );
     },
   });
 

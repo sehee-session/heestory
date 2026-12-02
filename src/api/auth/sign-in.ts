@@ -1,57 +1,57 @@
 import { data } from 'react-router';
 import { AUTH_ERROR, signInSchema } from '~/entities/auth';
 import { API_PATHS, COMMON_ERROR } from '~/shared/constants';
-import { supabaseContext } from '~/shared/supabase';
+import { getSafeReturnTo } from '~/shared/lib/safe-return-to';
+import { supabaseContext } from '~/server/supabase/context.server';
+import { errorResponse } from '~/server/http/error-response.server';
+import { checkMethod } from '~/server/http/method.server';
+import { handleApiError } from '~/server/http/handle-api-error.server';
 import type { Route } from './+types/sign-in';
 
-export const action = async ({ request, context }: Route.ActionArgs) => {
-  const supabase = context.get(supabaseContext);
+export const action = handleApiError(
+  async ({ request, context }: Route.ActionArgs) => {
+    const methodError = checkMethod(request, ['POST']);
 
-  if (!supabase) {
-    return data(
-      { error: COMMON_ERROR.CONTEXT_NOT_FOUND.message },
-      { status: COMMON_ERROR.CONTEXT_NOT_FOUND.status },
-    );
-  }
+    if (methodError) {
+      return methodError;
+    }
 
-  let body: unknown;
+    const supabase = context.get(supabaseContext);
 
-  try {
-    body = await request.json();
-  } catch {
-    return data(
-      { error: AUTH_ERROR.OAUTH_FAILED.message },
-      { status: AUTH_ERROR.OAUTH_FAILED.status },
-    );
-  }
+    if (!supabase) {
+      return errorResponse(COMMON_ERROR.CONTEXT_NOT_FOUND);
+    }
 
-  const parsedBody = signInSchema.safeParse(body);
+    let body: unknown;
 
-  if (!parsedBody.success) {
-    return data(
-      { error: AUTH_ERROR.INVALID_INPUT.message },
-      { status: AUTH_ERROR.INVALID_INPUT.status },
-    );
-  }
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponse(AUTH_ERROR.INVALID_INPUT);
+    }
 
-  const callbackUrl = new URL(API_PATHS.AUTH.CALLBACK(), request.url);
-  const { returnTo } = parsedBody.data;
+    const parsedBody = signInSchema.safeParse(body);
 
-  if (returnTo.startsWith('/') && !returnTo.startsWith('//')) {
-    callbackUrl.searchParams.set('returnTo', returnTo);
-  }
+    if (!parsedBody.success) {
+      return errorResponse(AUTH_ERROR.INVALID_INPUT);
+    }
 
-  const { data: oauthData, error } = await supabase.auth.signInWithOAuth({
-    provider: 'github',
-    options: { redirectTo: callbackUrl.toString() },
-  });
+    const callbackUrl = new URL(API_PATHS.AUTH.CALLBACK(), request.url);
+    const returnTo = getSafeReturnTo(parsedBody.data.returnTo);
 
-  if (error || !oauthData.url) {
-    return data(
-      { error: AUTH_ERROR.OAUTH_FAILED.message },
-      { status: AUTH_ERROR.OAUTH_FAILED.status },
-    );
-  }
+    if (returnTo) {
+      callbackUrl.searchParams.set('returnTo', returnTo);
+    }
 
-  return data({ returnUrl: oauthData.url });
-};
+    const { data: oauthData, error } = await supabase.auth.signInWithOAuth({
+      provider: 'github',
+      options: { redirectTo: callbackUrl.toString() },
+    });
+
+    if (error || !oauthData.url) {
+      return errorResponse(AUTH_ERROR.OAUTH_FAILED);
+    }
+
+    return data({ returnUrl: oauthData.url });
+  },
+);

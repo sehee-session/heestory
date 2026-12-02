@@ -1,106 +1,61 @@
 import { data } from 'react-router';
-import {
-  createUserRepository,
-  updateUserIntroSchema,
-  USER_ERROR,
-} from '~/entities/user';
-import { requireAuth } from '~/shared/auth';
+import { updateUserIntroSchema, USER_ERROR } from '~/entities/user';
+import { createUserRepository } from '~/server/user/repository.server';
+import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
-import { cloudflareContext } from '~/shared/lib';
-import { supabaseContext } from '~/shared/supabase';
+import { createSessionRepository } from '~/server/supabase/repository.server';
+import { errorResponse } from '~/server/http/error-response.server';
+import { checkMethod } from '~/server/http/method.server';
+import { handleApiError } from '~/server/http/handle-api-error.server';
 import type { Route } from './+types/id';
 
-export const action = async ({
-  params,
-  request,
-  context,
-}: Route.ActionArgs) => {
-  if (request.method !== 'PATCH') {
-    return data(
-      { error: COMMON_ERROR.METHOD_NOT_ALLOWED.message },
-      {
-        status: COMMON_ERROR.METHOD_NOT_ALLOWED.status,
-        headers: { Allow: 'PATCH' },
-      },
+export const action = handleApiError(
+  async ({ params, request, context }: Route.ActionArgs) => {
+    const methodError = checkMethod(request, ['PATCH']);
+
+    if (methodError) {
+      return methodError;
+    }
+
+    const authUser = requireAuth(request, context);
+
+    const userRepository = await createSessionRepository(
+      context,
+      createUserRepository,
     );
-  }
 
-  const authUser = requireAuth(request, context);
-  const supabase = context.get(supabaseContext);
+    const { id } = params;
+    if (!id) {
+      return errorResponse(USER_ERROR.ID_REQUIRED);
+    }
 
-  if (!supabase) {
-    return data(
-      { error: COMMON_ERROR.CONTEXT_NOT_FOUND.message },
-      { status: COMMON_ERROR.CONTEXT_NOT_FOUND.status },
-    );
-  }
+    if (authUser.id !== id) {
+      return errorResponse(COMMON_ERROR.FORBIDDEN);
+    }
 
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.getSession();
+    let body: unknown;
 
-  if (error || !session) {
-    return data(
-      { error: COMMON_ERROR.SESSION_NOT_FOUND.message },
-      { status: COMMON_ERROR.SESSION_NOT_FOUND.status },
-    );
-  }
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponse(USER_ERROR.INVALID_INPUT);
+    }
 
-  const { env } = context.get(cloudflareContext);
+    const parsedBody = updateUserIntroSchema.safeParse(body);
 
-  const userRepository = createUserRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-    accessToken: session.access_token,
-  });
+    if (!parsedBody.success) {
+      return errorResponse(USER_ERROR.INVALID_INPUT);
+    }
 
-  const { id } = params;
-  if (!id) {
-    return data(
-      { error: USER_ERROR.ID_REQUIRED.message },
-      { status: USER_ERROR.ID_REQUIRED.status },
-    );
-  }
+    const result = await userRepository.editUserIntro({
+      id,
+      intro: parsedBody.data.intro,
+    });
 
-  if (authUser.id !== id) {
-    return data(
-      { error: COMMON_ERROR.FORBIDDEN.message },
-      { status: COMMON_ERROR.FORBIDDEN.status },
-    );
-  }
+    if (!result?.username) {
+      return errorResponse(USER_ERROR.UPDATE_FAILED);
+    }
 
-  let body: unknown;
-
-  try {
-    body = await request.json();
-  } catch {
-    return data(
-      { error: USER_ERROR.INVALID_INPUT.message },
-      { status: USER_ERROR.INVALID_INPUT.status },
-    );
-  }
-
-  const parsedBody = updateUserIntroSchema.safeParse(body);
-
-  if (!parsedBody.success) {
-    return data(
-      { error: USER_ERROR.INVALID_INPUT.message },
-      { status: USER_ERROR.INVALID_INPUT.status },
-    );
-  }
-
-  const result = await userRepository.editUserIntro({
-    id,
-    intro: parsedBody.data.intro,
-  });
-
-  if (!result?.username) {
-    return data(
-      { error: USER_ERROR.UPDATE_FAILED.message },
-      { status: USER_ERROR.UPDATE_FAILED.status },
-    );
-  }
-
-  return data(result, { status: 200 });
-};
+    return data(result, { status: 200 });
+  },
+);

@@ -1,0 +1,172 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createStoryRepository } from '~/server/story/repository.server';
+import type { StoryResponse } from '~/entities/story/model/response';
+import type { AuthUser } from '~/entities/auth';
+import {
+  catchRouteResult,
+  createTestContext,
+  routeArgs,
+  TEST_ENV,
+  TEST_USER,
+} from '~/server/route-test-utils';
+
+import { loader as editStoryLoader } from './edit-story';
+import { loader as storyLoader } from './story';
+import { loader as writeStoryLoader } from './write-story';
+
+vi.mock('~/server/story/repository.server', () => ({
+  createStoryRepository: vi.fn(),
+}));
+
+const STORY_ID = 's1';
+
+const storyResponse: StoryResponse = {
+  id: STORY_ID,
+  thumbnail_url: null,
+  title: 'title',
+  summary: 'summary',
+  content: 'content',
+  user_key: TEST_USER.id,
+  user_profiles: { id: TEST_USER.id, username: 'hee', avatar_url: null },
+  created_at: '2026-01-01T00:00:00.000Z',
+  updated_at: '2026-01-02T00:00:00.000Z',
+};
+
+const getStoryById = vi.fn();
+
+const args = ({
+  url,
+  id = STORY_ID,
+  user = null,
+}: {
+  url: string;
+  id?: string;
+  user?: AuthUser | null;
+}) =>
+  routeArgs<never>({
+    request: new Request(`https://heestory.test${url}`),
+    params: { id },
+    context: createTestContext({ user }),
+  });
+
+beforeEach(() => {
+  getStoryById.mockReset().mockResolvedValue(storyResponse);
+  vi.mocked(createStoryRepository).mockReturnValue({
+    getStoryById,
+  } as unknown as ReturnType<typeof createStoryRepository>);
+});
+
+describe('story 페이지 loader (/stories/:id)', () => {
+  it('글을 조회해 Story 엔티티로 돌려준다 (비로그인도 가능)', async () => {
+    const { story } = await storyLoader(args({ url: '/stories/s1' }));
+
+    expect(getStoryById).toHaveBeenCalledWith(STORY_ID);
+    expect(createStoryRepository).toHaveBeenCalledWith({
+      url: TEST_ENV.SUPABASE_URL,
+      apiKey: TEST_ENV.SUPABASE_PUBLISHABLE_KEY,
+    });
+    expect(story).toMatchObject({
+      id: STORY_ID,
+      userKey: TEST_USER.id,
+      userProfiles: { username: 'hee' },
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+  });
+
+  it('id가 없으면 400을 throw한다', async () => {
+    const result = await catchRouteResult(() =>
+      storyLoader(args({ url: '/stories/', id: '' })),
+    );
+
+    expect(result).toMatchObject({
+      status: 400,
+      body: '스토리 ID가 필요합니다.',
+    });
+  });
+
+  it('글이 없으면 404를 throw한다', async () => {
+    getStoryById.mockResolvedValue(undefined);
+
+    const result = await catchRouteResult(() =>
+      storyLoader(args({ url: '/stories/s1' })),
+    );
+
+    expect(result).toMatchObject({
+      status: 404,
+      body: '스토리를 찾을 수 없습니다.',
+    });
+  });
+});
+
+describe('write-story 페이지 loader (/stories/new)', () => {
+  it('로그인 사용자를 돌려준다', async () => {
+    await expect(
+      writeStoryLoader(args({ url: '/stories/new', user: TEST_USER })),
+    ).resolves.toEqual({ user: TEST_USER });
+  });
+
+  it('비로그인이면 로그인 페이지로 보낸다', async () => {
+    const result = await catchRouteResult(() =>
+      writeStoryLoader(args({ url: '/stories/new' })),
+    );
+
+    expect(result.status).toBe(302);
+    expect(result.headers.get('Location')).toBe(
+      '/sign-in?returnTo=%2Fstories%2Fnew',
+    );
+  });
+});
+
+describe('edit-story 페이지 loader (/stories/:id/edit)', () => {
+  const url = '/stories/s1/edit';
+
+  it('작성자 본인이면 글과 사용자를 돌려준다', async () => {
+    const result = await editStoryLoader(args({ url, user: TEST_USER }));
+
+    expect(result.user).toBe(TEST_USER);
+    expect(result.story).toMatchObject({ id: STORY_ID, title: 'title' });
+  });
+
+  it('비로그인이면 글을 조회하지 않고 로그인 페이지로 보낸다', async () => {
+    const result = await catchRouteResult(() => editStoryLoader(args({ url })));
+
+    expect(result.status).toBe(302);
+    expect(result.headers.get('Location')).toBe(
+      '/sign-in?returnTo=%2Fstories%2Fs1%2Fedit',
+    );
+    expect(getStoryById).not.toHaveBeenCalled();
+  });
+
+  it('id가 없으면 400을 throw한다', async () => {
+    const result = await catchRouteResult(() =>
+      editStoryLoader(args({ url, id: '', user: TEST_USER })),
+    );
+
+    expect(result.status).toBe(400);
+  });
+
+  it('글이 없으면 404를 throw한다', async () => {
+    getStoryById.mockResolvedValue(undefined);
+
+    const result = await catchRouteResult(() =>
+      editStoryLoader(args({ url, user: TEST_USER })),
+    );
+
+    expect(result.status).toBe(404);
+  });
+
+  it('다른 사람의 글이면 403을 throw한다', async () => {
+    const result = await catchRouteResult(() =>
+      editStoryLoader(
+        args({ url, user: { ...TEST_USER, id: 'someone-else' } }),
+      ),
+    );
+
+    expect(result).toMatchObject({
+      status: 403,
+      body: '접근 권한이 없습니다.',
+    });
+  });
+});

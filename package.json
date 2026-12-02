@@ -7,8 +7,12 @@
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
     "prepare": "husky",
     "format": "prettier . --write",
+    "lint:eslint": "eslint .",
     "lint": "lint-staged",
     "deploy": "pnpm run build && wrangler deploy",
     "cf-typegen": "wrangler types"
@@ -42,25 +46,37 @@
     "@cloudflare/vite-plugin": "^1.66.0",
     "@eslint/js": "^10.0.1",
     "@react-router/dev": "^8.4.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/mdast": "^4.0.4",
     "@types/node": "^22",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vanilla-extract/vite-plugin": "^5.2.6",
+    "@vitest/ui": "^5.1.2",
     "eslint": "^10.13.0",
     "eslint-plugin-react": "^7.37.5",
     "globals": "^17.13.0",
     "husky": "^9.1.7",
     "isbot": "^5",
+    "jiti": "^2.7.0",
+    "jsdom": "^31.0.1",
     "lint-staged": "^17.6.0",
     "prettier": "^3.9.10",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.71.2",
     "vite": "^8.0.3",
     "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.2",
     "wrangler": "^4.156.0"
   },
   "lint-staged": {
-    "**/*": "prettier --write --ignore-unknown"
+    "*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}": [
+      "prettier --write",
+      "eslint --max-warnings=0"
+    ],
+    "*.!(js|mjs|cjs|ts|mts|cts|jsx|tsx)": "prettier --write --ignore-unknown"
   }
 }

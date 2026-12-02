@@ -1,29 +1,32 @@
 import { useForm } from '@tanstack/react-form';
 import { data, useLoaderData, useNavigate } from 'react-router';
 import {
-  createUserRepository,
   EditUserIntroForm,
   useEditUserIntro,
   USER_ERROR,
   USER_TOAST_MESSAGE,
+  userResponseAdapter,
 } from '~/entities/user';
-import { WithdrawalForm } from '~/features/auth';
-import { authUserContext } from '~/shared/auth';
+import { createUserRepository } from '~/server/user/repository.server';
+import { WithdrawalForm } from '~/features/withdrawal';
+import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR, PATHS } from '~/shared/constants';
-import { cloudflareContext } from '~/shared/lib/cloudflare';
+import { createPublicRepository } from '~/server/supabase/repository.server';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/edit-user';
 import * as styles from './edit-user.css';
 
-export const loader = async ({ params, context }: Route.LoaderArgs) => {
-  const { env } = context.get(cloudflareContext);
+export const loader = async ({
+  request,
+  params,
+  context,
+}: Route.LoaderArgs) => {
+  // 비로그인이면 사용자 조회 전에 로그인 페이지로 보낸다
+  const authUser = requireAuth(request, context);
 
-  const userRepository = createUserRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-  });
+  const userRepository = createPublicRepository(context, createUserRepository);
 
   const { username } = params;
 
@@ -40,15 +43,13 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
     });
   }
 
-  const authUser = context.get(authUserContext);
-
-  if (user.id !== authUser?.id) {
+  if (user.id !== authUser.id) {
     throw data(COMMON_ERROR.FORBIDDEN.message, {
       status: COMMON_ERROR.FORBIDDEN.status,
     });
   }
 
-  return { user };
+  return { user: userResponseAdapter(user) };
 };
 
 const Page = ({ params }: Route.ComponentProps) => {
@@ -58,13 +59,17 @@ const Page = ({ params }: Route.ComponentProps) => {
   const navigate = useNavigate();
   const form = useForm({
     defaultValues: { intro: user?.intro ?? '' },
-    onSubmit: async ({ value }) => {
-      const result = await mutation.mutateAsync({
-        id: user.id,
-        intro: value.intro,
-      });
-      toast.success(USER_TOAST_MESSAGE.EDIT_SUCCESS);
-      navigate(PATHS.USERS.DETAIL(result.username));
+    // 실패 시 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+    onSubmit: ({ value }) => {
+      mutation.mutate(
+        { id: user.id, intro: value.intro },
+        {
+          onSuccess: (result) => {
+            toast.success(USER_TOAST_MESSAGE.EDIT_SUCCESS);
+            navigate(PATHS.USERS.DETAIL(result.username));
+          },
+        },
+      );
     },
   });
 

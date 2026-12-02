@@ -2,7 +2,12 @@ export const handleMarkdownEnter = (
   event: React.KeyboardEvent<HTMLTextAreaElement>,
   onChange: (value: string) => void,
 ) => {
-  if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+  // React SyntheticEvent에는 isComposing이 없어서 nativeEvent에서 읽는다.
+  // Safari는 조합을 끝내는 Enter에서 isComposing 대신 keyCode 229를 보낸다.
+  const isComposing =
+    event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
+
+  if (event.key !== 'Enter' || event.shiftKey || isComposing) return;
 
   const textarea = event.currentTarget;
   const { value, selectionStart, selectionEnd } = textarea;

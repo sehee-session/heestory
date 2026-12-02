@@ -1,85 +1,48 @@
 import { data } from 'react-router';
-import {
-  createStoryRepository,
-  createStorySchema,
-  STORY_ERROR,
-} from '~/entities/story';
-import { requireAuth } from '~/shared/auth';
-import { COMMON_ERROR } from '~/shared/constants';
-import { cloudflareContext } from '~/shared/lib';
-import { supabaseContext } from '~/shared/supabase';
+import { createStorySchema, STORY_ERROR } from '~/entities/story';
+import { createStoryRepository } from '~/server/story/repository.server';
+import { requireAuth } from '~/server/auth/require-auth.server';
+import { createSessionRepository } from '~/server/supabase/repository.server';
+import { errorResponse } from '~/server/http/error-response.server';
+import { checkMethod } from '~/server/http/method.server';
+import { handleApiError } from '~/server/http/handle-api-error.server';
 import type { Route } from './+types/index';
 
-export const action = async ({ request, context }: Route.ActionArgs) => {
-  if (request.method !== 'POST') {
-    return data(
-      { error: COMMON_ERROR.METHOD_NOT_ALLOWED.message },
-      {
-        status: COMMON_ERROR.METHOD_NOT_ALLOWED.status,
-        headers: { Allow: 'POST' },
-      },
+export const action = handleApiError(
+  async ({ request, context }: Route.ActionArgs) => {
+    const methodError = checkMethod(request, ['POST']);
+
+    if (methodError) {
+      return methodError;
+    }
+
+    requireAuth(request, context);
+
+    const storyRepository = await createSessionRepository(
+      context,
+      createStoryRepository,
     );
-  }
 
-  requireAuth(request, context);
+    let body: unknown;
 
-  const supabase = context.get(supabaseContext);
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponse(STORY_ERROR.INVALID_INPUT);
+    }
 
-  if (!supabase) {
-    return data(
-      { error: COMMON_ERROR.CONTEXT_NOT_FOUND.message },
-      { status: COMMON_ERROR.CONTEXT_NOT_FOUND.status },
-    );
-  }
+    const parsed = createStorySchema.safeParse(body);
 
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.getSession();
+    if (!parsed.success) {
+      return errorResponse(STORY_ERROR.INVALID_INPUT);
+    }
 
-  if (error || !session) {
-    return data(
-      { error: COMMON_ERROR.SESSION_NOT_FOUND.message },
-      { status: COMMON_ERROR.SESSION_NOT_FOUND.status },
-    );
-  }
+    const result = await storyRepository.createStory(parsed.data);
 
-  let body: unknown;
+    if (!result?.id) {
+      return errorResponse(STORY_ERROR.CREATE_FAILED);
+    }
 
-  try {
-    body = await request.json();
-  } catch {
-    return data(
-      { error: STORY_ERROR.INVALID_INPUT.message },
-      { status: STORY_ERROR.INVALID_INPUT.status },
-    );
-  }
-
-  const parsed = createStorySchema.safeParse(body);
-
-  if (!parsed.success) {
-    return data(
-      { error: STORY_ERROR.INVALID_INPUT.message },
-      { status: STORY_ERROR.INVALID_INPUT.status },
-    );
-  }
-
-  const { env } = context.get(cloudflareContext);
-
-  const storyRepository = createStoryRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-    accessToken: session.access_token,
-  });
-
-  const result = await storyRepository.createStory(parsed.data);
-
-  if (!result?.id) {
-    return data(
-      { error: STORY_ERROR.CREATE_FAILED.message },
-      { status: STORY_ERROR.CREATE_FAILED.status },
-    );
-  }
-
-  return data({ success: true, storyId: result.id });
-};
+    return data({ success: true, storyId: result.id });
+  },
+);
