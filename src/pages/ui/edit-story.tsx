@@ -13,7 +13,7 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { PATHS } from '~/shared/constants/paths';
 import { useToggle } from '~/shared/hooks';
-import { cloudflareContext } from '~/server/cloudflare/context.server';
+import { createPublicRepository } from '~/server/supabase/repository.server';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';
@@ -31,8 +31,6 @@ export const loader = async ({
 }: Route.LoaderArgs) => {
   const user = requireAuth(request, context);
 
-  const { env } = context.get(cloudflareContext);
-
   const { id } = params;
 
   if (!id) {
@@ -41,10 +39,10 @@ export const loader = async ({
     });
   }
 
-  const storyRepository = createStoryRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-  });
+  const storyRepository = createPublicRepository(
+    context,
+    createStoryRepository,
+  );
 
   const story = await storyRepository.getStoryById(id);
 

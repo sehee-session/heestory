@@ -3,8 +3,7 @@ import { createStorySchema, STORY_ERROR } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
-import { cloudflareContext } from '~/server/cloudflare/context.server';
-import { supabaseContext } from '~/server/supabase/context.server';
+import { createSessionRepository } from '~/server/supabase/repository.server';
 import type { Route } from './+types/index';
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
@@ -20,26 +19,10 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
 
   requireAuth(request, context);
 
-  const supabase = context.get(supabaseContext);
-
-  if (!supabase) {
-    return data(
-      { error: COMMON_ERROR.CONTEXT_NOT_FOUND.message },
-      { status: COMMON_ERROR.CONTEXT_NOT_FOUND.status },
-    );
-  }
-
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.getSession();
-
-  if (error || !session) {
-    return data(
-      { error: COMMON_ERROR.SESSION_NOT_FOUND.message },
-      { status: COMMON_ERROR.SESSION_NOT_FOUND.status },
-    );
-  }
+  const storyRepository = await createSessionRepository(
+    context,
+    createStoryRepository,
+  );
 
   let body: unknown;
 
@@ -60,14 +43,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       { status: STORY_ERROR.INVALID_INPUT.status },
     );
   }
-
-  const { env } = context.get(cloudflareContext);
-
-  const storyRepository = createStoryRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-    accessToken: session.access_token,
-  });
 
   const result = await storyRepository.createStory(parsed.data);
 

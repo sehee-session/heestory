@@ -82,8 +82,8 @@ describe('POST /api/stories', () => {
   });
 
   it('supabase context가 없으면 500', async () => {
-    const result = await toRouteResult(
-      await action(
+    const result = await catchRouteResult(() =>
+      action(
         routeArgs({
           request: jsonRequest(ENDPOINT, 'POST', { title: 't', content: 'c' }),
           context: createTestContext({ user: TEST_USER, supabase: null }),
@@ -100,8 +100,8 @@ describe('POST /api/stories', () => {
       error: null,
     });
 
-    const result = await toRouteResult(
-      await run(jsonRequest(ENDPOINT, 'POST', { title: 't', content: 'c' })),
+    const result = await catchRouteResult(() =>
+      run(jsonRequest(ENDPOINT, 'POST', { title: 't', content: 'c' })),
     );
 
     expect(result).toMatchObject({

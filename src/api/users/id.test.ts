@@ -87,8 +87,8 @@ describe('PATCH /api/users/:id', () => {
   it('supabase context가 없으면 500', async () => {
     supabase = null;
 
-    const result = await toRouteResult(
-      await run(jsonRequest(ENDPOINT, 'PATCH', { intro: 'x' })),
+    const result = await catchRouteResult(() =>
+      run(jsonRequest(ENDPOINT, 'PATCH', { intro: 'x' })),
     );
 
     expect(result.status).toBe(500);
@@ -100,8 +100,8 @@ describe('PATCH /api/users/:id', () => {
       error: null,
     });
 
-    const result = await toRouteResult(
-      await run(jsonRequest(ENDPOINT, 'PATCH', { intro: 'x' })),
+    const result = await catchRouteResult(() =>
+      run(jsonRequest(ENDPOINT, 'PATCH', { intro: 'x' })),
     );
 
     expect(result.status).toBe(401);
