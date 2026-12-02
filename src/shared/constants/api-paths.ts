@@ -15,4 +15,7 @@ export const API_PATHS = {
     BASE: '/api/users',
     DETAIL: (id: string) => `${API_PATHS.USER.BASE}/${id}`,
   },
+  IMAGE: {
+    BASE: '/api/images',
+  },
 } as const;
