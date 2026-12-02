@@ -104,6 +104,16 @@ describe('글 상세 meta', () => {
     });
   });
 
+  it('loader가 실패해 데이터가 없으면 오류 없이 빈 meta를 돌려준다', () => {
+    expect(
+      callMeta(storyMeta as never, {
+        params: { id: story.id },
+        loaderData: undefined,
+        error: new Error('not found'),
+      }),
+    ).toEqual([]);
+  });
+
   it('썸네일이 이미 전체 주소면 그대로 쓴다', () => {
     const thumbnailUrl = 'https://cdn.example.com/a.gif';
     const absolute = callMeta(storyMeta as never, {

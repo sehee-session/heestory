@@ -17,7 +17,7 @@ import { EditStoryNavigationButton } from './edit-story-navigation';
 import { WriteStoryNavigationButton } from './write-story-navigation';
 
 export const meta = ({ loaderData }: Route.MetaArgs) =>
-  createStoryMeta(loaderData);
+  loaderData ? createStoryMeta(loaderData) : [];
 
 export const loader = async ({
   request,
