@@ -12,7 +12,9 @@ export const Header = ({ text, actions }: HeaderProps) => {
   return (
     <header className={styles.header}>
       <div className={styles.logo}>
-        <Link to="/">~/</Link>
+        <Link to="/" aria-label="홈" className={styles.home}>
+          ~/
+        </Link>
         {text}
       </div>
       <div className={styles.actions}>
