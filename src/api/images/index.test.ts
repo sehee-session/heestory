@@ -48,7 +48,7 @@ describe('GET /images/*', () => {
 
     expect(result).toMatchObject({
       status: 404,
-      body: { success: false, message: '요청한 리소스를 찾을 수 없습니다.' },
+      body: { error: '요청한 리소스를 찾을 수 없습니다.' },
     });
     expect(get).not.toHaveBeenCalled();
   });

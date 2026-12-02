@@ -48,7 +48,7 @@ describe('PATCH /color-mode', () => {
 
       expect(result).toMatchObject({
         status: 400,
-        body: { success: false, message: '색상 모드 변경에 실패했습니다.' },
+        body: { error: '색상 모드 변경에 실패했습니다.' },
       });
       expect(result.headers.has('Set-Cookie')).toBe(false);
     },

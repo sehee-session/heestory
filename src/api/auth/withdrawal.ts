@@ -4,26 +4,20 @@ import { AUTH_ERROR } from '~/entities/auth';
 import { COMMON_ERROR } from '~/shared/constants';
 import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { supabaseContext } from '~/server/supabase/context.server';
+import { errorResponse } from '~/server/http/error-response.server';
 import type { Route } from './+types/withdrawal';
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   if (request.method !== 'DELETE') {
-    return data(
-      { error: COMMON_ERROR.METHOD_NOT_ALLOWED.message },
-      {
-        status: COMMON_ERROR.METHOD_NOT_ALLOWED.status,
-        headers: { Allow: 'DELETE' },
-      },
-    );
+    return errorResponse(COMMON_ERROR.METHOD_NOT_ALLOWED, {
+      headers: { Allow: 'DELETE' },
+    });
   }
 
   const supabase = context.get(supabaseContext);
 
   if (!supabase) {
-    return data(
-      { error: COMMON_ERROR.CONTEXT_NOT_FOUND.message },
-      { status: COMMON_ERROR.CONTEXT_NOT_FOUND.status },
-    );
+    return errorResponse(COMMON_ERROR.CONTEXT_NOT_FOUND);
   }
 
   const {
@@ -32,10 +26,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    return data(
-      { error: COMMON_ERROR.UNAUTHORIZED.message },
-      { status: COMMON_ERROR.UNAUTHORIZED.status },
-    );
+    return errorResponse(COMMON_ERROR.UNAUTHORIZED);
   }
 
   const { env } = context.get(cloudflareContext);
@@ -58,10 +49,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   if (deleteError) {
     console.error(deleteError.message, deleteError.code);
 
-    return data(
-      { error: AUTH_ERROR.WITHDRAWAL_FAILED.message },
-      { status: AUTH_ERROR.WITHDRAWAL_FAILED.status },
-    );
+    return errorResponse(AUTH_ERROR.WITHDRAWAL_FAILED);
   }
 
   // 계정은 이미 삭제됐으므로 로그아웃(세션 쿠키 정리)이 실패해도 탈퇴는 성공으로 응답한다.

@@ -3,16 +3,14 @@ import { AUTH_ERROR, signInSchema } from '~/entities/auth';
 import { API_PATHS, COMMON_ERROR } from '~/shared/constants';
 import { getSafeReturnTo } from '~/shared/lib/safe-return-to';
 import { supabaseContext } from '~/server/supabase/context.server';
+import { errorResponse } from '~/server/http/error-response.server';
 import type { Route } from './+types/sign-in';
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const supabase = context.get(supabaseContext);
 
   if (!supabase) {
-    return data(
-      { error: COMMON_ERROR.CONTEXT_NOT_FOUND.message },
-      { status: COMMON_ERROR.CONTEXT_NOT_FOUND.status },
-    );
+    return errorResponse(COMMON_ERROR.CONTEXT_NOT_FOUND);
   }
 
   let body: unknown;
@@ -20,19 +18,13 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   try {
     body = await request.json();
   } catch {
-    return data(
-      { error: AUTH_ERROR.INVALID_INPUT.message },
-      { status: AUTH_ERROR.INVALID_INPUT.status },
-    );
+    return errorResponse(AUTH_ERROR.INVALID_INPUT);
   }
 
   const parsedBody = signInSchema.safeParse(body);
 
   if (!parsedBody.success) {
-    return data(
-      { error: AUTH_ERROR.INVALID_INPUT.message },
-      { status: AUTH_ERROR.INVALID_INPUT.status },
-    );
+    return errorResponse(AUTH_ERROR.INVALID_INPUT);
   }
 
   const callbackUrl = new URL(API_PATHS.AUTH.CALLBACK(), request.url);
@@ -48,10 +40,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   });
 
   if (error || !oauthData.url) {
-    return data(
-      { error: AUTH_ERROR.OAUTH_FAILED.message },
-      { status: AUTH_ERROR.OAUTH_FAILED.status },
-    );
+    return errorResponse(AUTH_ERROR.OAUTH_FAILED);
   }
 
   return data({ returnUrl: oauthData.url });

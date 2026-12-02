@@ -1,5 +1,6 @@
 import { colorModeCookie } from '~/server/color-mode/cookie.server';
 import { ACTION_ERROR } from '~/shared/constants';
+import { errorResponse } from '~/server/http/error-response.server';
 import type { Route } from './+types/color-mode';
 
 export const action = async ({ request }: Route.ActionArgs) => {
@@ -7,10 +8,7 @@ export const action = async ({ request }: Route.ActionArgs) => {
   const mode = formData.get('mode');
 
   if (mode !== 'dark' && mode !== 'white') {
-    return Response.json(
-      { success: false, message: ACTION_ERROR.COLOR_MODE.message },
-      { status: ACTION_ERROR.COLOR_MODE.status },
-    );
+    return errorResponse(ACTION_ERROR.COLOR_MODE);
   }
 
   return Response.json(
