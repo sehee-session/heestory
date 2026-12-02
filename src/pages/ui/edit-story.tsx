@@ -9,8 +9,8 @@ import {
   useEditStory,
 } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
+import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
-import { COMMON_ERROR } from '~/shared/constants';
 import { PATHS } from '~/shared/constants/paths';
 import { useToggle } from '~/shared/hooks';
 import { createPublicRepository } from '~/server/supabase/repository.server';
@@ -44,22 +44,14 @@ export const loader = async ({
     createStoryRepository,
   );
 
-  const story = await storyRepository.getStoryById(id);
+  const owned = await getOwnedStory(storyRepository, { id, userId: user.id });
 
-  if (!story) {
-    throw data(STORY_ERROR.NOT_FOUND.message, {
-      status: STORY_ERROR.NOT_FOUND.status,
-    });
-  }
-
-  if (story.user_key !== user.id) {
-    throw data(COMMON_ERROR.FORBIDDEN.message, {
-      status: COMMON_ERROR.FORBIDDEN.status,
-    });
+  if (!owned.ok) {
+    throw data(owned.error.message, { status: owned.error.status });
   }
 
   return {
-    story: storyResponseAdapter(story),
+    story: storyResponseAdapter(owned.story),
     user,
   };
 };
