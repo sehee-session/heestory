@@ -2,6 +2,7 @@ export type StoryAuthorResponse = {
   id: string;
   username: string;
   avatar_url: string | null;
+  intro: string | null;
 };
 
 export type StoryResponse = {

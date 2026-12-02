@@ -35,6 +35,7 @@ export default [
   route('api/users/:id', 'api/users/id.ts'),
 
   // images
+  route('api/images', 'api/images/upload.ts'),
   route('images/*', 'api/images/index.ts'),
 
   // all-route

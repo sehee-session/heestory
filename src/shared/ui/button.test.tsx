@@ -21,6 +21,14 @@ describe('Button', () => {
     );
   });
 
+  it('ghost variant 클래스를 쓴다', () => {
+    render(<Button variant="ghost">edit</Button>);
+
+    expect(screen.getByRole('button', { name: 'edit' })).toHaveClass(
+      buttonVariants.ghost,
+    );
+  });
+
   it('to가 있으면 링크로 렌더링한다', () => {
     render(
       <MemoryRouter>

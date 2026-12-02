@@ -1,5 +1,10 @@
-import { act, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
@@ -74,9 +79,14 @@ describe('ToastProvider', () => {
     render(<ToastProvider />);
     add({ id: '1' });
 
-    await userEvent.click(screen.getByRole('button', { name: '토스트 닫기' }));
+    // 닫힘 상태는 180ms 뒤 제거되므로, 비동기 userEvent 대신 동기 클릭으로 바로 확인한다
+    fireEvent.click(screen.getByRole('button', { name: '토스트 닫기' }));
 
     expect(screen.getByRole('status')).toHaveAttribute('data-state', 'closing');
     expect(getSnapshot()[0].visible).toBe(false);
+
+    await waitFor(() =>
+      expect(screen.queryByRole('status')).not.toBeInTheDocument(),
+    );
   });
 });

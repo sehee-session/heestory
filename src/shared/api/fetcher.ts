@@ -34,6 +34,14 @@ const requestWithBody = async <T>(
 ): Promise<T> => {
   const headers = new Headers(init?.headers);
 
+  // FormData(파일 업로드)는 그대로 보낸다. Content-Type은 multipart boundary를 넣어야 해서 브라우저에 맡긴다.
+  if (body instanceof FormData) {
+    // 호출하는 쪽이 넘긴 값이 남아 있으면 boundary가 빠져서 서버가 파일을 읽지 못한다
+    headers.delete('Content-Type');
+
+    return request<T>(url, { ...init, method, headers, body });
+  }
+
   if (body !== undefined) {
     headers.set('Content-Type', 'application/json');
   }

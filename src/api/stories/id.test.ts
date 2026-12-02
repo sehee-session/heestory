@@ -217,9 +217,30 @@ describe('/api/stories/:id', () => {
     });
 
     it.each([
+      ['업로드 주소로 바꾸기', `/images/${TEST_USER.id}/${STORY_ID}.webp`],
+      ['null로 지우기', null],
+    ])('썸네일 %s', async (_, thumbnailUrl) => {
+      const result = await toRouteResult(
+        await run(
+          jsonRequest(ENDPOINT, 'PATCH', { ...validBody, thumbnailUrl }),
+        ),
+      );
+
+      expect(result.status).toBe(200);
+      expect(updateStory).toHaveBeenCalledWith({ ...validBody, thumbnailUrl });
+    });
+
+    it.each([
       [
         'JSON이 아닌 body',
         new Request(ENDPOINT, { method: 'PATCH', body: '{' }),
+      ],
+      [
+        '업로드 주소가 아닌 썸네일',
+        jsonRequest(ENDPOINT, 'PATCH', {
+          ...validBody,
+          thumbnailUrl: 'https://evil.test/a.png',
+        }),
       ],
       [
         'uuid가 아닌 id',
