@@ -38,6 +38,26 @@ describe('MarkdownViewer', () => {
     expect(screen.getByText('old').tagName).toBe('DEL');
   });
 
+  it('각주 영역 제목과 돌아가기 링크 설명을 한국어로 보여 준다', () => {
+    render(
+      <MarkdownViewer
+        content={'본문[^a] 다시[^a] 또[^b]\n\n[^a]: 첫 설명\n[^b]: 둘째 설명'}
+      />,
+    );
+
+    expect(screen.getByRole('heading', { name: '각주' })).toBeInTheDocument();
+    expect(screen.queryByText('Footnotes')).not.toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole('link', { name: /위치로 돌아가기$/ })
+        .map((link) => link.getAttribute('aria-label')),
+    ).toEqual([
+      '본문의 각주 1 위치로 돌아가기',
+      '본문의 각주 1-2 위치로 돌아가기',
+      '본문의 각주 2 위치로 돌아가기',
+    ]);
+  });
+
   it('코드 블록 복사 버튼을 누르면 코드를 복사하고 성공 토스트를 띄운다', async () => {
     writeText.mockResolvedValue();
     render(<MarkdownViewer content={'```js\nconst a = 1;\n```'} />);
