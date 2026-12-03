@@ -81,6 +81,14 @@ const MarkdownCodeBlock = ({
   );
 };
 
+const REMARK_REHYPE_OPTIONS: React.ComponentProps<
+  typeof ReactMarkdown
+>['remarkRehypeOptions'] = {
+  footnoteLabel: '각주',
+  footnoteBackLabel: (referenceIndex, rereferenceIndex) =>
+    `본문의 각주 ${referenceIndex + 1}${rereferenceIndex > 1 ? `-${rereferenceIndex}` : ''} 위치로 돌아가기`,
+};
+
 export const MarkdownViewer = ({ content }: MarkdownViewerProps) => {
   const headings = React.useMemo(() => extractHeadings(content), [content]);
 
@@ -99,6 +107,7 @@ export const MarkdownViewer = ({ content }: MarkdownViewerProps) => {
       <ReactMarkdown
         remarkPlugins={remarkPlugins}
         rehypePlugins={[rehypeHighlight]}
+        remarkRehypeOptions={REMARK_REHYPE_OPTIONS}
         components={{
           pre: MarkdownCodeBlock,
         }}

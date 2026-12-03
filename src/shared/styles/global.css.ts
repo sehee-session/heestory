@@ -71,7 +71,8 @@ globalStyle('body', {
   margin: 'auto',
   minHeight: '100vh',
   maxWidth: '767px',
-  fontFamily: 'Inter, system-ui, sans-serif',
+  fontFamily:
+    "'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",
   backgroundColor: vars.color.bg,
   color: vars.color.text,
   lineHeight: 1.5,

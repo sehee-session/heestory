@@ -1,1 +1,1 @@
-export const SITE_NAME = 'Seehistory';
+export const SITE_NAME = 'Heestory';

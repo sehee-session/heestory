@@ -213,14 +213,17 @@ globalStyle(`${root} sup a`, {
   fontWeight: vars.fontWeight.semibold,
 });
 
+// ⌜ ⌟ 글자는 숫자 쪽에 약 0.14em의 빈 공간을 갖고 있어 음수 여백으로 숫자에 붙인다
 globalStyle(`${root} sup a::before`, {
   content: '"⌜"',
   fontSize: vars.fontSize.md,
+  marginInlineEnd: '-0.14em',
 });
 
 globalStyle(`${root} sup a::after`, {
   content: '"⌟"',
   fontSize: vars.fontSize.md,
+  marginInlineStart: '-0.14em',
 });
 
 globalStyle(`${root} section[data-footnotes]`, {
