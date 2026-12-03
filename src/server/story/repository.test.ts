@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CREATE_STORY_GQL } from './gql/create-story';
 import { DELETE_STORY_GQL } from './gql/delete-story';
 import { FETCH_STORY_GQL } from './gql/fetch-story';
+import { FETCH_STORY_IMAGE_URLS_GQL } from './gql/fetch-story-image-urls';
 import { FETCH_STORY_LIST_GQL } from './gql/fetch-story-list';
 import { createStoryRepository } from './repository.server';
 import { UPDATE_STORY_GQL } from './gql/update-story';
@@ -44,6 +45,36 @@ describe('createStoryRepository', () => {
       requestMock.mockResolvedValue(response);
 
       await expect(repository().getStoryById('1')).resolves.toBeUndefined();
+    });
+  });
+
+  describe('getStoryImageUrls', () => {
+    const imageNode = { thumbnail_url: '/images/a.png', content: '본문' };
+
+    it('기본값(first 100, after null)으로 썸네일과 본문만 조회한다', async () => {
+      requestMock.mockResolvedValue({
+        storiesCollection: {
+          edges: [{ node: imageNode }],
+          pageInfo: { endCursor: 'cursor-1', hasNextPage: true },
+        },
+      });
+
+      await expect(repository().getStoryImageUrls()).resolves.toEqual({
+        stories: [imageNode],
+        nextCursor: 'cursor-1',
+        hasNextPage: true,
+      });
+      expect(requestMock).toHaveBeenCalledWith(FETCH_STORY_IMAGE_URLS_GQL, {
+        first: 100,
+        after: null,
+      });
+    });
+
+    // 페이지를 넘기는 사이 글이 빠지거나 겹치지 않도록 순서를 고정한다
+    it('id 순서로 정렬해서 조회한다', () => {
+      expect(FETCH_STORY_IMAGE_URLS_GQL).toMatch(
+        /orderBy:\s*\[\s*{\s*id:\s*AscNullsLast\s*}\s*\]/,
+      );
     });
   });
 
