@@ -11,7 +11,7 @@
     // "false"로 바꿔야 안 쓰는 이미지를 실제로 지운다. 그 전에는 지울 대상만 로그로 남긴다.
     "IMAGE_CLEANUP_DRY_RUN": "true",
   },
-  // 매일 03:00 KST (UTC 18:00)에 안 쓰는 이미지 정리 (#89)
-  "triggers": { "crons": ["0 18 * * *"] },
+  // 매일 12:00 KST (UTC 03:00)에 안 쓰는 이미지 정리 (#89)
+  "triggers": { "crons": ["0 3 * * *"] },
   "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "sehee-img" }],
 }
