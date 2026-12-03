@@ -2,6 +2,7 @@
   "name": "heestory",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.21.0",
   "scripts": {
     "build": "react-router build",
     "dev": "react-router dev",
