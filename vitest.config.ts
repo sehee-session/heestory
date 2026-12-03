@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [vanillaExtractPlugin()],
   test: {
     environment: 'jsdom',
+    // 기본 pool(forks)은 테스트 파일마다 jsdom을 새로 만들어 전체 시간의 40% 가까이를 쓴다.
+    // vmThreads는 worker마다 환경을 한 번 만들고, 파일끼리는 VM context로 계속 분리한다.
+    pool: 'vmThreads',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/shared/config/vitest-setup.ts'],
     restoreMocks: true,
