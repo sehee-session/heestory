@@ -13,7 +13,8 @@
     "test:ui": "vitest --ui",
     "prepare": "husky",
     "format": "prettier . --write",
-    "lint:eslint": "eslint .",
+    "format:check": "prettier . --check",
+    "lint:eslint": "eslint . --max-warnings=0",
     "lint": "lint-staged",
     "deploy": "pnpm run build && wrangler deploy",
     "cf-typegen": "wrangler types"
