@@ -77,7 +77,8 @@
   "lint-staged": {
     "*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}": [
       "prettier --write",
-      "eslint --max-warnings=0 --no-warn-ignored"
+      "eslint --max-warnings=0 --no-warn-ignored",
+      "vitest related --run --passWithNoTests"
     ],
     "*.!(js|mjs|cjs|ts|mts|cts|jsx|tsx)": "prettier --write --ignore-unknown"
   }

@@ -2,6 +2,7 @@ import React from 'react';
 import { Form, useSearchParams } from 'react-router';
 import { useSignIn } from '~/entities/auth';
 import { Button, Icon } from '~/shared/ui';
+import { navigateToUrl } from '../lib/navigate-to-url';
 
 export const SignInForm = () => {
   const mutation = useSignIn();
@@ -14,7 +15,7 @@ export const SignInForm = () => {
       const result = await mutation.mutateAsync({
         returnTo: searchParams.get('returnTo') ?? '',
       });
-      window.location.assign(result.returnUrl);
+      navigateToUrl(result.returnUrl);
     } catch {
       // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
     }

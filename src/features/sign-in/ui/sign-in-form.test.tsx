@@ -6,13 +6,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetcher } from '~/shared/api/fetcher';
 import { createQueryWrapper } from '~/shared/config/test-utils';
 
+import { navigateToUrl } from '../lib/navigate-to-url';
 import { SignInForm } from './sign-in-form';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { post: vi.fn() },
 }));
 
-const assign = vi.fn();
+// jsdom은 실제 페이지 이동을 못 하고, vmThreads에서는 window.location을 바꿔 끼울 수도 없다
+vi.mock('../lib/navigate-to-url', () => ({
+  navigateToUrl: vi.fn(),
+}));
+
+const navigate = vi.mocked(navigateToUrl);
 
 const renderSignIn = (url: string) => {
   const { Wrapper } = createQueryWrapper();
@@ -27,16 +33,13 @@ const renderSignIn = (url: string) => {
 
 describe('SignInForm', () => {
   beforeEach(() => {
-    // jsdom은 실제 페이지 이동을 못 하므로 location을 바꿔 끼운다
-    vi.stubGlobal('location', { ...window.location, assign });
     vi.mocked(fetcher.post).mockResolvedValue({
       returnUrl: 'https://github.com/login/oauth',
     });
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
-    assign.mockReset();
+    navigate.mockReset();
     vi.mocked(fetcher.post).mockReset();
   });
 
@@ -48,7 +51,7 @@ describe('SignInForm', () => {
     );
 
     await waitFor(() =>
-      expect(assign).toHaveBeenCalledWith('https://github.com/login/oauth'),
+      expect(navigate).toHaveBeenCalledWith('https://github.com/login/oauth'),
     );
     expect(fetcher.post).toHaveBeenCalledWith('/api/auth/sign-in', {
       returnTo: '/stories/new',
@@ -62,7 +65,7 @@ describe('SignInForm', () => {
       await screen.findByRole('button', { name: 'GitHub로 계속하기' }),
     );
 
-    await waitFor(() => expect(assign).toHaveBeenCalled());
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(fetcher.post).toHaveBeenCalledWith('/api/auth/sign-in', {
       returnTo: '',
     });
@@ -78,7 +81,7 @@ describe('SignInForm', () => {
     await userEvent.click(button);
 
     await waitFor(() => expect(fetcher.post).toHaveBeenCalled());
-    expect(assign).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('버튼 이름은 화면에 보이는 글자와 같다', async () => {
