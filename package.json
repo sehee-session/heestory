@@ -2,6 +2,7 @@
   "name": "heestory",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.21.0",
   "scripts": {
     "build": "react-router build",
     "dev": "react-router dev",
@@ -12,7 +13,8 @@
     "test:ui": "vitest --ui",
     "prepare": "husky",
     "format": "prettier . --write",
-    "lint:eslint": "eslint .",
+    "format:check": "prettier . --check",
+    "lint:eslint": "eslint . --max-warnings=0",
     "lint": "lint-staged",
     "deploy": "pnpm run build && wrangler deploy",
     "cf-typegen": "wrangler types"
