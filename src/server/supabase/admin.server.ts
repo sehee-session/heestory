@@ -1,6 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
 import type { RouterContextProvider } from 'react-router';
+import type { RepositoryConfig } from '~/shared/api';
 import { cloudflareContext } from '../cloudflare/context.server';
+
+type AdminEnv = Pick<Env, 'SUPABASE_URL' | 'SUPABASE_SECRET_KEY'>;
+
+export const createAdminRepository = <T>(
+  env: AdminEnv,
+  createRepository: (config: RepositoryConfig) => T,
+) =>
+  createRepository({ url: env.SUPABASE_URL, apiKey: env.SUPABASE_SECRET_KEY });
 
 export const createSupabaseAdminClient = (
   context: Readonly<RouterContextProvider>,
