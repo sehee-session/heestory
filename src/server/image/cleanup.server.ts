@@ -1,5 +1,6 @@
 import { IMAGE_UPLOAD } from '~/shared/constants';
-import type { createStoryRepository } from '~/server/story/repository.server';
+import { createStoryRepository } from '~/server/story/repository.server';
+import { createAdminRepository } from '~/server/supabase/admin.server';
 
 type StoryRepository = ReturnType<typeof createStoryRepository>;
 
@@ -128,3 +129,16 @@ export const cleanUpUnusedImages = async ({
     deletedCount: unusedKeys.length,
   };
 };
+
+type CleanupEnv = Pick<
+  Env,
+  'IMAGES' | 'IMAGE_CLEANUP_DRY_RUN' | 'SUPABASE_URL' | 'SUPABASE_SECRET_KEY'
+>;
+
+export const runImageCleanup = (env: CleanupEnv, now = new Date()) =>
+  cleanUpUnusedImages({
+    bucket: env.IMAGES,
+    repository: createAdminRepository(env, createStoryRepository),
+    now,
+    dryRun: String(env.IMAGE_CLEANUP_DRY_RUN) !== 'false',
+  });
