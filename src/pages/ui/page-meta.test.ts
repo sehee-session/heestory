@@ -46,18 +46,18 @@ const contentOf = (descriptors: MetaDescriptor[], key: string) =>
 
 describe('페이지 제목과 설명', () => {
   it.each([
-    ['홈', storiesMeta, {}, '글 목록 | Seehistory'],
-    ['글쓰기', writeStoryMeta, {}, '글쓰기 | Seehistory'],
-    ['글 수정', editStoryMeta, {}, '글 수정 | Seehistory'],
+    ['홈', storiesMeta, {}, '글 목록 | Heestory'],
+    ['글쓰기', writeStoryMeta, {}, '글쓰기 | Heestory'],
+    ['글 수정', editStoryMeta, {}, '글 수정 | Heestory'],
     [
       '프로필',
       userMeta,
       { params: { username: 'hee' } },
-      'hee의 글 | Seehistory',
+      'hee의 글 | Heestory',
     ],
-    ['프로필 수정', editUserMeta, {}, '프로필 수정 | Seehistory'],
-    ['로그인', signInMeta, {}, '로그인 | Seehistory'],
-    ['404', notFoundMeta, {}, '존재하지 않는 페이지 | Seehistory'],
+    ['프로필 수정', editUserMeta, {}, '프로필 수정 | Heestory'],
+    ['로그인', signInMeta, {}, '로그인 | Heestory'],
+    ['404', notFoundMeta, {}, '존재하지 않는 페이지 | Heestory'],
   ] as const)('%s 화면은 한국어 제목과 설명이 있다', (_, fn, args, title) => {
     const descriptors = callMeta(fn as never, args);
 
@@ -76,13 +76,13 @@ describe('글 상세 meta', () => {
   });
 
   it('글 제목이 페이지 제목이고 요약이 설명이다', () => {
-    expect(titleOf(descriptors)).toBe('첫 글 | Seehistory');
+    expect(titleOf(descriptors)).toBe('첫 글 | Heestory');
     expect(contentOf(descriptors, 'description')).toBe('첫 글 요약');
   });
 
   it('공유 미리보기용 OG 태그를 절대 주소로 만든다', () => {
     expect(contentOf(descriptors, 'og:type')).toBe('article');
-    expect(contentOf(descriptors, 'og:site_name')).toBe('Seehistory');
+    expect(contentOf(descriptors, 'og:site_name')).toBe('Heestory');
     expect(contentOf(descriptors, 'og:title')).toBe('첫 글');
     expect(contentOf(descriptors, 'og:description')).toBe('첫 글 요약');
     expect(contentOf(descriptors, 'og:url')).toBe(`${ORIGIN}/stories/s1`);
@@ -147,7 +147,7 @@ describe('글 상세 meta', () => {
 
 describe('root meta', () => {
   it('오류가 없으면 사이트 이름이 제목이다', () => {
-    expect(titleOf(callMeta(rootMeta as never))).toBe('Seehistory');
+    expect(titleOf(callMeta(rootMeta as never))).toBe('Heestory');
   });
 
   it('응답 오류 화면은 상태 코드가 들어간 제목이다', () => {
@@ -159,13 +159,13 @@ describe('root meta', () => {
     };
 
     expect(titleOf(callMeta(rootMeta as never, { error }))).toBe(
-      '404 오류 | Seehistory',
+      '404 오류 | Heestory',
     );
   });
 
   it('예상하지 못한 오류 화면은 "오류" 제목이다', () => {
     expect(
       titleOf(callMeta(rootMeta as never, { error: new Error('boom') })),
-    ).toBe('오류 | Seehistory');
+    ).toBe('오류 | Heestory');
   });
 });
