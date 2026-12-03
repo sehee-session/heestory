@@ -32,16 +32,18 @@ export const meta = ({ error }: Route.MetaArgs) => {
   ];
 };
 
+// Inter는 한글이 없어 OS마다 다른 한글 폰트가 섞여 그려졌다(Windows에서 제목 높낮이가 어긋남).
+// 한글과 영문이 한 폰트에 든 Pretendard를 필요한 글자만 나눠 받는 dynamic subset으로 불러온다.
 export const links: Route.LinksFunction = () => [
-  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',
-    href: 'https://fonts.gstatic.com',
+    href: 'https://cdn.jsdelivr.net',
     crossOrigin: 'anonymous',
   },
   {
     rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap',
+    href: 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
+    crossOrigin: 'anonymous',
   },
 ];
 
