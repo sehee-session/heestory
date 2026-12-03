@@ -5,54 +5,57 @@ import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import { errorResponse } from '~/server/http/error-response.server';
-import { checkMethod } from '~/server/http/method.server';
-import { handleApiError } from '~/server/http/handle-api-error.server';
+import { methodHandlers } from '~/server/http/method-handlers.server';
 import type { Route } from './+types/id';
 
-export const action = handleApiError(
-  async ({ request, context, params }: Route.ActionArgs) => {
-    const { id } = params;
+// PATCH·DELETE 공통: 로그인 사용자가 쓴 글인지 확인하고 repository를 넘긴다
+const requireOwnedStory = async ({
+  request,
+  context,
+  params,
+}: Route.ActionArgs) => {
+  const { id } = params;
 
-    if (!id) {
-      return errorResponse(STORY_ERROR.ID_REQUIRED);
-    }
+  if (!id) {
+    return {
+      ok: false,
+      response: errorResponse(STORY_ERROR.ID_REQUIRED),
+    } as const;
+  }
 
-    const methodError = checkMethod(request, ['PATCH', 'DELETE']);
+  const authUser = requireAuth(request, context);
 
-    if (methodError) {
-      return methodError;
-    }
+  const storyRepository = await createSessionRepository(
+    context,
+    createStoryRepository,
+  );
 
-    const authUser = requireAuth(request, context);
+  const owned = await getOwnedStory(storyRepository, {
+    id,
+    userId: authUser.id,
+  });
 
-    const storyRepository = await createSessionRepository(
-      context,
-      createStoryRepository,
-    );
+  if (!owned.ok) {
+    return { ok: false, response: errorResponse(owned.error) } as const;
+  }
 
-    const owned = await getOwnedStory(storyRepository, {
-      id,
-      userId: authUser.id,
-    });
+  return { ok: true, id, authUser, storyRepository } as const;
+};
+
+export const action = methodHandlers({
+  PATCH: async (args: Route.ActionArgs) => {
+    const owned = await requireOwnedStory(args);
 
     if (!owned.ok) {
-      return errorResponse(owned.error);
+      return owned.response;
     }
 
-    if (request.method === 'DELETE') {
-      const result = await storyRepository.deleteStory(id);
-
-      if (!result?.id) {
-        return errorResponse(STORY_ERROR.DELETE_FAILED);
-      }
-
-      return data({ success: true, storyId: result.id });
-    }
+    const { id, authUser, storyRepository } = owned;
 
     let body: unknown;
 
     try {
-      body = await request.json();
+      body = await args.request.json();
     } catch {
       return errorResponse(STORY_ERROR.INVALID_INPUT);
     }
@@ -75,4 +78,20 @@ export const action = handleApiError(
 
     return data({ success: true, storyId: result.id });
   },
-);
+
+  DELETE: async (args: Route.ActionArgs) => {
+    const owned = await requireOwnedStory(args);
+
+    if (!owned.ok) {
+      return owned.response;
+    }
+
+    const result = await owned.storyRepository.deleteStory(owned.id);
+
+    if (!result?.id) {
+      return errorResponse(STORY_ERROR.DELETE_FAILED);
+    }
+
+    return data({ success: true, storyId: result.id });
+  },
+});
