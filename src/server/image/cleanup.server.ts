@@ -12,6 +12,8 @@ const IMAGE_URL_IN_TEXT = new RegExp(
 
 export const IMAGE_CLEANUP = {
   MIN_AGE_MS: DAY_MS,
+  DELETE_BATCH_SIZE: 1000,
+  LOG_PREFIX: '[image-cleanup]',
 } as const;
 
 const isUploadedImageKey = (key: string) =>
@@ -72,4 +74,57 @@ export const collectUsedImageKeys = async (repository: StoryRepository) => {
   }
 
   return keys;
+};
+
+export const cleanUpUnusedImages = async ({
+  bucket,
+  repository,
+  now = new Date(),
+  dryRun = true,
+}: {
+  bucket: R2Bucket;
+  repository: StoryRepository;
+  now?: Date;
+  dryRun?: boolean;
+}) => {
+  const staleKeys = await listStaleImageKeys(bucket, { now });
+  const usedKeys = await collectUsedImageKeys(repository);
+  const unusedKeys = staleKeys.filter((key) => !usedKeys.has(key));
+
+  if (dryRun) {
+    console.log(IMAGE_CLEANUP.LOG_PREFIX, 'dry run', {
+      stale: staleKeys.length,
+      unused: unusedKeys.length,
+      keys: unusedKeys,
+    });
+
+    return {
+      dryRun,
+      staleCount: staleKeys.length,
+      unusedKeys,
+      deletedCount: 0,
+    };
+  }
+
+  for (
+    let start = 0;
+    start < unusedKeys.length;
+    start += IMAGE_CLEANUP.DELETE_BATCH_SIZE
+  ) {
+    await bucket.delete(
+      unusedKeys.slice(start, start + IMAGE_CLEANUP.DELETE_BATCH_SIZE),
+    );
+  }
+
+  console.log(IMAGE_CLEANUP.LOG_PREFIX, 'deleted', {
+    stale: staleKeys.length,
+    deleted: unusedKeys.length,
+  });
+
+  return {
+    dryRun,
+    staleCount: staleKeys.length,
+    unusedKeys,
+    deletedCount: unusedKeys.length,
+  };
 };
