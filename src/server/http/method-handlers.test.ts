@@ -52,13 +52,13 @@ describe('methodHandlers', () => {
 
   it('Allow 헤더는 핸들러를 적은 순서를 따른다', async () => {
     const action = methodHandlers({
-      DELETE: async (_: Args) => null,
       POST: async (_: Args) => null,
+      DELETE: async (_: Args) => null,
     });
 
     const response = (await action(args('PUT'))) as Response;
 
-    expect(response.headers.get('Allow')).toBe('DELETE, POST');
+    expect(response.headers.get('Allow')).toBe('POST, DELETE');
   });
 
   it('핸들러의 예상하지 못한 예외는 500 { error } 응답으로 바꾼다', async () => {
