@@ -4,18 +4,11 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { uploadImage } from '~/server/image/upload.server';
 import { errorResponse } from '~/server/http/error-response.server';
-import { checkMethod } from '~/server/http/method.server';
-import { handleApiError } from '~/server/http/handle-api-error.server';
+import { methodHandlers } from '~/server/http/method-handlers.server';
 import type { Route } from './+types/upload';
 
-export const action = handleApiError(
-  async ({ request, context }: Route.ActionArgs) => {
-    const methodError = checkMethod(request, ['POST']);
-
-    if (methodError) {
-      return methodError;
-    }
-
+export const action = methodHandlers({
+  POST: async ({ request, context }: Route.ActionArgs) => {
     const user = requireAuth(request, context);
 
     const contentLength = Number(request.headers.get('content-length') ?? 0);
@@ -47,4 +40,4 @@ export const action = handleApiError(
 
     return data({ url: result.url }, { status: 201 });
   },
-);
+});

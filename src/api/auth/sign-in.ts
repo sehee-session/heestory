@@ -4,18 +4,11 @@ import { API_PATHS, COMMON_ERROR } from '~/shared/constants';
 import { getSafeReturnTo } from '~/shared/lib/safe-return-to';
 import { supabaseContext } from '~/server/supabase/context.server';
 import { errorResponse } from '~/server/http/error-response.server';
-import { checkMethod } from '~/server/http/method.server';
-import { handleApiError } from '~/server/http/handle-api-error.server';
+import { methodHandlers } from '~/server/http/method-handlers.server';
 import type { Route } from './+types/sign-in';
 
-export const action = handleApiError(
-  async ({ request, context }: Route.ActionArgs) => {
-    const methodError = checkMethod(request, ['POST']);
-
-    if (methodError) {
-      return methodError;
-    }
-
+export const action = methodHandlers({
+  POST: async ({ request, context }: Route.ActionArgs) => {
     const supabase = context.get(supabaseContext);
 
     if (!supabase) {
@@ -54,4 +47,4 @@ export const action = handleApiError(
 
     return data({ returnUrl: oauthData.url });
   },
-);
+});
