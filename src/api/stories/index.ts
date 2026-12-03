@@ -4,18 +4,11 @@ import { createStoryRepository } from '~/server/story/repository.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import { errorResponse } from '~/server/http/error-response.server';
-import { checkMethod } from '~/server/http/method.server';
-import { handleApiError } from '~/server/http/handle-api-error.server';
+import { methodHandlers } from '~/server/http/method-handlers.server';
 import type { Route } from './+types/index';
 
-export const action = handleApiError(
-  async ({ request, context }: Route.ActionArgs) => {
-    const methodError = checkMethod(request, ['POST']);
-
-    if (methodError) {
-      return methodError;
-    }
-
+export const action = methodHandlers({
+  POST: async ({ request, context }: Route.ActionArgs) => {
     requireAuth(request, context);
 
     const storyRepository = await createSessionRepository(
@@ -45,4 +38,4 @@ export const action = handleApiError(
 
     return data({ success: true, storyId: result.id });
   },
-);
+});

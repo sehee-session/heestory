@@ -5,18 +5,11 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import { errorResponse } from '~/server/http/error-response.server';
-import { checkMethod } from '~/server/http/method.server';
-import { handleApiError } from '~/server/http/handle-api-error.server';
+import { methodHandlers } from '~/server/http/method-handlers.server';
 import type { Route } from './+types/id';
 
-export const action = handleApiError(
-  async ({ params, request, context }: Route.ActionArgs) => {
-    const methodError = checkMethod(request, ['PATCH']);
-
-    if (methodError) {
-      return methodError;
-    }
-
+export const action = methodHandlers({
+  PATCH: async ({ params, request, context }: Route.ActionArgs) => {
     const authUser = requireAuth(request, context);
 
     const userRepository = await createSessionRepository(
@@ -58,4 +51,4 @@ export const action = handleApiError(
 
     return data(result, { status: 200 });
   },
-);
+});
