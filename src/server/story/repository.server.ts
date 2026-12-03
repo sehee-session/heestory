@@ -7,6 +7,7 @@ import type {
 import { CREATE_STORY_GQL } from './gql/create-story';
 import { DELETE_STORY_GQL } from './gql/delete-story';
 import { FETCH_STORY_GQL } from './gql/fetch-story';
+import { FETCH_STORY_IMAGE_URLS_GQL } from './gql/fetch-story-image-urls';
 import { FETCH_STORY_LIST_GQL } from './gql/fetch-story-list';
 import { UPDATE_STORY_GQL } from './gql/update-story';
 
@@ -38,6 +39,29 @@ export const createStoryRepository = createRepository((request) => ({
       after,
       filter: userKey ? { user_key: { eq: userKey } } : null,
     });
+
+    return {
+      stories: result.storiesCollection.edges.map(({ node }) => node),
+      nextCursor: result.storiesCollection.pageInfo.endCursor,
+      hasNextPage: result.storiesCollection.pageInfo.hasNextPage,
+    };
+  },
+
+  getStoryImageUrls: async ({
+    first = 100,
+    after = null,
+  }: {
+    first?: number;
+    after?: string | null;
+  } = {}) => {
+    const result = await request<{
+      storiesCollection: {
+        edges: {
+          node: Pick<StoryResponse, 'thumbnail_url' | 'content'>;
+        }[];
+        pageInfo: { endCursor: string | null; hasNextPage: boolean };
+      };
+    }>(FETCH_STORY_IMAGE_URLS_GQL, { first, after });
 
     return {
       stories: result.storiesCollection.edges.map(({ node }) => node),
