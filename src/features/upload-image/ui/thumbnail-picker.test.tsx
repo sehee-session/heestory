@@ -26,7 +26,12 @@ const png = () => new File(['png'], 'photo.png', { type: 'image/png' });
 const renderPicker = ({
   initialValue = null,
   applyAccept = true,
-}: { initialValue?: string | null; applyAccept?: boolean } = {}) => {
+  label,
+}: {
+  initialValue?: string | null;
+  applyAccept?: boolean;
+  label?: string;
+} = {}) => {
   const onChange = vi.fn();
   const { Wrapper } = createQueryWrapper();
 
@@ -35,6 +40,7 @@ const renderPicker = ({
 
     return (
       <ThumbnailPicker
+        label={label}
         value={value}
         onChange={(next) => {
           onChange(next);
@@ -187,5 +193,37 @@ describe('ThumbnailPicker', () => {
     await screen.findByRole('img', { name: '썸네일 미리보기' });
 
     expect(getFileInput().value).toBe('');
+  });
+
+  // 시리즈 관리 화면은 같은 업로드를 '표지'라는 이름으로 쓴다
+  describe('label', () => {
+    it('label을 넘기면 추가 버튼·파일 선택 이름을 바꾼다', () => {
+      renderPicker({ label: '표지' });
+
+      expect(
+        screen.getByRole('button', { name: '표지 추가' }),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText('표지 이미지 선택')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: '썸네일 추가' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('label을 넘기면 미리보기 대체 텍스트도 바꾼다', () => {
+      renderPicker({ label: '표지', initialValue: UPLOADED_URL });
+
+      expect(
+        screen.getByRole('img', { name: '표지 미리보기' }),
+      ).toHaveAttribute('src', UPLOADED_URL);
+    });
+
+    it('label이 없으면 지금처럼 썸네일 문구를 쓴다', () => {
+      renderPicker({ initialValue: UPLOADED_URL });
+
+      expect(
+        screen.getByRole('img', { name: '썸네일 미리보기' }),
+      ).toBeInTheDocument();
+      expect(getFileInput()).toBeInTheDocument();
+    });
   });
 });
