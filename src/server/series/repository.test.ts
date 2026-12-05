@@ -7,6 +7,7 @@ import { FETCH_SERIES_GQL } from './gql/fetch-series';
 import { FETCH_SERIES_IMAGE_URLS_GQL } from './gql/fetch-series-image-urls';
 import { FETCH_SERIES_LIST_GQL } from './gql/fetch-series-list';
 import { FETCH_SERIES_OPTIONS_GQL } from './gql/fetch-series-options';
+import { FETCH_SERIES_SUMMARIES_GQL } from './gql/fetch-series-summaries';
 import { REORDER_SERIES_STORIES_GQL } from './gql/reorder-series-stories';
 import { UPDATE_SERIES_GQL } from './gql/update-series';
 import { createSeriesRepository } from './repository.server';
@@ -94,7 +95,6 @@ describe('createSeriesRepository', () => {
       await expect(repository().getSeriesOptions('u1')).resolves.toEqual([]);
     });
 
-    // 고르기 목록만 그리면 되니 글 목록까지 가져오지 않게 한다
     it('id와 제목만 조회하고 글 목록은 가져오지 않는다', () => {
       const fields = FETCH_SERIES_OPTIONS_GQL.match(/node\s*{([^}]*)}/)?.[1];
 
@@ -104,6 +104,49 @@ describe('createSeriesRepository', () => {
 
     it('관리 화면과 같은 순서(최근 만든 순)로 조회한다', () => {
       expect(FETCH_SERIES_OPTIONS_GQL).toMatch(
+        /orderBy:\s*\[\s*{\s*created_at:\s*DescNullsLast\s*}\s*,\s*{\s*id:\s*DescNullsLast\s*}\s*\]/,
+      );
+    });
+  });
+
+  describe('getSeriesSummaries', () => {
+    const summary = (id: string, totalCount: number) => ({
+      id,
+      title: `title ${id}`,
+      thumbnail_url: null,
+      storiesCollection: { totalCount },
+    });
+
+    it('작성자의 시리즈 요약을 받은 순서대로 돌려준다', async () => {
+      requestMock.mockResolvedValue({
+        seriesCollection: {
+          edges: [{ node: summary('1', 3) }, { node: summary('2', 0) }],
+        },
+      });
+
+      await expect(repository().getSeriesSummaries('u1')).resolves.toEqual([
+        summary('1', 3),
+        summary('2', 0),
+      ]);
+      expect(requestMock).toHaveBeenCalledWith(FETCH_SERIES_SUMMARIES_GQL, {
+        userKey: 'u1',
+      });
+    });
+
+    it('결과가 null이면 빈 배열을 돌려준다', async () => {
+      requestMock.mockResolvedValue({ seriesCollection: null });
+
+      await expect(repository().getSeriesSummaries('u1')).resolves.toEqual([]);
+    });
+
+    it('글은 목록 대신 totalCount로 개수만 센다', () => {
+      expect(FETCH_SERIES_SUMMARIES_GQL).toMatch(
+        /storiesCollection\s*{\s*totalCount\s*}/,
+      );
+    });
+
+    it('관리 화면과 같은 순서(최근 만든 순)로 조회한다', () => {
+      expect(FETCH_SERIES_SUMMARIES_GQL).toMatch(
         /orderBy:\s*\[\s*{\s*created_at:\s*DescNullsLast\s*}\s*,\s*{\s*id:\s*DescNullsLast\s*}\s*\]/,
       );
     });

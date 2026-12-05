@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { SeriesResponse } from '../model/response';
-import { seriesResponseAdapter } from './series-response-adapter';
+import type { SeriesResponse, SeriesSummaryResponse } from '../model/response';
+import {
+  seriesResponseAdapter,
+  seriesSummaryResponseAdapter,
+} from './series-response-adapter';
 
 const response: SeriesResponse = {
   id: 'series-1',
@@ -55,5 +58,30 @@ describe('seriesResponseAdapter', () => {
     expect(
       seriesResponseAdapter({ ...response, storiesCollection }).stories,
     ).toEqual([]);
+  });
+});
+
+describe('seriesSummaryResponseAdapter', () => {
+  const summary: SeriesSummaryResponse = {
+    id: 'series-1',
+    title: '디자인 시스템',
+    thumbnail_url: '/images/user-1/a.png',
+    storiesCollection: { totalCount: 3 },
+  };
+
+  it('DB 응답을 그리드에서 쓰는 모양으로 바꾸고 totalCount를 글 수로 쓴다', () => {
+    expect(seriesSummaryResponseAdapter(summary)).toEqual({
+      id: 'series-1',
+      title: '디자인 시스템',
+      thumbnailUrl: '/images/user-1/a.png',
+      storyCount: 3,
+    });
+  });
+
+  it('글 수 정보가 null이면 글 수를 0으로 둔다', () => {
+    expect(
+      seriesSummaryResponseAdapter({ ...summary, storiesCollection: null })
+        .storyCount,
+    ).toBe(0);
   });
 });
