@@ -2,6 +2,7 @@ import React from 'react';
 import { data, useLoaderData } from 'react-router';
 import { SeriesCard, seriesResponseAdapter } from '~/entities/series';
 import { USER_ERROR } from '~/entities/user';
+import { DeleteSeriesButton } from '~/features/delete-series';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
@@ -92,12 +93,15 @@ const Page = ({ params }: Route.ComponentProps) => {
                       onDone={() => setEditingId(null)}
                     />
                   ) : (
-                    <Button
-                      variant="secondary"
-                      onClick={() => setEditingId(series.id)}
-                    >
-                      수정
-                    </Button>
+                    <>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setEditingId(series.id)}
+                      >
+                        수정
+                      </Button>
+                      <DeleteSeriesButton id={series.id} title={series.title} />
+                    </>
                   )}
                 </SeriesCard>
               </li>
