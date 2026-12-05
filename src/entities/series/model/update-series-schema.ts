@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { seriesThumbnailUrlSchema } from './create-series-schema';
+import { thumbnailUrlSchema } from '~/shared/lib';
 import { seriesTitleSchema } from './series-title-schema';
 
 export const updateSeriesSchema = z
   .object({
     title: seriesTitleSchema.optional(),
-    thumbnailUrl: seriesThumbnailUrlSchema,
+    thumbnailUrl: thumbnailUrlSchema,
   })
   .refine(
     ({ title, thumbnailUrl }) =>

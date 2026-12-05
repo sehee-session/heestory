@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { thumbnailUrlSchema } from './thumbnail-url-schema';
+import { thumbnailUrlSchema } from '~/shared/lib';
 
 export const updateStorySchema = z.object({
   id: z.uuid(),
