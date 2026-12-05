@@ -1,6 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRoutesStub, Outlet, useLocation } from 'react-router';
+import {
+  createRoutesStub,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SeriesSummary } from '~/entities/series';
@@ -38,7 +43,17 @@ const LocationSearch = () => (
   <output aria-label="주소 검색값">{useLocation().search}</output>
 );
 
-const renderUserPage = (entry: string) => {
+const BackButton = () => {
+  const navigate = useNavigate();
+
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      뒤로 가기
+    </button>
+  );
+};
+
+const renderUserPage = (...entries: string[]) => {
   const { Wrapper } = createQueryWrapper();
   const Stub = createRoutesStub([
     {
@@ -49,9 +64,11 @@ const renderUserPage = (entry: string) => {
         <>
           <Outlet />
           <LocationSearch />
+          <BackButton />
         </>
       ),
       children: [
+        { path: 'stories', Component: () => <p>글 목록 페이지</p> },
         {
           path: 'users/:username',
           Component: UserPage,
@@ -63,7 +80,7 @@ const renderUserPage = (entry: string) => {
 
   render(
     <Wrapper>
-      <Stub initialEntries={[entry]} />
+      <Stub initialEntries={entries} initialIndex={entries.length - 1} />
     </Wrapper>,
   );
 
@@ -116,6 +133,19 @@ describe('사용자 화면 탭', () => {
 
     await waitFor(() => expect(search()).toBeEmptyDOMElement());
     expect(await tab('글')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('탭을 바꿔도 방문 기록이 쌓이지 않아 뒤로 가기는 이전 페이지로 간다', async () => {
+    const userEvents = renderUserPage('/stories', '/users/hee');
+
+    await userEvents.click(await tab('시리즈'));
+    await waitFor(() => expect(search()).toHaveTextContent('?tab=series'));
+    await userEvents.click(await tab('글'));
+    await waitFor(() => expect(search()).toBeEmptyDOMElement());
+
+    await userEvents.click(screen.getByRole('button', { name: '뒤로 가기' }));
+
+    expect(await screen.findByText('글 목록 페이지')).toBeInTheDocument();
   });
 
   it('모르는 tab 값이면 [글] 탭을 보여준다', async () => {
