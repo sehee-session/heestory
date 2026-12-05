@@ -9,6 +9,7 @@ import { DELETE_SERIES_GQL } from './gql/delete-series';
 import { FETCH_SERIES_GQL } from './gql/fetch-series';
 import { FETCH_SERIES_IMAGE_URLS_GQL } from './gql/fetch-series-image-urls';
 import { FETCH_SERIES_LIST_GQL } from './gql/fetch-series-list';
+import { FETCH_SERIES_OPTIONS_GQL } from './gql/fetch-series-options';
 import { REORDER_SERIES_STORIES_GQL } from './gql/reorder-series-stories';
 import { UPDATE_SERIES_GQL } from './gql/update-series';
 
@@ -27,6 +28,16 @@ export const createSeriesRepository = createRepository((request) => ({
     const result = await request<SeriesCollection>(FETCH_SERIES_LIST_GQL, {
       userKey,
     });
+
+    return result.seriesCollection?.edges.map(({ node }) => node) ?? [];
+  },
+
+  getSeriesOptions: async (userKey: string) => {
+    const result = await request<{
+      seriesCollection: {
+        edges: { node: Pick<SeriesResponse, 'id' | 'title'> }[];
+      } | null;
+    }>(FETCH_SERIES_OPTIONS_GQL, { userKey });
 
     return result.seriesCollection?.edges.map(({ node }) => node) ?? [];
   },
