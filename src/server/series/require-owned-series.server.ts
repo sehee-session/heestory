@@ -50,3 +50,21 @@ export const requireOwnedSeries = async ({
     seriesRepository,
   } as const;
 };
+
+// 글을 시리즈에 넣기 전: 시리즈가 있고 로그인 사용자의 것인지 확인한다. 문제가 없으면 null
+export const checkSeriesForStory = async (
+  context: Readonly<RouterContextProvider>,
+  { seriesId, userId }: { seriesId: string; userId: string },
+) => {
+  const seriesRepository = await createSessionRepository(
+    context,
+    createSeriesRepository,
+  );
+
+  const owned = await getOwnedSeries(seriesRepository, {
+    id: seriesId,
+    userId,
+  });
+
+  return owned.ok ? null : errorResponse(owned.error);
+};

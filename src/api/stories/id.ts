@@ -2,6 +2,7 @@ import { data } from 'react-router';
 import { STORY_ERROR, updateStorySchema } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { getOwnedStory } from '~/server/story/service.server';
+import { checkSeriesForStory } from '~/server/series/require-owned-series.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import { errorResponse } from '~/server/http/error-response.server';
@@ -64,6 +65,17 @@ export const action = methodHandlers({
 
     if (!parsed.success) {
       return errorResponse(STORY_ERROR.INVALID_INPUT);
+    }
+
+    if (parsed.data.seriesId) {
+      const seriesError = await checkSeriesForStory(args.context, {
+        seriesId: parsed.data.seriesId,
+        userId: authUser.id,
+      });
+
+      if (seriesError) {
+        return seriesError;
+      }
     }
 
     const result = await storyRepository.updateStory({

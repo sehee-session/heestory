@@ -70,13 +70,19 @@ export const createStoryRepository = createRepository((request) => ({
     };
   },
 
-  createStory: async ({ title, content, thumbnailUrl }: CreateStorySchema) => {
+  createStory: async ({
+    title,
+    content,
+    thumbnailUrl,
+    seriesId,
+  }: CreateStorySchema) => {
     const result = await request<{
       insertIntostoriesCollection: { records: StoryResponse[] };
     }>(CREATE_STORY_GQL, {
       title,
       content,
       thumbnailUrl: thumbnailUrl ?? null,
+      seriesId: seriesId ?? null,
     });
 
     return result.insertIntostoriesCollection.records[0];
@@ -87,12 +93,14 @@ export const createStoryRepository = createRepository((request) => ({
     title,
     content,
     thumbnailUrl,
+    seriesId,
     userKey,
   }: UpdateStorySchema) => {
     const set = {
       title,
       content,
       ...(thumbnailUrl !== undefined && { thumbnail_url: thumbnailUrl }),
+      ...(seriesId !== undefined && { series_id: seriesId }),
     };
 
     const result = await request<{

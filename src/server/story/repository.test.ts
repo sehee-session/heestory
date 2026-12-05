@@ -140,6 +140,7 @@ describe('createStoryRepository', () => {
       title: 't',
       content: 'c',
       thumbnailUrl: null,
+      seriesId: null,
     });
   });
 
@@ -158,6 +159,7 @@ describe('createStoryRepository', () => {
       title: 't',
       content: 'c',
       thumbnailUrl: '/images/u1/a.png',
+      seriesId: null,
     });
   });
 
