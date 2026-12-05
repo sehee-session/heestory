@@ -50,6 +50,7 @@ const ICON_LIST = {
   close: XIcon,
   settings: SettingsIcon,
   series: LibraryIcon,
+  story: FileTextIcon,
   next: MoveRightIcon,
   up: ArrowUpIcon,
   down: ArrowDownIcon,

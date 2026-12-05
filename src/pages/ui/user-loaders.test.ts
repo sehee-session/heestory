@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createSeriesRepository } from '~/server/series/repository.server';
 import { createUserRepository } from '~/server/user/repository.server';
 import type { UserResponse } from '~/entities/user/model/response';
 import type { AuthUser } from '~/entities/auth';
@@ -18,6 +19,10 @@ vi.mock('~/server/user/repository.server', () => ({
   createUserRepository: vi.fn(),
 }));
 
+vi.mock('~/server/series/repository.server', () => ({
+  createSeriesRepository: vi.fn(),
+}));
+
 const userResponse: UserResponse = {
   id: TEST_USER.id,
   username: 'hee',
@@ -28,6 +33,7 @@ const userResponse: UserResponse = {
 };
 
 const fetchUser = vi.fn();
+const getSeriesSummaries = vi.fn();
 
 const args = ({
   username = 'hee',
@@ -47,6 +53,10 @@ beforeEach(() => {
   vi.mocked(createUserRepository).mockReturnValue({
     fetchUser,
   } as unknown as ReturnType<typeof createUserRepository>);
+  getSeriesSummaries.mockReset().mockResolvedValue([]);
+  vi.mocked(createSeriesRepository).mockReturnValue({
+    getSeriesSummaries,
+  } as unknown as ReturnType<typeof createSeriesRepository>);
 });
 
 describe('user 페이지 loader (/users/:username)', () => {
