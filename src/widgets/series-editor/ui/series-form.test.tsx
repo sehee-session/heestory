@@ -18,17 +18,26 @@ const TestSeriesForm = ({
   defaultValues = { title: '', thumbnailUrl: null },
   onSubmit = vi.fn(),
   onCancel,
+  pending,
 }: {
   defaultValues?: Values;
   onSubmit?: (values: Values) => void;
   onCancel?: () => void;
+  pending?: boolean;
 }) => {
   const form = useForm({
     defaultValues,
     onSubmit: ({ value }) => onSubmit(value),
   });
 
-  return <SeriesForm form={form} submitLabel="추가" onCancel={onCancel} />;
+  return (
+    <SeriesForm
+      form={form}
+      submitLabel="추가"
+      onCancel={onCancel}
+      pending={pending}
+    />
+  );
 };
 
 const getTitle = () => screen.getByRole('textbox', { name: '시리즈 제목' });
@@ -118,6 +127,16 @@ describe('SeriesForm', () => {
     await user.click(screen.getByRole('button', { name: '취소' }));
 
     expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  // 저장 요청이 진행 중일 때 다시 눌러 같은 시리즈가 두 번 만들어지지 않게 한다
+  it('pending이면 제출 버튼을 막는다', () => {
+    const { unmount } = render(<TestSeriesForm />);
+    expect(submit()).toBeEnabled();
+    unmount();
+
+    render(<TestSeriesForm pending />);
+    expect(submit()).toBeDisabled();
   });
 
   // 관리 화면에는 추가 폼과 수정 폼이 같이 있어서, 라벨이 다른 입력창을 가리키면 안 된다
