@@ -1,0 +1,18 @@
+export type SeriesStory = {
+  id: string;
+  title: string;
+  summary: string;
+  thumbnailUrl: string | null;
+  seriesOrder: number | null;
+  createdAt: Date;
+};
+
+export type Series = {
+  id: string;
+  userKey: string;
+  title: string;
+  thumbnailUrl: string | null;
+  stories: SeriesStory[];
+  createdAt: Date;
+  updatedAt: Date;
+};
