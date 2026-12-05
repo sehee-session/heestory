@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createSeriesRepository } from '~/server/series/repository.server';
 import { createStoryRepository } from '~/server/story/repository.server';
 import type { StoryResponse } from '~/entities/story/model/response';
 import type { AuthUser } from '~/entities/auth';
@@ -18,6 +19,10 @@ import { loader as writeStoryLoader } from './write-story';
 
 vi.mock('~/server/story/repository.server', () => ({
   createStoryRepository: vi.fn(),
+}));
+
+vi.mock('~/server/series/repository.server', () => ({
+  createSeriesRepository: vi.fn(),
 }));
 
 const STORY_ID = 's1';
@@ -40,6 +45,7 @@ const storyResponse: StoryResponse = {
 };
 
 const getStoryById = vi.fn();
+const getSeriesOptions = vi.fn();
 
 const args = ({
   url,
@@ -61,6 +67,10 @@ beforeEach(() => {
   vi.mocked(createStoryRepository).mockReturnValue({
     getStoryById,
   } as unknown as ReturnType<typeof createStoryRepository>);
+  getSeriesOptions.mockReset().mockResolvedValue([]);
+  vi.mocked(createSeriesRepository).mockReturnValue({
+    getSeriesOptions,
+  } as unknown as ReturnType<typeof createSeriesRepository>);
 });
 
 describe('story 페이지 loader (/stories/:id)', () => {
@@ -111,7 +121,7 @@ describe('write-story 페이지 loader (/stories/new)', () => {
   it('로그인 사용자를 돌려준다', async () => {
     await expect(
       writeStoryLoader(args({ url: '/stories/new', user: TEST_USER })),
-    ).resolves.toEqual({ user: TEST_USER });
+    ).resolves.toEqual({ user: TEST_USER, series: [] });
   });
 
   it('비로그인이면 로그인 페이지로 보낸다', async () => {

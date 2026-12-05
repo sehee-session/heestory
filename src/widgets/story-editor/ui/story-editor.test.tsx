@@ -8,7 +8,12 @@ import { createQueryWrapper } from '~/shared/config/test-utils';
 import { StoryEditor } from './story-editor';
 
 const TestStoryEditor = ({
-  defaultValues = { title: '', content: '', thumbnailUrl: null },
+  defaultValues = {
+    title: '',
+    content: '',
+    thumbnailUrl: null,
+    seriesId: null,
+  },
   onSubmit = vi.fn(),
 }: {
   defaultValues?: Values;
@@ -21,7 +26,7 @@ const TestStoryEditor = ({
 
   return (
     <>
-      <StoryEditor form={form} preview={false} />
+      <StoryEditor form={form} preview={false} series={[]} />
       <button type="button" onClick={() => form.handleSubmit()}>
         submit
       </button>
@@ -54,7 +59,12 @@ describe('StoryEditor', () => {
 
   it('기본값을 입력창에 채운다', () => {
     renderEditor({
-      defaultValues: { title: '제목', content: '내용', thumbnailUrl: null },
+      defaultValues: {
+        title: '제목',
+        content: '내용',
+        thumbnailUrl: null,
+        seriesId: null,
+      },
     });
 
     expect(getTitle()).toHaveValue('제목');
@@ -74,6 +84,7 @@ describe('StoryEditor', () => {
       title: '새 글',
       content: '본문',
       thumbnailUrl: null,
+      seriesId: null,
     });
   });
 

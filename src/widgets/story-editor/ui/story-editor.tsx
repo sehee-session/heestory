@@ -1,4 +1,5 @@
 import React from 'react';
+import { type Series, SeriesSelect } from '~/entities/series';
 import { StoryDetail, type StoryFormApi } from '~/entities/story';
 import { ThumbnailPicker } from '~/features/upload-image';
 import { handleMarkdownEnter } from '~/shared/lib';
@@ -8,6 +9,8 @@ import * as styles from './story-editor.css';
 type StoryEditorProps = {
   form: StoryFormApi;
   preview: boolean;
+  // 고를 수 있는 내 시리즈 목록
+  series: Pick<Series, 'id' | 'title'>[];
   // 미리보기에만 쓴다. 수정 화면은 기존 글의 값을 넘긴다
   summary?: string;
   createdAt?: Date;
@@ -16,6 +19,7 @@ type StoryEditorProps = {
 export const StoryEditor = ({
   form,
   preview,
+  series,
   summary = '',
   createdAt,
 }: StoryEditorProps) => {
@@ -45,6 +49,15 @@ export const StoryEditor = ({
       <form.Field name="thumbnailUrl">
         {(field) => (
           <ThumbnailPicker
+            value={field.state.value}
+            onChange={field.handleChange}
+          />
+        )}
+      </form.Field>
+      <form.Field name="seriesId">
+        {(field) => (
+          <SeriesSelect
+            series={series}
             value={field.state.value}
             onChange={field.handleChange}
           />

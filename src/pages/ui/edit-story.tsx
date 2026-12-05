@@ -10,6 +10,7 @@ import {
   useEditStory,
 } from '~/entities/story';
 import { UPLOAD_IMAGE_MUTATION_KEY } from '~/features/upload-image';
+import { createSeriesRepository } from '~/server/series/repository.server';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
@@ -48,7 +49,13 @@ export const loader = async ({
     createStoryRepository,
   );
 
-  const owned = await getOwnedStory(storyRepository, { id, userId: user.id });
+  // 글 주인 확인과 시리즈 목록은 서로 필요 없으니 동시에 조회한다
+  const [owned, series] = await Promise.all([
+    getOwnedStory(storyRepository, { id, userId: user.id }),
+    createPublicRepository(context, createSeriesRepository).getSeriesOptions(
+      user.id,
+    ),
+  ]);
 
   if (!owned.ok) {
     throw data(owned.error.message, { status: owned.error.status });
@@ -57,11 +64,12 @@ export const loader = async ({
   return {
     story: storyResponseAdapter(owned.story),
     user,
+    series,
   };
 };
 
 const Page = () => {
-  const { story, user } = useLoaderData<typeof loader>();
+  const { story, user, series } = useLoaderData<typeof loader>();
   const [preview, onTogglePreview] = useToggle();
   const mutation = useEditStory();
   const isUploading =
@@ -70,6 +78,7 @@ const Page = () => {
     title: story?.title ?? '',
     content: story?.content ?? '',
     thumbnailUrl: story?.thumbnailUrl ?? null,
+    seriesId: story?.seriesId ?? null,
   };
 
   const navigate = useNavigate();
@@ -83,6 +92,11 @@ const Page = () => {
           content: value.content.trim(),
           ...(value.thumbnailUrl !== defaultValues.thumbnailUrl && {
             thumbnailUrl: value.thumbnailUrl,
+          }),
+          // 시리즈를 안 바꿨으면 보내지 않는다. 서버의 시리즈 확인 조회를 줄이고,
+          // 화면을 열어 둔 사이 지워진 시리즈 id를 다시 보내지 않게 한다
+          ...(value.seriesId !== defaultValues.seriesId && {
+            seriesId: value.seriesId,
           }),
           userKey: user.id,
         });
@@ -130,6 +144,7 @@ const Page = () => {
         <StoryEditor
           form={form}
           preview={preview}
+          series={series}
           summary={story?.summary}
           createdAt={story?.createdAt}
         />

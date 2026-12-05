@@ -47,11 +47,19 @@ const story: Story = {
 const renderPage = (entry: string, editStory: Story = story) => {
   const { Wrapper } = createQueryWrapper();
   const Stub = createRoutesStub([
-    { path: '/stories/new', Component: WriteStoryPage },
+    {
+      path: '/stories/new',
+      Component: WriteStoryPage,
+      loader: () => ({ user: null, series: [] }),
+    },
     {
       path: '/stories/:id/edit',
       Component: EditStoryPage,
-      loader: () => ({ story: editStory, user: { id: USER_ID } }),
+      loader: () => ({
+        story: editStory,
+        user: { id: USER_ID },
+        series: [],
+      }),
     },
     { path: '/stories/:id', Component: () => <p>상세 페이지</p> },
   ]);
@@ -93,6 +101,7 @@ describe('글 작성 페이지 썸네일', () => {
       title: '새 글',
       content: '본문',
       thumbnailUrl: UPLOADED_URL,
+      seriesId: null,
     });
   });
 
@@ -108,6 +117,7 @@ describe('글 작성 페이지 썸네일', () => {
       title: '새 글',
       content: '본문',
       thumbnailUrl: null,
+      seriesId: null,
     });
   });
 

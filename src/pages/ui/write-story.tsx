@@ -1,7 +1,7 @@
 import { createPageMeta } from '~/shared/lib';
 import { useForm } from '@tanstack/react-form';
 import { useIsMutating } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
+import { useLoaderData, useNavigate } from 'react-router';
 import {
   STORY_TOAST_MESSAGE,
   type StoryFormValues,
@@ -9,6 +9,8 @@ import {
 } from '~/entities/story';
 import { UPLOAD_IMAGE_MUTATION_KEY } from '~/features/upload-image';
 import { requireAuth } from '~/server/auth/require-auth.server';
+import { createSeriesRepository } from '~/server/series/repository.server';
+import { createPublicRepository } from '~/server/supabase/repository.server';
 import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
 import { toast } from '~/shared/lib/toast';
@@ -25,11 +27,16 @@ export const meta = () =>
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const user = requireAuth(request, context);
+  const series = await createPublicRepository(
+    context,
+    createSeriesRepository,
+  ).getSeriesOptions(user.id);
 
-  return { user };
+  return { user, series };
 };
 
 const Page = () => {
+  const { series } = useLoaderData<typeof loader>();
   const [preview, onTogglePreview] = useToggle();
   const mutation = useWriteStory();
   const isUploading =
@@ -38,6 +45,7 @@ const Page = () => {
     title: '',
     content: '',
     thumbnailUrl: null,
+    seriesId: null,
   };
   const form = useForm({
     defaultValues,
@@ -47,6 +55,7 @@ const Page = () => {
           title: value.title.trim(),
           content: value.content.trim(),
           thumbnailUrl: value.thumbnailUrl,
+          seriesId: value.seriesId,
         });
         toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
         navigate(PATHS.STORY.DETAIL(story.storyId));
@@ -90,7 +99,7 @@ const Page = () => {
             <VisuallyHidden>글쓰기</VisuallyHidden>
           </h1>
         )}
-        <StoryEditor form={form} preview={preview} />
+        <StoryEditor form={form} preview={preview} series={series} />
       </main>
     </>
   );

@@ -55,11 +55,15 @@ const renderPage = (entry: string) => {
       loader: () => ({ user: null }),
       Component: () => <Outlet />,
       children: [
-        { path: 'stories/new', Component: WriteStoryPage },
+        {
+          path: 'stories/new',
+          Component: WriteStoryPage,
+          loader: () => ({ user: null, series: [] }),
+        },
         {
           path: 'stories/:id/edit',
           Component: EditStoryPage,
-          loader: () => ({ story, user: { id: USER_ID } }),
+          loader: () => ({ story, user: { id: USER_ID }, series: [] }),
         },
         {
           path: 'users/:username/edit',
