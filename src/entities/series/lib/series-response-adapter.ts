@@ -1,5 +1,5 @@
-import type { Series } from '../model/entity';
-import type { SeriesResponse } from '../model/response';
+import type { Series, SeriesSummary } from '../model/entity';
+import type { SeriesResponse, SeriesSummaryResponse } from '../model/response';
 
 export const seriesResponseAdapter = (response: SeriesResponse): Series => ({
   id: response.id,
@@ -16,4 +16,13 @@ export const seriesResponseAdapter = (response: SeriesResponse): Series => ({
   })),
   createdAt: new Date(response.created_at),
   updatedAt: new Date(response.updated_at),
+});
+
+export const seriesSummaryResponseAdapter = (
+  response: SeriesSummaryResponse,
+): SeriesSummary => ({
+  id: response.id,
+  title: response.title,
+  thumbnailUrl: response.thumbnail_url,
+  storyCount: response.storiesCollection?.totalCount ?? 0,
 });

@@ -2,6 +2,7 @@ import { createRepository } from '~/shared/api';
 import type {
   CreateSeriesSchema,
   SeriesResponse,
+  SeriesSummaryResponse,
   UpdateSeriesSchema,
 } from '~/entities/series';
 import { CREATE_SERIES_GQL } from './gql/create-series';
@@ -10,6 +11,7 @@ import { FETCH_SERIES_GQL } from './gql/fetch-series';
 import { FETCH_SERIES_IMAGE_URLS_GQL } from './gql/fetch-series-image-urls';
 import { FETCH_SERIES_LIST_GQL } from './gql/fetch-series-list';
 import { FETCH_SERIES_OPTIONS_GQL } from './gql/fetch-series-options';
+import { FETCH_SERIES_SUMMARIES_GQL } from './gql/fetch-series-summaries';
 import { REORDER_SERIES_STORIES_GQL } from './gql/reorder-series-stories';
 import { UPDATE_SERIES_GQL } from './gql/update-series';
 
@@ -38,6 +40,14 @@ export const createSeriesRepository = createRepository((request) => ({
         edges: { node: Pick<SeriesResponse, 'id' | 'title'> }[];
       } | null;
     }>(FETCH_SERIES_OPTIONS_GQL, { userKey });
+
+    return result.seriesCollection?.edges.map(({ node }) => node) ?? [];
+  },
+
+  getSeriesSummaries: async (userKey: string) => {
+    const result = await request<{
+      seriesCollection: { edges: { node: SeriesSummaryResponse }[] } | null;
+    }>(FETCH_SERIES_SUMMARIES_GQL, { userKey });
 
     return result.seriesCollection?.edges.map(({ node }) => node) ?? [];
   },

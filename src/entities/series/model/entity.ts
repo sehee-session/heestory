@@ -16,3 +16,7 @@ export type Series = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+export type SeriesSummary = Pick<Series, 'id' | 'title' | 'thumbnailUrl'> & {
+  storyCount: number;
+};

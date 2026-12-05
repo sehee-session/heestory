@@ -18,3 +18,10 @@ export type SeriesResponse = {
     edges: { node: SeriesStoryResponse }[];
   } | null;
 };
+
+export type SeriesSummaryResponse = Pick<
+  SeriesResponse,
+  'id' | 'title' | 'thumbnail_url'
+> & {
+  storiesCollection: { totalCount: number } | null;
+};
