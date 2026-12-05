@@ -2,6 +2,8 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   BoldIcon,
+  CheckIcon,
+  ChevronDownIcon,
   CheckCircle2Icon,
   CircleAlertIcon,
   ClipboardCheckIcon,
@@ -51,6 +53,8 @@ const ICON_LIST = {
   next: MoveRightIcon,
   up: ArrowUpIcon,
   down: ArrowDownIcon,
+  expand: ChevronDownIcon,
+  check: CheckIcon,
 
   withdrawal: UserXIcon,
 
