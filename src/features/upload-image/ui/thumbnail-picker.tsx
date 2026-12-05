@@ -9,9 +9,14 @@ const ACCEPT = Object.keys(IMAGE_UPLOAD.TYPES).join(',');
 type ThumbnailPickerProps = {
   value: string | null;
   onChange: (url: string | null) => void;
+  label?: string;
 };
 
-export const ThumbnailPicker = ({ value, onChange }: ThumbnailPickerProps) => {
+export const ThumbnailPicker = ({
+  value,
+  onChange,
+  label = '썸네일',
+}: ThumbnailPickerProps) => {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const mutation = useUploadImage();
 
@@ -43,7 +48,7 @@ export const ThumbnailPicker = ({ value, onChange }: ThumbnailPickerProps) => {
         className={styles.input}
         type="file"
         accept={ACCEPT}
-        aria-label="썸네일 이미지 선택"
+        aria-label={`${label} 이미지 선택`}
         tabIndex={-1}
         onChange={handleFileChange}
       />
@@ -54,7 +59,7 @@ export const ThumbnailPicker = ({ value, onChange }: ThumbnailPickerProps) => {
         </div>
       ) : value ? (
         <>
-          <img className={styles.image} src={value} alt="썸네일 미리보기" />
+          <img className={styles.image} src={value} alt={`${label} 미리보기`} />
           <div className={styles.actions}>
             <Button type="button" variant="ghost" onClick={openFileDialog}>
               바꾸기
@@ -71,7 +76,7 @@ export const ThumbnailPicker = ({ value, onChange }: ThumbnailPickerProps) => {
       ) : (
         <button type="button" className={styles.empty} onClick={openFileDialog}>
           <Icon icon="image" />
-          썸네일 추가
+          {label} 추가
         </button>
       )}
     </div>
