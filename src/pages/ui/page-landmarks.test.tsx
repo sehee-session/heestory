@@ -9,6 +9,7 @@ import { createQueryWrapper } from '~/shared/config/test-utils';
 
 import EditStoryPage from './edit-story';
 import EditUserPage from './edit-user';
+import ManageSeriesPage from './manage-series';
 import NotFoundPage from './not-found';
 import StoryPage from './story';
 import StoriesPage from './stories';
@@ -73,6 +74,11 @@ const renderPage = (entry: string) => {
           Component: EditUserPage,
           loader: () => ({ user }),
         },
+        {
+          path: 'users/:username/series',
+          Component: ManageSeriesPage,
+          loader: () => ({ seriesList: [] }),
+        },
         { path: '*', Component: NotFoundPage },
       ],
     },
@@ -113,6 +119,7 @@ describe('페이지 구조', () => {
     ['글 수정', `/stories/${story.id}/edit`, '글 수정'],
     ['프로필', '/users/hee', 'hee의 글'],
     ['프로필 수정', '/users/hee/edit', 'hee 정보 수정'],
+    ['시리즈 관리', '/users/hee/series', '시리즈 관리'],
     ['404', '/nowhere', '존재하지 않는 페이지입니다.'],
   ])('%s: banner·main·h1이 하나씩 있다', async (_, entry, h1) => {
     renderPage(entry);

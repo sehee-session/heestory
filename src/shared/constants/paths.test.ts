@@ -11,6 +11,7 @@ describe('PATHS', () => {
     expect(PATHS.STORY.EDIT('abc')).toBe('/stories/abc/edit');
     expect(PATHS.USERS.DETAIL('hee')).toBe('/users/hee');
     expect(PATHS.USERS.EDIT('hee')).toBe('/users/hee/edit');
+    expect(PATHS.USERS.SERIES('hee')).toBe('/users/hee/series');
     expect(PATHS.AUTH.SIGN_IN).toBe('/sign-in');
   });
 });
@@ -24,5 +25,8 @@ describe('API_PATHS', () => {
     expect(API_PATHS.STORY.LIST()).toBe('/api/stories/list');
     expect(API_PATHS.STORY.DETAIL('abc')).toBe('/api/stories/abc');
     expect(API_PATHS.USER.DETAIL('u1')).toBe('/api/users/u1');
+    expect(API_PATHS.SERIES.BASE).toBe('/api/series');
+    expect(API_PATHS.SERIES.DETAIL('se1')).toBe('/api/series/se1');
+    expect(API_PATHS.SERIES.ORDER('se1')).toBe('/api/series/se1/order');
   });
 });

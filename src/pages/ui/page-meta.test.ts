@@ -7,6 +7,7 @@ import { meta as rootMeta } from '~/root';
 
 import { meta as editStoryMeta } from './edit-story';
 import { meta as editUserMeta } from './edit-user';
+import { meta as manageSeriesMeta } from './manage-series';
 import { meta as notFoundMeta } from './not-found';
 import { meta as signInMeta } from './sign-in';
 import { meta as storiesMeta } from './stories';
@@ -56,6 +57,7 @@ describe('페이지 제목과 설명', () => {
       'hee의 글 | Heestory',
     ],
     ['프로필 수정', editUserMeta, {}, '프로필 수정 | Heestory'],
+    ['시리즈 관리', manageSeriesMeta, {}, '시리즈 관리 | Heestory'],
     ['로그인', signInMeta, {}, '로그인 | Heestory'],
     ['404', notFoundMeta, {}, '존재하지 않는 페이지 | Heestory'],
   ] as const)('%s 화면은 한국어 제목과 설명이 있다', (_, fn, args, title) => {
