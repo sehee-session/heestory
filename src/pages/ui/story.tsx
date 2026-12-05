@@ -77,7 +77,9 @@ const Page = () => {
           }
         />
         <MarkdownToc {...story} />
-        {story.userProfiles && <UserInfo {...story.userProfiles} />}
+        {story.userProfiles && (
+          <UserInfo {...story.userProfiles} linkToProfile />
+        )}
       </main>
     </>
   );
