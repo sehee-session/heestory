@@ -36,7 +36,12 @@ export const StoryEditor = ({
   }
 
   return (
-    <form className={styles.form}>
+    <form
+      className={styles.form}
+      // 제목에서 Enter를 누르면 브라우저가 폼을 제출해 새로고침되므로 막는다.
+      // 저장은 헤더의 저장 버튼으로만 한다
+      onSubmit={(event) => event.preventDefault()}
+    >
       <form.Field name="thumbnailUrl">
         {(field) => (
           <ThumbnailPicker
