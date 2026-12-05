@@ -1,0 +1,140 @@
+import { useForm } from '@tanstack/react-form';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { SeriesFormValues as Values } from '../model/series-form';
+import { SERIES_TITLE_ERROR, SeriesForm } from './series-form';
+
+const TestSeriesForm = ({
+  defaultValues = { title: '', thumbnailUrl: null },
+  onSubmit = vi.fn(),
+  onCancel,
+  thumbnail,
+}: {
+  defaultValues?: Values;
+  onSubmit?: (values: Values) => void;
+  onCancel?: () => void;
+  thumbnail?: React.ReactNode;
+}) => {
+  const form = useForm({
+    defaultValues,
+    onSubmit: ({ value }) => onSubmit(value),
+  });
+
+  return (
+    <SeriesForm
+      form={form}
+      submitLabel="추가"
+      onCancel={onCancel}
+      thumbnail={thumbnail}
+    />
+  );
+};
+
+const getTitle = () => screen.getByRole('textbox', { name: '시리즈 제목' });
+const submit = () => screen.getByRole('button', { name: '추가' });
+
+describe('SeriesForm', () => {
+  it('기본값을 입력창에 채우고 표지 자리를 보여준다', () => {
+    render(
+      <TestSeriesForm
+        defaultValues={{ title: '회고록', thumbnailUrl: null }}
+        thumbnail={<p>표지 자리</p>}
+      />,
+    );
+
+    expect(getTitle()).toHaveValue('회고록');
+    expect(screen.getByText('표지 자리')).toBeInTheDocument();
+  });
+
+  it('제목을 입력하고 제출하면 값을 넘긴다', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<TestSeriesForm onSubmit={onSubmit} />);
+
+    await user.type(getTitle(), '회고록');
+    await user.click(submit());
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      title: '회고록',
+      thumbnailUrl: null,
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['빈 제목', ''],
+    ['공백만 있는 제목', '   '],
+  ])('%s이면 안내를 보여주고 제출하지 않는다', async (_, title) => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<TestSeriesForm onSubmit={onSubmit} />);
+
+    if (title) await user.type(getTitle(), title);
+    await user.click(submit());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      SERIES_TITLE_ERROR,
+    );
+    expect(getTitle()).toHaveAttribute('aria-invalid', 'true');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  // DB 규칙(앞뒤 공백을 뺀 1~100자)과 같은지 확인한다. 입력창 maxLength를 넘는 값은 기본값으로 넣는다
+  it('100자를 넘는 제목이면 제출하지 않는다', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(
+      <TestSeriesForm
+        defaultValues={{ title: '가'.repeat(101), thumbnailUrl: null }}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    await user.click(submit());
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('입력창은 100자까지만 받는다', () => {
+    render(<TestSeriesForm />);
+
+    expect(getTitle()).toHaveAttribute('maxLength', '100');
+  });
+
+  it('onCancel이 있을 때만 [취소]를 보여주고 누르면 부른다', async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    const { unmount } = render(<TestSeriesForm />);
+
+    expect(
+      screen.queryByRole('button', { name: '취소' }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    render(<TestSeriesForm onCancel={onCancel} />);
+    await user.click(screen.getByRole('button', { name: '취소' }));
+
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  // 관리 화면에는 추가 폼과 수정 폼이 같이 있어서, 라벨이 다른 입력창을 가리키면 안 된다
+  it('폼 두 개를 같이 그려도 입력창 id가 겹치지 않고 라벨이 자기 입력창을 가리킨다', () => {
+    render(
+      <>
+        <TestSeriesForm defaultValues={{ title: 'A', thumbnailUrl: null }} />
+        <TestSeriesForm defaultValues={{ title: 'B', thumbnailUrl: null }} />
+      </>,
+    );
+
+    const [first, second] = screen.getAllByRole('textbox', {
+      name: '시리즈 제목',
+    });
+
+    expect(first.id).not.toBe(second.id);
+    expect(first).toHaveValue('A');
+    expect(second).toHaveValue('B');
+  });
+});
