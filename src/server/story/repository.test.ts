@@ -46,6 +46,11 @@ describe('createStoryRepository', () => {
 
       await expect(repository().getStoryById('1')).resolves.toBeUndefined();
     });
+
+    // 수정 화면에서 지금 들어 있는 시리즈를 골라 두려면 상세 쿼리에 시리즈 id가 있어야 한다
+    it('상세 쿼리는 시리즈 id를 가져온다', () => {
+      expect(FETCH_STORY_GQL).toMatch(/\bseries_id\b/);
+    });
   });
 
   describe('getStoryImageUrls', () => {

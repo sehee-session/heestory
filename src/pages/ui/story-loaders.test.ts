@@ -46,6 +46,10 @@ const storyResponse: StoryResponse = {
 
 const getStoryById = vi.fn();
 const getSeriesOptions = vi.fn();
+const SERIES_OPTIONS = [
+  { id: 'series-1', title: '회고록' },
+  { id: 'series-2', title: 'vitest 공부' },
+];
 
 const args = ({
   url,
@@ -134,6 +138,29 @@ describe('write-story 페이지 loader (/stories/new)', () => {
       '/sign-in?returnTo=%2Fstories%2Fnew',
     );
   });
+
+  it('내 시리즈 목록(id·제목)을 공개 키로 조회해 같이 돌려준다', async () => {
+    getSeriesOptions.mockResolvedValue(SERIES_OPTIONS);
+
+    const result = await writeStoryLoader(
+      args({ url: '/stories/new', user: TEST_USER }),
+    );
+
+    expect(getSeriesOptions).toHaveBeenCalledWith(TEST_USER.id);
+    expect(createSeriesRepository).toHaveBeenCalledWith({
+      url: TEST_ENV.SUPABASE_URL,
+      apiKey: TEST_ENV.SUPABASE_PUBLISHABLE_KEY,
+    });
+    expect(result.series).toEqual(SERIES_OPTIONS);
+  });
+
+  it('비로그인이면 시리즈 목록을 조회하지 않는다', async () => {
+    await catchRouteResult(() =>
+      writeStoryLoader(args({ url: '/stories/new' })),
+    );
+
+    expect(getSeriesOptions).not.toHaveBeenCalled();
+  });
 });
 
 describe('edit-story 페이지 loader (/stories/:id/edit)', () => {
@@ -146,6 +173,17 @@ describe('edit-story 페이지 loader (/stories/:id/edit)', () => {
     expect(result.story).toMatchObject({ id: STORY_ID, title: 'title' });
   });
 
+  it('글의 시리즈 id와 내 시리즈 목록을 같이 돌려준다', async () => {
+    getStoryById.mockResolvedValue({ ...storyResponse, series_id: 'series-2' });
+    getSeriesOptions.mockResolvedValue(SERIES_OPTIONS);
+
+    const result = await editStoryLoader(args({ url, user: TEST_USER }));
+
+    expect(getSeriesOptions).toHaveBeenCalledWith(TEST_USER.id);
+    expect(result.story.seriesId).toBe('series-2');
+    expect(result.series).toEqual(SERIES_OPTIONS);
+  });
+
   it('비로그인이면 글을 조회하지 않고 로그인 페이지로 보낸다', async () => {
     const result = await catchRouteResult(() => editStoryLoader(args({ url })));
 
@@ -154,6 +192,7 @@ describe('edit-story 페이지 loader (/stories/:id/edit)', () => {
       '/sign-in?returnTo=%2Fstories%2Fs1%2Fedit',
     );
     expect(getStoryById).not.toHaveBeenCalled();
+    expect(getSeriesOptions).not.toHaveBeenCalled();
   });
 
   it('id가 없으면 400을 throw한다', async () => {
