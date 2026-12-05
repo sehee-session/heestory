@@ -14,6 +14,9 @@ type StoryEditorProps = {
   createdAt?: Date;
 };
 
+const preventNativeSubmit = (event: React.FormEvent<HTMLFormElement>) =>
+  event.preventDefault();
+
 export const StoryEditor = ({
   form,
   preview,
@@ -38,7 +41,7 @@ export const StoryEditor = ({
   }
 
   return (
-    <form className={styles.form} onSubmit={(event) => event.preventDefault()}>
+    <form className={styles.form} onSubmit={preventNativeSubmit}>
       <form.Field name="thumbnailUrl">
         {(field) => (
           <ThumbnailPicker
