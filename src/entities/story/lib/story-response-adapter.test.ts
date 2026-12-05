@@ -45,6 +45,18 @@ describe('storyResponseAdapter', () => {
     });
   });
 
+  it('상세 응답의 series_id를 seriesId로 바꾼다', () => {
+    expect(
+      storyResponseAdapter({ ...storyResponse, series_id: 'series-1' })
+        .seriesId,
+    ).toBe('series-1');
+  });
+
+  // 목록 쿼리는 series_id를 가져오지 않는다
+  it('series_id가 없으면(목록 응답) seriesId는 null이다', () => {
+    expect(storyResponseAdapter(storyResponse).seriesId).toBeNull();
+  });
+
   it('작성자 정보가 없으면 userProfiles는 null이다', () => {
     const story = storyResponseAdapter({
       ...storyResponse,
