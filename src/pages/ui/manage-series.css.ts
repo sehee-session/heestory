@@ -22,3 +22,16 @@ export const empty = style({
   textAlign: 'center',
   padding: vars.spacing.xl,
 });
+
+export const section = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: vars.spacing.md,
+  paddingBottom: vars.spacing.lg,
+  borderBottom: `1px solid ${vars.color.border}`,
+});
+
+export const sectionTitle = style({
+  margin: 0,
+  fontSize: vars.fontSize.lg,
+});

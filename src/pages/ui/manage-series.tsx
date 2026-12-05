@@ -1,3 +1,4 @@
+import React from 'react';
 import { data, useLoaderData } from 'react-router';
 import { SeriesCard, seriesResponseAdapter } from '~/entities/series';
 import { USER_ERROR } from '~/entities/user';
@@ -7,8 +8,11 @@ import { createPublicRepository } from '~/server/supabase/repository.server';
 import { createUserRepository } from '~/server/user/repository.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createPageMeta } from '~/shared/lib';
+import { Button } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/manage-series';
+import { CreateSeriesForm } from './create-series-form';
+import { EditSeriesForm } from './edit-series-form';
 import * as styles from './manage-series.css';
 
 export const meta = () =>
@@ -58,12 +62,19 @@ export const loader = async ({
 
 const Page = ({ params }: Route.ComponentProps) => {
   const { seriesList } = useLoaderData<typeof loader>();
+  const [editingId, setEditingId] = React.useState<string | null>(null);
 
   return (
     <>
       <Header text={`${params.username}/series`} />
       <main className={styles.main}>
         <h1>시리즈 관리</h1>
+        <section className={styles.section} aria-labelledby="new-series">
+          <h2 id="new-series" className={styles.sectionTitle}>
+            새 시리즈
+          </h2>
+          <CreateSeriesForm />
+        </section>
         {seriesList.length === 0 ? (
           <p className={styles.empty}>아직 시리즈가 없어요.</p>
         ) : (
@@ -74,7 +85,21 @@ const Page = ({ params }: Route.ComponentProps) => {
                   title={series.title}
                   thumbnailUrl={series.thumbnailUrl}
                   storyCount={series.stories.length}
-                />
+                >
+                  {editingId === series.id ? (
+                    <EditSeriesForm
+                      series={series}
+                      onDone={() => setEditingId(null)}
+                    />
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setEditingId(series.id)}
+                    >
+                      수정
+                    </Button>
+                  )}
+                </SeriesCard>
               </li>
             ))}
           </ul>

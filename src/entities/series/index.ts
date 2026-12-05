@@ -12,7 +12,9 @@ export * from './model/create-series-schema';
 export * from './model/entity';
 export * from './model/reorder-series-schema';
 export * from './model/response';
+export type { SeriesFormApi, SeriesFormValues } from './model/series-form';
 export * from './model/series-title-schema';
 export * from './model/update-series-schema';
 
 export * from './ui/series-card';
+export * from './ui/series-form';
