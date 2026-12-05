@@ -1,31 +1,37 @@
+import { useIsMutating } from '@tanstack/react-query';
 import React from 'react';
-import { Button, Input, VisuallyHidden } from '~/shared/ui';
 import {
+  SERIES_TITLE_ERROR,
   SERIES_TITLE_MAX_LENGTH,
+  type SeriesFormApi,
   seriesTitleSchema,
-} from '../model/series-title-schema';
-import type { SeriesFormApi } from '../model/series-form';
+} from '~/entities/series';
+import {
+  ThumbnailPicker,
+  UPLOAD_IMAGE_MUTATION_KEY,
+} from '~/features/upload-image';
+import { Button, Input, VisuallyHidden } from '~/shared/ui';
 import * as styles from './series-form.css';
-
-export const SERIES_TITLE_ERROR = `제목은 1~${SERIES_TITLE_MAX_LENGTH}자로 입력해 주세요.`;
 
 type SeriesFormProps = {
   form: SeriesFormApi;
-  thumbnail?: React.ReactNode;
   submitLabel: string;
-  disabled?: boolean;
+  // 저장 요청 중이면 true. 표지 업로드 중인지는 폼이 직접 확인한다
+  pending?: boolean;
   onCancel?: () => void;
 };
 
+// 추가·수정 폼이 같이 쓰는 화면. 위젯 밖으로는 내보내지 않는다
 export const SeriesForm = ({
   form,
-  thumbnail,
   submitLabel,
-  disabled,
+  pending = false,
   onCancel,
 }: SeriesFormProps) => {
   // 추가 폼과 수정 폼이 한 화면에 같이 있어서 입력창 id가 겹치지 않게 한다
   const titleId = React.useId();
+  const isUploading =
+    useIsMutating({ mutationKey: UPLOAD_IMAGE_MUTATION_KEY }) > 0;
 
   return (
     <form
@@ -35,7 +41,15 @@ export const SeriesForm = ({
         form.handleSubmit();
       }}
     >
-      {thumbnail}
+      <form.Field name="thumbnailUrl">
+        {(field) => (
+          <ThumbnailPicker
+            label="표지"
+            value={field.state.value}
+            onChange={field.handleChange}
+          />
+        )}
+      </form.Field>
       <div className={styles.fields}>
         <form.Field
           name="title"
@@ -75,7 +89,7 @@ export const SeriesForm = ({
               취소
             </Button>
           )}
-          <Button type="submit" disabled={disabled}>
+          <Button type="submit" disabled={pending || isUploading}>
             {submitLabel}
           </Button>
         </div>

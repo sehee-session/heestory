@@ -1,25 +1,18 @@
 import { useForm } from '@tanstack/react-form';
-import { useIsMutating } from '@tanstack/react-query';
 import { useRevalidator } from 'react-router';
 import {
   SERIES_TOAST_MESSAGE,
-  SeriesForm,
   type SeriesFormValues,
   useCreateSeries,
 } from '~/entities/series';
-import {
-  ThumbnailPicker,
-  UPLOAD_IMAGE_MUTATION_KEY,
-} from '~/features/upload-image';
 import { toast } from '~/shared/lib/toast';
+import { SeriesForm } from './series-form';
 
 const defaultValues: SeriesFormValues = { title: '', thumbnailUrl: null };
 
 export const CreateSeriesForm = () => {
   const mutation = useCreateSeries();
   const revalidator = useRevalidator();
-  const isUploading =
-    useIsMutating({ mutationKey: UPLOAD_IMAGE_MUTATION_KEY }) > 0;
 
   const form = useForm({
     defaultValues,
@@ -39,21 +32,6 @@ export const CreateSeriesForm = () => {
   });
 
   return (
-    <SeriesForm
-      form={form}
-      submitLabel="추가"
-      disabled={mutation.isPending || isUploading}
-      thumbnail={
-        <form.Field name="thumbnailUrl">
-          {(field) => (
-            <ThumbnailPicker
-              label="표지"
-              value={field.state.value}
-              onChange={field.handleChange}
-            />
-          )}
-        </form.Field>
-      }
-    />
+    <SeriesForm form={form} submitLabel="추가" pending={mutation.isPending} />
   );
 };

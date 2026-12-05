@@ -12,9 +12,8 @@ import { COMMON_ERROR } from '~/shared/constants';
 import { createPageMeta } from '~/shared/lib';
 import { Button } from '~/shared/ui';
 import { Header } from '~/widgets/header';
+import { CreateSeriesForm, EditSeriesForm } from '~/widgets/series-editor';
 import type { Route } from './+types/manage-series';
-import { CreateSeriesForm } from './create-series-form';
-import { EditSeriesForm } from './edit-series-form';
 import * as styles from './manage-series.css';
 
 export const meta = () =>
