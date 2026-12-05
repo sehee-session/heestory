@@ -12,6 +12,9 @@ export type StoryResponse = {
   summary: string;
   content: string;
 
+  // 상세 쿼리만 가져온다 (목록 쿼리에는 없음)
+  series_id?: string | null;
+
   user_key: string;
   user_profiles: StoryAuthorResponse | null;
 

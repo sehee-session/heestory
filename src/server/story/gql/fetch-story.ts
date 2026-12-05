@@ -12,6 +12,7 @@ export const FETCH_STORY_GQL = gql`
 
           user_key
           thumbnail_url
+          series_id
 
           user_profiles {
             id

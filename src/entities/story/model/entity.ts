@@ -12,6 +12,8 @@ export type Story = {
   summary: string;
   content: string;
 
+  seriesId: string | null;
+
   userKey: string;
   userProfiles: StoryAuthor | null;
 

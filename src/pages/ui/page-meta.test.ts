@@ -23,6 +23,7 @@ const story: Story = {
   title: '첫 글',
   summary: '첫 글 요약',
   content: '본문',
+  seriesId: null,
   userKey: 'u1',
   userProfiles: { id: 'u1', username: 'hee', avatarUrl: null, intro: null },
   createdAt: new Date('2026-01-01T00:00:00.000Z'),

@@ -28,6 +28,7 @@ const story: Story = {
   title: '글 제목',
   summary: '',
   content: '본문',
+  seriesId: null,
   userKey: USER_ID,
   userProfiles: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),

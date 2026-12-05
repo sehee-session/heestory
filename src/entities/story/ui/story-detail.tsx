@@ -10,7 +10,7 @@ export const StoryDetail = ({
   content,
   createdAt,
   actions,
-}: Omit<Story, 'id' | 'updatedAt' | 'userKey' | 'userProfiles'> & {
+}: Omit<Story, 'id' | 'updatedAt' | 'userKey' | 'userProfiles' | 'seriesId'> & {
   actions?: React.ReactNode;
 }) => {
   return (

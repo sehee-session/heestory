@@ -10,6 +10,7 @@ export const storyResponseAdapter = (
     title: storyResponse?.title ?? '',
     summary: storyResponse?.summary ?? '',
     content: storyResponse?.content ?? '',
+    seriesId: storyResponse?.series_id ?? null,
     userKey: storyResponse?.user_key ?? '',
     userProfiles: storyResponse?.user_profiles
       ? {

@@ -32,6 +32,7 @@ describe('storyResponseAdapter', () => {
       title: 'title',
       summary: 'summary',
       content: '# content',
+      seriesId: null,
       userKey: 'user-1',
       userProfiles: {
         id: 'user-1',
@@ -63,6 +64,7 @@ describe('storyResponseAdapter', () => {
       title: '',
       summary: '',
       content: '',
+      seriesId: null,
       userKey: '',
       userProfiles: null,
       createdAt: now,
