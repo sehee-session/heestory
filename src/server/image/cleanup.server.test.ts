@@ -62,14 +62,24 @@ const storyPage = (
   nextCursor: string | null = null,
 ) => ({ stories, nextCursor, hasNextPage: nextCursor !== null });
 
+const emptySeriesRepository = () =>
+  ({
+    getSeriesImageUrls: vi
+      .fn()
+      .mockResolvedValue({ series: [], nextCursor: null, hasNextPage: false }),
+  }) as unknown as Parameters<
+    typeof collectUsedImageKeys
+  >[0]['seriesRepository'];
+
 const createRepository = (...pages: ReturnType<typeof storyPage>[]) => {
   const getStoryImageUrls = vi.fn();
   pages.forEach((page) => getStoryImageUrls.mockResolvedValueOnce(page));
 
   return {
-    repository: { getStoryImageUrls } as unknown as Parameters<
+    storyRepository: { getStoryImageUrls } as unknown as Parameters<
       typeof collectUsedImageKeys
-    >[0],
+    >[0]['storyRepository'],
+    seriesRepository: emptySeriesRepository(),
     getStoryImageUrls,
   };
 };
@@ -144,23 +154,24 @@ describe('extractImageKeys', () => {
 
 describe('collectUsedImageKeys', () => {
   it('모든 페이지의 썸네일과 본문에서 키를 모은다', async () => {
-    const { repository, getStoryImageUrls } = createRepository(
-      storyPage(
-        [{ thumbnail_url: `/images/${key(1)}`, content: '본문' }],
-        'cursor-1',
-      ),
-      storyPage([
-        { thumbnail_url: null, content: `![b](/images/${key(2)})` },
-        {
-          thumbnail_url: 'https://example.com/images/thumbnail/a.jpg',
-          content: `/images/${key(1)}`,
-        },
-      ]),
-    );
+    const { storyRepository, seriesRepository, getStoryImageUrls } =
+      createRepository(
+        storyPage(
+          [{ thumbnail_url: `/images/${key(1)}`, content: '본문' }],
+          'cursor-1',
+        ),
+        storyPage([
+          { thumbnail_url: null, content: `![b](/images/${key(2)})` },
+          {
+            thumbnail_url: 'https://example.com/images/thumbnail/a.jpg',
+            content: `/images/${key(1)}`,
+          },
+        ]),
+      );
 
-    await expect(collectUsedImageKeys(repository)).resolves.toEqual(
-      new Set([key(1), key(2)]),
-    );
+    await expect(
+      collectUsedImageKeys({ storyRepository, seriesRepository }),
+    ).resolves.toEqual(new Set([key(1), key(2)]));
     expect(getStoryImageUrls).toHaveBeenNthCalledWith(1, { after: null });
     expect(getStoryImageUrls).toHaveBeenNthCalledWith(2, {
       after: 'cursor-1',
@@ -185,11 +196,17 @@ describe('cleanUpUnusedImages', () => {
   };
 
   it('쓰이는 파일과 하루 안 된 파일은 두고, 안 쓰이는 파일만 지운다', async () => {
-    const { bucket, repository, delete: bucketDelete } = setup();
+    const {
+      bucket,
+      storyRepository,
+      seriesRepository,
+      delete: bucketDelete,
+    } = setup();
 
     const result = await cleanUpUnusedImages({
       bucket,
-      repository,
+      storyRepository,
+      seriesRepository,
       now: NOW,
       dryRun: false,
     });
@@ -205,9 +222,19 @@ describe('cleanUpUnusedImages', () => {
   });
 
   it('기본값은 드라이런이라 지우지 않고 대상만 로그로 남긴다', async () => {
-    const { bucket, repository, delete: bucketDelete } = setup();
+    const {
+      bucket,
+      storyRepository,
+      seriesRepository,
+      delete: bucketDelete,
+    } = setup();
 
-    const result = await cleanUpUnusedImages({ bucket, repository, now: NOW });
+    const result = await cleanUpUnusedImages({
+      bucket,
+      storyRepository,
+      seriesRepository,
+      now: NOW,
+    });
 
     expect(bucketDelete).not.toHaveBeenCalled();
     expect(result).toMatchObject({ dryRun: true, deletedCount: 0 });
@@ -219,13 +246,21 @@ describe('cleanUpUnusedImages', () => {
   });
 
   it('글 조회가 실패하면 아무것도 지우지 않는다', async () => {
-    const { bucket, delete: bucketDelete } = setup();
-    const repository = {
+    const { bucket, seriesRepository, delete: bucketDelete } = setup();
+    const storyRepository = {
       getStoryImageUrls: vi.fn().mockRejectedValue(new Error('db down')),
-    } as unknown as Parameters<typeof collectUsedImageKeys>[0];
+    } as unknown as Parameters<
+      typeof collectUsedImageKeys
+    >[0]['storyRepository'];
 
     await expect(
-      cleanUpUnusedImages({ bucket, repository, now: NOW, dryRun: false }),
+      cleanUpUnusedImages({
+        bucket,
+        storyRepository,
+        seriesRepository,
+        now: NOW,
+        dryRun: false,
+      }),
     ).rejects.toThrow('db down');
     expect(bucketDelete).not.toHaveBeenCalled();
   });
@@ -236,9 +271,17 @@ describe('cleanUpUnusedImages', () => {
     const { bucket, delete: bucketDelete } = createBucket(
       r2Page(keys.map((objectKey) => r2Object(objectKey))),
     );
-    const { repository } = createRepository(storyPage([]));
+    const { storyRepository, seriesRepository } = createRepository(
+      storyPage([]),
+    );
 
-    await cleanUpUnusedImages({ bucket, repository, now: NOW, dryRun: false });
+    await cleanUpUnusedImages({
+      bucket,
+      storyRepository,
+      seriesRepository,
+      now: NOW,
+      dryRun: false,
+    });
 
     expect(bucketDelete).toHaveBeenCalledTimes(2);
     expect(bucketDelete).toHaveBeenNthCalledWith(
@@ -265,11 +308,14 @@ describe('runImageCleanup', () => {
   };
 
   beforeEach(() => {
+    const emptyPage = {
+      edges: [],
+      pageInfo: { endCursor: null, hasNextPage: false },
+    };
+
     requestMock.mockReset().mockResolvedValue({
-      storiesCollection: {
-        edges: [],
-        pageInfo: { endCursor: null, hasNextPage: false },
-      },
+      storiesCollection: emptyPage,
+      seriesCollection: emptyPage,
     });
     graphqlClientMock.mockReset();
   });
