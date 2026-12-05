@@ -1,4 +1,6 @@
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   BoldIcon,
   CheckCircle2Icon,
   CircleAlertIcon,
@@ -47,6 +49,8 @@ const ICON_LIST = {
   settings: SettingsIcon,
   series: LibraryIcon,
   next: MoveRightIcon,
+  up: ArrowUpIcon,
+  down: ArrowDownIcon,
 
   withdrawal: UserXIcon,
 

@@ -3,6 +3,7 @@ import { data, useLoaderData } from 'react-router';
 import { SeriesCard, seriesResponseAdapter } from '~/entities/series';
 import { USER_ERROR } from '~/entities/user';
 import { DeleteSeriesButton } from '~/features/delete-series';
+import { ReorderSeriesList } from '~/features/reorder-series';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
@@ -63,7 +64,12 @@ export const loader = async ({
 
 const Page = ({ params }: Route.ComponentProps) => {
   const { seriesList } = useLoaderData<typeof loader>();
-  const [editingId, setEditingId] = React.useState<string | null>(null);
+  // 한 번에 시리즈 하나만 수정하거나 순서를 편집한다
+  const [opened, setOpened] = React.useState<{
+    id: string;
+    mode: 'edit' | 'reorder';
+  } | null>(null);
+  const close = () => setOpened(null);
 
   return (
     <>
@@ -87,19 +93,34 @@ const Page = ({ params }: Route.ComponentProps) => {
                   thumbnailUrl={series.thumbnailUrl}
                   storyCount={series.stories.length}
                 >
-                  {editingId === series.id ? (
-                    <EditSeriesForm
-                      series={series}
-                      onDone={() => setEditingId(null)}
+                  {opened?.id === series.id && opened.mode === 'edit' ? (
+                    <EditSeriesForm series={series} onDone={close} />
+                  ) : opened?.id === series.id && opened.mode === 'reorder' ? (
+                    <ReorderSeriesList
+                      seriesId={series.id}
+                      stories={series.stories}
+                      onDone={close}
                     />
                   ) : (
                     <>
                       <Button
                         variant="secondary"
-                        onClick={() => setEditingId(series.id)}
+                        onClick={() =>
+                          setOpened({ id: series.id, mode: 'edit' })
+                        }
                       >
                         수정
                       </Button>
+                      {series.stories.length > 1 && (
+                        <Button
+                          variant="secondary"
+                          onClick={() =>
+                            setOpened({ id: series.id, mode: 'reorder' })
+                          }
+                        >
+                          순서 편집
+                        </Button>
+                      )}
                       <DeleteSeriesButton id={series.id} title={series.title} />
                     </>
                   )}
