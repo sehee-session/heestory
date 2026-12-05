@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createSeriesRepository } from '~/server/series/repository.server';
 import { createStoryRepository } from '~/server/story/repository.server';
 import type { AuthUser } from '~/entities/auth';
 import {
@@ -20,9 +21,14 @@ import { action } from './index';
 vi.mock('~/server/story/repository.server', () => ({
   createStoryRepository: vi.fn(),
 }));
+vi.mock('~/server/series/repository.server', () => ({
+  createSeriesRepository: vi.fn(),
+}));
 
 const ENDPOINT = 'https://heestory.test/api/stories';
+const SERIES_ID = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 const createStory = vi.fn();
+const getSeriesById = vi.fn();
 
 let supabase: SupabaseMock;
 
@@ -41,6 +47,12 @@ describe('POST /api/stories', () => {
     vi.mocked(createStoryRepository).mockReturnValue({
       createStory,
     } as unknown as ReturnType<typeof createStoryRepository>);
+    getSeriesById
+      .mockReset()
+      .mockResolvedValue({ id: SERIES_ID, user_key: TEST_USER.id });
+    vi.mocked(createSeriesRepository).mockReturnValue({
+      getSeriesById,
+    } as unknown as ReturnType<typeof createSeriesRepository>);
   });
 
   it('글을 만들고 storyId를 돌려준다', async () => {
@@ -150,6 +162,105 @@ describe('POST /api/stories', () => {
       body: { error: '입력한 내용을 확인해주세요.' },
     });
     expect(createStory).not.toHaveBeenCalled();
+  });
+
+  describe('시리즈', () => {
+    it('내 시리즈면 확인한 뒤 시리즈와 함께 저장한다', async () => {
+      const result = await toRouteResult(
+        await run(
+          jsonRequest(ENDPOINT, 'POST', {
+            title: 't',
+            content: 'c',
+            seriesId: SERIES_ID,
+          }),
+        ),
+      );
+
+      expect(result.status).toBe(200);
+      expect(getSeriesById).toHaveBeenCalledWith(SERIES_ID);
+      expect(createStory).toHaveBeenCalledWith({
+        title: 't',
+        content: 'c',
+        seriesId: SERIES_ID,
+      });
+    });
+
+    it('다른 사람의 시리즈면 403이고 글을 저장하지 않는다', async () => {
+      getSeriesById.mockResolvedValue({
+        id: SERIES_ID,
+        user_key: 'someone-else',
+      });
+
+      const result = await toRouteResult(
+        await run(
+          jsonRequest(ENDPOINT, 'POST', {
+            title: 't',
+            content: 'c',
+            seriesId: SERIES_ID,
+          }),
+        ),
+      );
+
+      expect(result).toMatchObject({
+        status: 403,
+        body: { error: '접근 권한이 없습니다.' },
+      });
+      expect(createStory).not.toHaveBeenCalled();
+    });
+
+    it('없는 시리즈면 404이고 글을 저장하지 않는다', async () => {
+      getSeriesById.mockResolvedValue(undefined);
+
+      const result = await toRouteResult(
+        await run(
+          jsonRequest(ENDPOINT, 'POST', {
+            title: 't',
+            content: 'c',
+            seriesId: SERIES_ID,
+          }),
+        ),
+      );
+
+      expect(result).toMatchObject({
+        status: 404,
+        body: { error: '시리즈를 찾을 수 없습니다.' },
+      });
+      expect(createStory).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['null', { seriesId: null }],
+      ['없음', {}],
+    ])('seriesId가 %s 이면 시리즈를 확인하지 않는다', async (_, extra) => {
+      const result = await toRouteResult(
+        await run(
+          jsonRequest(ENDPOINT, 'POST', { title: 't', content: 'c', ...extra }),
+        ),
+      );
+
+      expect(result.status).toBe(200);
+      expect(getSeriesById).not.toHaveBeenCalled();
+      expect(createStory).toHaveBeenCalledWith({
+        title: 't',
+        content: 'c',
+        ...extra,
+      });
+    });
+
+    it('uuid가 아닌 seriesId는 400', async () => {
+      const result = await toRouteResult(
+        await run(
+          jsonRequest(ENDPOINT, 'POST', {
+            title: 't',
+            content: 'c',
+            seriesId: 'abc',
+          }),
+        ),
+      );
+
+      expect(result.status).toBe(400);
+      expect(createStory).not.toHaveBeenCalled();
+    });
   });
 
   it('저장 결과가 없으면 500', async () => {

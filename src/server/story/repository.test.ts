@@ -163,6 +163,25 @@ describe('createStoryRepository', () => {
     });
   });
 
+  it('createStory는 시리즈 id를 함께 저장한다', async () => {
+    requestMock.mockResolvedValue({
+      insertIntostoriesCollection: { records: [node('1')] },
+    });
+
+    await repository().createStory({
+      title: 't',
+      content: 'c',
+      seriesId: 'series-1',
+    });
+
+    expect(requestMock).toHaveBeenCalledWith(CREATE_STORY_GQL, {
+      title: 't',
+      content: 'c',
+      thumbnailUrl: null,
+      seriesId: 'series-1',
+    });
+  });
+
   describe('updateStory', () => {
     const input = { id: '1', title: 't', content: 'c', userKey: 'u1' };
 
@@ -193,6 +212,23 @@ describe('createStoryRepository', () => {
         id: '1',
         userKey: 'u1',
         set: { title: 't', content: 'c', thumbnail_url: thumbnailUrl },
+      });
+    });
+
+    it.each([
+      ['id가 있으면 그 시리즈로 바꾼다', 'series-1'],
+      ['null이면 시리즈에서 뺀다', null],
+    ])('seriesId: %s', async (_, seriesId) => {
+      requestMock.mockResolvedValue({
+        updatestoriesCollection: { records: [node('1')] },
+      });
+
+      await repository().updateStory({ ...input, seriesId });
+
+      expect(requestMock).toHaveBeenCalledWith(UPDATE_STORY_GQL, {
+        id: '1',
+        userKey: 'u1',
+        set: { title: 't', content: 'c', series_id: seriesId },
       });
     });
 
