@@ -10,6 +10,7 @@ export const PATHS = {
     BASE: '/users',
     DETAIL: (username: string) => `${PATHS.USERS.BASE}/${username}`,
     EDIT: (username: string) => `${PATHS.USERS.BASE}/${username}/edit`,
+    SERIES: (username: string) => `${PATHS.USERS.BASE}/${username}/series`,
   },
   AUTH: { SIGN_IN: '/sign-in' },
 } as const;

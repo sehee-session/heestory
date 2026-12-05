@@ -11,6 +11,7 @@ import {
   ImageIcon,
   InfoIcon,
   ItalicIcon,
+  LibraryIcon,
   LinkIcon,
   ListIcon,
   ListOrderedIcon,
@@ -44,6 +45,7 @@ const ICON_LIST = {
   darkmode: MoonIcon,
   close: XIcon,
   settings: SettingsIcon,
+  series: LibraryIcon,
   next: MoveRightIcon,
 
   withdrawal: UserXIcon,

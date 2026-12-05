@@ -9,6 +9,7 @@ export default [
   route('sign-in', 'pages/ui/sign-in.tsx'),
 
   route('users/:username/edit', 'pages/ui/edit-user.tsx'),
+  route('users/:username/series', 'pages/ui/manage-series.tsx'),
   route('users/:username', 'pages/ui/user.tsx'),
 
   route('color-mode', 'api/action/color-mode.ts'),

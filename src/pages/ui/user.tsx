@@ -62,13 +62,22 @@ const Page = ({ params }: Route.ComponentProps) => {
           {...user}
           actions={
             me?.id === user.id ? (
-              <Button
-                variant="icon"
-                aria-label="프로필 수정"
-                to={PATHS.USERS.EDIT(user.username)}
-              >
-                <Icon key="settings" icon="settings" />
-              </Button>
+              <>
+                <Button
+                  variant="icon"
+                  aria-label="시리즈 관리"
+                  to={PATHS.USERS.SERIES(user.username)}
+                >
+                  <Icon icon="series" />
+                </Button>
+                <Button
+                  variant="icon"
+                  aria-label="프로필 수정"
+                  to={PATHS.USERS.EDIT(user.username)}
+                >
+                  <Icon key="settings" icon="settings" />
+                </Button>
+              </>
             ) : undefined
           }
         />
