@@ -9,15 +9,20 @@ const Label = ({
   <BaseSelect.Label className={className ?? styles.label} {...props} />
 );
 
+type TriggerProps = React.ComponentProps<typeof BaseSelect.Trigger> & {
+  placeholder?: string;
+};
+
 const Trigger = ({
   className,
   children,
+  placeholder,
   ...props
-}: React.ComponentProps<typeof BaseSelect.Trigger>) => (
+}: TriggerProps) => (
   <BaseSelect.Trigger className={className ?? styles.trigger} {...props}>
     {children ?? (
       <>
-        <BaseSelect.Value className={styles.value} />
+        <BaseSelect.Value className={styles.value} placeholder={placeholder} />
         <BaseSelect.Icon className={styles.icon}>
           <Icon icon="expand" size={16} aria-hidden />
         </BaseSelect.Icon>
@@ -26,7 +31,6 @@ const Trigger = ({
   </BaseSelect.Trigger>
 );
 
-// Portal → Positioner → Popup → List를 한 번에 그린다
 const Popup = ({
   className,
   children,

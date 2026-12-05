@@ -6,15 +6,13 @@ export const label = style({
   fontSize: vars.fontSize.sm,
 });
 
-// 입력창(Input)처럼 밑줄만 있는 모양
 export const trigger = style({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: vars.spacing.sm,
-  minWidth: 200,
-  maxWidth: '100%',
-  padding: `${vars.spacing.xs} ${vars.spacing.sm}`,
+  width: '100%',
+  padding: vars.spacing.sm,
 
   border: 'none',
   borderBottom: `2px solid ${vars.color.border}`,
@@ -22,7 +20,7 @@ export const trigger = style({
   background: 'transparent',
 
   color: vars.color.text,
-  fontSize: vars.fontSize.md,
+  fontSize: vars.fontSize.lg,
   fontFamily: 'inherit',
   cursor: 'pointer',
 
@@ -32,7 +30,7 @@ export const trigger = style({
     },
     '&[data-disabled]': {
       cursor: 'not-allowed',
-      opacity: 0.5,
+      color: vars.color.textDim,
     },
   },
 });
@@ -41,6 +39,11 @@ export const value = style({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  selectors: {
+    '&[data-placeholder]': {
+      color: vars.color.textDim,
+    },
+  },
 });
 
 export const icon = style({

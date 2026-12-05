@@ -12,14 +12,16 @@ const items = [
 const renderSelect = ({
   value = 'apple',
   onValueChange = vi.fn(),
+  placeholder,
 }: {
-  value?: string;
+  value?: string | null;
   onValueChange?: (value: string | null) => void;
+  placeholder?: string;
 } = {}) =>
   render(
     <Select.Root items={items} value={value} onValueChange={onValueChange}>
       <Select.Label>과일</Select.Label>
-      <Select.Trigger />
+      <Select.Trigger placeholder={placeholder} />
       <Select.Popup>
         {items.map((item) => (
           <Select.Item key={item.value} value={item.value}>
@@ -37,6 +39,21 @@ describe('Select', () => {
     renderSelect({ value: 'pear' });
 
     expect(trigger()).toHaveTextContent('배');
+  });
+
+  it('고른 값이 없으면 placeholder를 흐린 글자로 보여준다', () => {
+    renderSelect({ value: null, placeholder: '과일 선택' });
+
+    const placeholder = screen.getByText('과일 선택');
+    expect(trigger()).toContainElement(placeholder);
+    expect(placeholder).toHaveAttribute('data-placeholder');
+  });
+
+  it('값을 고르면 placeholder 대신 그 값의 이름을 보여준다', () => {
+    renderSelect({ value: 'pear', placeholder: '과일 선택' });
+
+    expect(trigger()).toHaveTextContent('배');
+    expect(trigger()).not.toHaveTextContent('과일 선택');
   });
 
   it('열면 항목 목록이 나오고 고른 항목이 선택 상태다', async () => {

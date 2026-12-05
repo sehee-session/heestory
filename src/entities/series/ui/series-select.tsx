@@ -1,4 +1,4 @@
-import { Select } from '~/shared/ui';
+import { Select, VisuallyHidden } from '~/shared/ui';
 import type { Series } from '../model/entity';
 import * as styles from './series-select.css';
 
@@ -10,6 +10,8 @@ type SeriesSelectProps = {
 };
 
 const NO_SERIES_LABEL = '시리즈 없음';
+const PLACEHOLDER = '시리즈 선택';
+const EMPTY_PLACEHOLDER = '시리즈를 먼저 만들어 주세요';
 
 export const SeriesSelect = ({
   series,
@@ -17,20 +19,9 @@ export const SeriesSelect = ({
   onChange,
   disabled,
 }: SeriesSelectProps) => {
-  if (series.length === 0) {
-    // 관리 화면 링크를 걸면 쓰던 글을 두고 나가게 되므로 안내만 한다
-    return (
-      <p className={styles.hint}>
-        시리즈에 넣으려면 시리즈 관리에서 먼저 만들어 주세요.
-      </p>
-    );
-  }
+  const isEmpty = series.length === 0;
 
-  // 선택한 값의 제목을 버튼에 보여 주려면 items로 값과 이름을 알려 줘야 한다
-  const items = [
-    { value: null, label: NO_SERIES_LABEL },
-    ...series.map(({ id, title }) => ({ value: id, label: title })),
-  ];
+  const items = series.map(({ id, title }) => ({ value: id, label: title }));
 
   return (
     <div className={styles.container}>
@@ -38,13 +29,16 @@ export const SeriesSelect = ({
         items={items}
         value={value}
         onValueChange={(next) => onChange(next)}
-        disabled={disabled}
+        disabled={disabled || isEmpty}
       >
-        <Select.Label>시리즈</Select.Label>
-        <Select.Trigger />
+        <Select.Label render={<VisuallyHidden />}>시리즈</Select.Label>
+        <Select.Trigger
+          placeholder={isEmpty ? EMPTY_PLACEHOLDER : PLACEHOLDER}
+        />
         <Select.Popup>
+          <Select.Item value={null}>{NO_SERIES_LABEL}</Select.Item>
           {items.map((item) => (
-            <Select.Item key={item.value ?? 'none'} value={item.value}>
+            <Select.Item key={item.value} value={item.value}>
               {item.label}
             </Select.Item>
           ))}

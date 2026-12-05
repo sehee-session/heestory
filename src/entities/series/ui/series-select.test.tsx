@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { VisuallyHidden } from '~/shared/ui';
 import { SeriesSelect } from './series-select';
 
 const series = [
@@ -10,7 +11,6 @@ const series = [
   { id: 's2', title: 'vitest 공부' },
 ];
 
-// 실제 폼처럼 값을 상태로 들고 있는 테스트용 부모
 const renderSeriesSelect = (initialValue: string | null = null) => {
   const onChange = vi.fn();
 
@@ -37,10 +37,20 @@ const renderSeriesSelect = (initialValue: string | null = null) => {
 const trigger = () => screen.getByRole('combobox', { name: '시리즈' });
 
 describe('SeriesSelect', () => {
-  it('처음 값이 null이면 "시리즈 없음"을 보여준다', () => {
+  it('처음 값이 null이면 placeholder "시리즈 선택"을 보여준다', () => {
     renderSeriesSelect();
 
-    expect(trigger()).toHaveTextContent('시리즈 없음');
+    expect(trigger()).toHaveTextContent('시리즈 선택');
+  });
+
+  it('라벨 "시리즈"는 숨기고 버튼 이름으로만 쓴다', () => {
+    renderSeriesSelect();
+    render(<VisuallyHidden>기준</VisuallyHidden>);
+    const hiddenClass = screen.getByText('기준').className;
+
+    const label = screen.getByText('시리즈');
+    expect(label).toHaveClass(hiddenClass);
+    expect(trigger()).toHaveAttribute('aria-labelledby', label.id);
   });
 
   it('값이 시리즈 id면 그 시리즈 제목을 보여준다', () => {
@@ -72,7 +82,6 @@ describe('SeriesSelect', () => {
     expect(trigger()).toHaveTextContent('회고록');
   });
 
-  // 글을 시리즈에서 뺄 때 서버에 null을 보내야 한다 (4.6에서 화면으로 확인한 흐름)
   it('시리즈가 골라진 상태에서 "시리즈 없음"을 고르면 null을 넘긴다', async () => {
     const { onChange, user } = renderSeriesSelect('s1');
 
@@ -82,17 +91,18 @@ describe('SeriesSelect', () => {
     );
 
     expect(onChange).toHaveBeenLastCalledWith(null);
-    expect(trigger()).toHaveTextContent('시리즈 없음');
+    expect(trigger()).toHaveTextContent('시리즈 선택');
   });
 
-  it('내 시리즈가 없으면 고르기 대신 안내 문구만 보여준다', () => {
+  it('내 시리즈가 없으면 고르기를 막고 안내 문구를 placeholder로 보여준다', async () => {
+    const user = userEvent.setup();
     render(<SeriesSelect series={[]} value={null} onChange={vi.fn()} />);
 
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-    expect(
-      screen.getByText('시리즈에 넣으려면 시리즈 관리에서 먼저 만들어 주세요.'),
-    ).toBeInTheDocument();
-    // 쓰던 글을 두고 나가지 않게 링크는 걸지 않는다
+    expect(trigger()).toBeDisabled();
+    expect(trigger()).toHaveTextContent('시리즈를 먼저 만들어 주세요');
+
+    await user.click(trigger());
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });

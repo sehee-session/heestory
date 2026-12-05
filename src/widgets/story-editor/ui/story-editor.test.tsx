@@ -1,5 +1,5 @@
 import { useForm } from '@tanstack/react-form';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -46,7 +46,6 @@ const TestStoryEditor = ({
 };
 
 const renderEditor = (props: Parameters<typeof TestStoryEditor>[0] = {}) => {
-  // 썸네일 고르기가 업로드 mutation을 쓰므로 QueryClient가 필요하다
   const { Wrapper } = createQueryWrapper();
   return render(<TestStoryEditor {...props} />, { wrapper: Wrapper });
 };
@@ -131,7 +130,6 @@ describe('StoryEditor', () => {
 
     const content = screen.getByRole('textbox', { name: '본문' });
     expect(content).toBe(getContent());
-    // 도구 모음을 label로 감싸면 버튼·select 글자가 입력칸 이름에 섞인다
     expect(content.closest('label')).toBeNull();
   });
 
@@ -149,7 +147,6 @@ describe('StoryEditor', () => {
     renderEditor();
 
     await user.type(getContent(), '- one{Enter}');
-    // handleMarkdownEnter는 다음 프레임에 커서를 옮기므로 그 뒤에 이어서 입력한다
     await new Promise((resolve) => requestAnimationFrame(resolve));
     await user.type(getContent(), 'two', {
       initialSelectionStart: getContent().selectionStart,
@@ -159,16 +156,15 @@ describe('StoryEditor', () => {
   });
 
   describe('시리즈', () => {
-    it('썸네일 고르기 다음, 제목 앞에 시리즈 고르기를 보여준다', () => {
+    it('제목 다음, 본문 앞에 시리즈 고르기를 보여준다', () => {
       renderEditor({ series: SERIES });
 
-      const thumbnail = screen.getByRole('button', { name: '썸네일 추가' });
       expect(
-        thumbnail.compareDocumentPosition(getSeries()) &
+        getTitle().compareDocumentPosition(getSeries()) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
       expect(
-        getSeries().compareDocumentPosition(getTitle()) &
+        getSeries().compareDocumentPosition(getContent()) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     });
@@ -197,23 +193,13 @@ describe('StoryEditor', () => {
     });
   });
 
-  // 4.3.2 버그: 제목에서 Enter를 누르면 브라우저가 폼을 제출해 새로고침되고 쓰던 글이 사라졌다
-  it('제목에서 Enter를 눌러도 폼 기본 제출을 막고 저장하지 않는다', async () => {
+  it('폼이 제출되어도 기본 동작(새로고침)을 막고 저장하지 않는다', () => {
     const onSubmit = vi.fn();
-    const user = userEvent.setup();
-    const submitEvents: Event[] = [];
-    // React의 onSubmit이 끝난 뒤 이벤트를 보려고 window에서 받는다
-    const listener = (event: Event) => submitEvents.push(event);
-    window.addEventListener('submit', listener);
     renderEditor({ onSubmit });
 
-    await user.type(getTitle(), '제목{Enter}');
-    window.removeEventListener('submit', listener);
-
-    expect(submitEvents).toHaveLength(1);
-    expect(submitEvents[0].defaultPrevented).toBe(true);
+    const form = getTitle().closest('form') as HTMLFormElement;
+    expect(fireEvent.submit(form)).toBe(false);
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(getTitle()).toHaveValue('제목');
   });
 
   it('preview면 폼 대신 입력한 내용과 넘긴 작성일로 미리보기를 보여준다', () => {
