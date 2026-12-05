@@ -11,6 +11,11 @@ export const API_PATHS = {
     DETAIL: (id: string) => `${API_PATHS.STORY.BASE}/${id}`,
     LIST: () => `${API_PATHS.STORY.BASE}/list`,
   },
+  SERIES: {
+    BASE: '/api/series',
+    DETAIL: (id: string) => `${API_PATHS.SERIES.BASE}/${id}`,
+    ORDER: (id: string) => `${API_PATHS.SERIES.BASE}/${id}/order`,
+  },
   USER: {
     BASE: '/api/users',
     DETAIL: (id: string) => `${API_PATHS.USER.BASE}/${id}`,

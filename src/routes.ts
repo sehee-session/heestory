@@ -22,6 +22,10 @@ export default [
   route('api/stories/:id', 'api/stories/id.ts'),
   route('api/stories', 'api/stories/index.ts'),
 
+  route('api/series/:id/order', 'api/series/order.ts'),
+  route('api/series/:id', 'api/series/id.ts'),
+  route('api/series', 'api/series/index.ts'),
+
   route('api/users', 'api/users/index.ts'),
   route('api/users/:id', 'api/users/id.ts'),
 
