@@ -1,17 +1,16 @@
 import { useForm } from '@tanstack/react-form';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { StoryFormValues as Values } from '../model/story-form';
-import { StoryForm } from './story-form';
+import type { StoryFormValues as Values } from '~/entities/story';
+import { createQueryWrapper } from '~/shared/config/test-utils';
+import { StoryEditor } from './story-editor';
 
-const TestStoryForm = ({
+const TestStoryEditor = ({
   defaultValues = { title: '', content: '', thumbnailUrl: null },
   onSubmit = vi.fn(),
-  thumbnail,
 }: {
-  thumbnail?: React.ReactNode;
   defaultValues?: Values;
   onSubmit?: (values: Values) => void;
 }) => {
@@ -22,7 +21,7 @@ const TestStoryForm = ({
 
   return (
     <>
-      <StoryForm form={form} thumbnail={thumbnail} aria-label="story form" />
+      <StoryEditor form={form} preview={false} />
       <button type="button" onClick={() => form.handleSubmit()}>
         submit
       </button>
@@ -30,36 +29,42 @@ const TestStoryForm = ({
   );
 };
 
+const renderEditor = (props: Parameters<typeof TestStoryEditor>[0] = {}) => {
+  // 썸네일 고르기가 업로드 mutation을 쓰므로 QueryClient가 필요하다
+  const { Wrapper } = createQueryWrapper();
+  return render(<TestStoryEditor {...props} />, { wrapper: Wrapper });
+};
+
 const getTitle = () => screen.getByPlaceholderText('제목');
 const getContent = () =>
   screen.getByPlaceholderText<HTMLTextAreaElement>('이야기를 들려주세요');
 
-describe('StoryForm', () => {
-  it('thumbnail을 넘기면 폼 맨 위에 보여준다', () => {
-    render(<TestStoryForm thumbnail={<p>썸네일 자리</p>} />);
+describe('StoryEditor', () => {
+  it('썸네일 고르기를 폼 맨 위에 보여준다', () => {
+    renderEditor();
 
-    const form = screen.getByRole('form', { name: 'story form' });
-    expect(form.firstElementChild).toHaveTextContent('썸네일 자리');
+    const form = getTitle().closest('form');
+    expect(form?.firstElementChild).not.toBeNull();
+    expect(
+      within(form?.firstElementChild as HTMLElement).getByRole('button', {
+        name: '썸네일 추가',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('기본값을 입력창에 채운다', () => {
-    render(
-      <TestStoryForm
-        defaultValues={{ title: '제목', content: '내용', thumbnailUrl: null }}
-      />,
-    );
+    renderEditor({
+      defaultValues: { title: '제목', content: '내용', thumbnailUrl: null },
+    });
 
     expect(getTitle()).toHaveValue('제목');
     expect(getContent()).toHaveValue('내용');
-    expect(
-      screen.getByRole('form', { name: 'story form' }),
-    ).toBeInTheDocument();
   });
 
   it('입력한 제목과 본문으로 제출한다', async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();
-    render(<TestStoryForm onSubmit={onSubmit} />);
+    renderEditor({ onSubmit });
 
     await user.type(getTitle(), '새 글');
     await user.type(getContent(), '본문');
@@ -74,7 +79,7 @@ describe('StoryForm', () => {
 
   it('마크다운 도구로 본문에 서식을 넣는다', async () => {
     const user = userEvent.setup();
-    render(<TestStoryForm />);
+    renderEditor();
 
     await user.click(screen.getByRole('button', { name: '굵게' }));
 
@@ -82,13 +87,13 @@ describe('StoryForm', () => {
   });
 
   it('제목 입력칸 이름은 "제목"이다', () => {
-    render(<TestStoryForm />);
+    renderEditor();
 
     expect(screen.getByRole('textbox', { name: '제목' })).toBe(getTitle());
   });
 
   it('본문 입력칸 이름은 "본문"이고 서식 도구 글자가 섞이지 않는다', () => {
-    render(<TestStoryForm />);
+    renderEditor();
 
     const content = screen.getByRole('textbox', { name: '본문' });
     expect(content).toBe(getContent());
@@ -97,7 +102,7 @@ describe('StoryForm', () => {
   });
 
   it('서식 도구는 이름 있는 toolbar로 묶는다', () => {
-    render(<TestStoryForm />);
+    renderEditor();
 
     const toolbar = screen.getByRole('toolbar', { name: '서식' });
     expect(toolbar).toContainElement(
@@ -107,7 +112,7 @@ describe('StoryForm', () => {
 
   it('목록에서 Enter를 누르면 다음 항목을 이어 준다', async () => {
     const user = userEvent.setup();
-    render(<TestStoryForm />);
+    renderEditor();
 
     await user.type(getContent(), '- one{Enter}');
     // handleMarkdownEnter는 다음 프레임에 커서를 옮기므로 그 뒤에 이어서 입력한다

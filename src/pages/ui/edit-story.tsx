@@ -5,16 +5,11 @@ import { data, useLoaderData, useNavigate } from 'react-router';
 import {
   STORY_ERROR,
   STORY_TOAST_MESSAGE,
-  StoryDetail,
-  StoryForm,
   type StoryFormValues,
   storyResponseAdapter,
   useEditStory,
 } from '~/entities/story';
-import {
-  ThumbnailPicker,
-  UPLOAD_IMAGE_MUTATION_KEY,
-} from '~/features/upload-image';
+import { UPLOAD_IMAGE_MUTATION_KEY } from '~/features/upload-image';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
@@ -24,6 +19,7 @@ import { createPublicRepository } from '~/server/supabase/repository.server';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
+import { StoryEditor } from '~/widgets/story-editor';
 import type { Route } from './+types/edit-story';
 
 export const meta = () =>
@@ -131,29 +127,12 @@ const Page = () => {
             <VisuallyHidden>글 수정</VisuallyHidden>
           </h1>
         )}
-        {preview ? (
-          <StoryDetail
-            summary={story?.summary ?? ''}
-            thumbnailUrl={form.state.values.thumbnailUrl}
-            title={form.state.values.title}
-            createdAt={story?.createdAt ?? new Date()}
-            content={form.state.values.content}
-          />
-        ) : (
-          <StoryForm
-            form={form}
-            thumbnail={
-              <form.Field name="thumbnailUrl">
-                {(field) => (
-                  <ThumbnailPicker
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                  />
-                )}
-              </form.Field>
-            }
-          />
-        )}
+        <StoryEditor
+          form={form}
+          preview={preview}
+          summary={story?.summary}
+          createdAt={story?.createdAt}
+        />
       </main>
     </>
   );

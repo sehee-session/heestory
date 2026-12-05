@@ -4,21 +4,17 @@ import { useIsMutating } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import {
   STORY_TOAST_MESSAGE,
-  StoryDetail,
-  StoryForm,
   type StoryFormValues,
   useWriteStory,
 } from '~/entities/story';
-import {
-  ThumbnailPicker,
-  UPLOAD_IMAGE_MUTATION_KEY,
-} from '~/features/upload-image';
+import { UPLOAD_IMAGE_MUTATION_KEY } from '~/features/upload-image';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
+import { StoryEditor } from '~/widgets/story-editor';
 import type { Route } from './+types/write-story';
 
 export const meta = () =>
@@ -94,29 +90,7 @@ const Page = () => {
             <VisuallyHidden>글쓰기</VisuallyHidden>
           </h1>
         )}
-        {preview ? (
-          <StoryDetail
-            summary=""
-            thumbnailUrl={form.state.values.thumbnailUrl}
-            title={form.state.values.title}
-            createdAt={new Date()}
-            content={form.state.values.content}
-          />
-        ) : (
-          <StoryForm
-            form={form}
-            thumbnail={
-              <form.Field name="thumbnailUrl">
-                {(field) => (
-                  <ThumbnailPicker
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                  />
-                )}
-              </form.Field>
-            }
-          />
-        )}
+        <StoryEditor form={form} preview={preview} />
       </main>
     </>
   );

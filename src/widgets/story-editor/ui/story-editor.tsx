@@ -1,22 +1,50 @@
 import React from 'react';
+import { StoryDetail, type StoryFormApi } from '~/entities/story';
+import { ThumbnailPicker } from '~/features/upload-image';
 import { handleMarkdownEnter } from '~/shared/lib';
 import { Input, MarkdownHelper, Textarea, VisuallyHidden } from '~/shared/ui';
-import type { StoryFormApi } from '../model/story-form';
-import * as styles from './story-form.css';
+import * as styles from './story-editor.css';
 
-export const StoryForm = ({
-  form,
-  thumbnail,
-  ...props
-}: {
+type StoryEditorProps = {
   form: StoryFormApi;
-  thumbnail?: React.ReactNode;
-} & React.FormHTMLAttributes<HTMLFormElement>) => {
+  preview: boolean;
+  // 미리보기에만 쓴다. 수정 화면은 기존 글의 값을 넘긴다
+  summary?: string;
+  createdAt?: Date;
+};
+
+export const StoryEditor = ({
+  form,
+  preview,
+  summary = '',
+  createdAt,
+}: StoryEditorProps) => {
   const ref = React.useRef<HTMLTextAreaElement>(null);
 
+  if (preview) {
+    const { title, content, thumbnailUrl } = form.state.values;
+
+    return (
+      <StoryDetail
+        summary={summary}
+        thumbnailUrl={thumbnailUrl}
+        title={title}
+        createdAt={createdAt ?? new Date()}
+        content={content}
+      />
+    );
+  }
+
   return (
-    <form className={styles.form} {...props}>
-      {thumbnail}
+    <form className={styles.form}>
+      <form.Field name="thumbnailUrl">
+        {(field) => (
+          <ThumbnailPicker
+            value={field.state.value}
+            onChange={field.handleChange}
+          />
+        )}
+      </form.Field>
       <form.Field name="title">
         {(field) => (
           <label htmlFor={field.name}>
