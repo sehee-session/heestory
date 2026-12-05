@@ -14,7 +14,7 @@ export const meta = () =>
 
 const TAB = { LATEST: 'latest' } as const;
 
-const tabs = [{ label: 'Latest', value: TAB.LATEST, icon: 'latest' }] as const;
+const tabs = [{ label: '최신순', value: TAB.LATEST, icon: 'latest' }] as const;
 
 const Page = () => {
   return (

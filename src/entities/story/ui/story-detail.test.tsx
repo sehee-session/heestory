@@ -18,7 +18,7 @@ describe('StoryDetail', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: '글 제목' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Mar 15, 2026')).toHaveAttribute(
+    expect(screen.getByText('2026. 03. 15.')).toHaveAttribute(
       'dateTime',
       '2026-03-15T03:00:00.000Z',
     );

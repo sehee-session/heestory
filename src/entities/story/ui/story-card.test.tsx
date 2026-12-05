@@ -30,7 +30,7 @@ describe('StoryCard', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('요약입니다')).toBeInTheDocument();
 
-    const time = screen.getByText('Jan 1, 2026');
+    const time = screen.getByText('2026. 01. 01.');
     expect(time.tagName).toBe('TIME');
     expect(time).toHaveAttribute('dateTime', '2025-12-31T16:00:00.000Z');
   });
@@ -57,7 +57,7 @@ describe('StoryCard', () => {
 
     const link = screen.getByRole('link', { name: '첫 글' });
     const summary = screen.getByText('요약입니다');
-    const time = screen.getByText('Jan 1, 2026');
+    const time = screen.getByText('2026. 01. 01.');
 
     expect(link).not.toContainElement(time);
     expect(
@@ -73,7 +73,7 @@ describe('StoryCard', () => {
     );
 
     const author = screen.getByRole('link', { name: 'hee' });
-    const time = screen.getByText('Jan 1, 2026');
+    const time = screen.getByText('2026. 01. 01.');
 
     expect(author.parentElement).toBe(time.parentElement);
     expect(
