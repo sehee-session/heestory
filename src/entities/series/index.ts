@@ -17,4 +17,5 @@ export * from './model/series-title-schema';
 export * from './model/update-series-schema';
 
 export * from './ui/series-card';
+export * from './ui/series-grid';
 export * from './ui/series-select';
