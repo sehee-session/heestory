@@ -9,7 +9,7 @@ import { SERIES_ERROR, seriesDetailResponseAdapter } from '~/entities/series';
 import { SignOutForm } from '~/features/sign-out';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { createPageMeta } from '~/shared/lib';
+import { createPageMeta, isUuid } from '~/shared/lib';
 import { Header } from '~/widgets/header';
 import {
   SERIES_STORY_ORDER,
@@ -33,6 +33,12 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
   if (!id) {
     throw data(SERIES_ERROR.ID_REQUIRED.message, {
       status: SERIES_ERROR.ID_REQUIRED.status,
+    });
+  }
+
+  if (!isUuid(id)) {
+    throw data(SERIES_ERROR.NOT_FOUND.message, {
+      status: SERIES_ERROR.NOT_FOUND.status,
     });
   }
 
