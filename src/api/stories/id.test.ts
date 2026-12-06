@@ -132,6 +132,30 @@ describe('/api/stories/:id', () => {
   });
 
   describe('글 존재·작성자 확인', () => {
+    it.each(['PATCH', 'DELETE'])(
+      '%s: id가 UUID 모양이 아니면 조회하지 않고 404',
+      async (method) => {
+        const result = await toRouteResult(
+          await run(jsonRequest(ENDPOINT, method, validBody), { id: 'abc' }),
+        );
+
+        expect(result).toMatchObject({
+          status: 404,
+          body: { error: '스토리를 찾을 수 없습니다.' },
+        });
+        expect(createStoryRepository).not.toHaveBeenCalled();
+        expect(getStoryById).not.toHaveBeenCalled();
+      },
+    );
+
+    it('비로그인이면 id가 이상해도 404보다 먼저 로그인 페이지로 보낸다', async () => {
+      const result = await catchRouteResult(() =>
+        run(jsonRequest(ENDPOINT, 'DELETE'), { id: 'abc', user: null }),
+      );
+
+      expect(result.status).toBe(302);
+    });
+
     it.each(['PATCH', 'DELETE'])('%s: 글이 없으면 404', async (method) => {
       getStoryById.mockResolvedValue(undefined);
 

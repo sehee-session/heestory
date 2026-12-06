@@ -118,6 +118,32 @@ describe('PATCH /api/series/:id/order', () => {
     });
   });
 
+  it('id가 UUID 모양이 아니면 조회하지 않고 404', async () => {
+    const result = await toRouteResult(
+      await run(jsonRequest(ENDPOINT, 'PATCH', { storyIds: [STORY_1] }), {
+        id: 'abc',
+      }),
+    );
+
+    expect(result).toMatchObject({
+      status: 404,
+      body: { error: '시리즈를 찾을 수 없습니다.' },
+    });
+    expect(getSeriesById).not.toHaveBeenCalled();
+    expect(reorderSeriesStories).not.toHaveBeenCalled();
+  });
+
+  it('비로그인이면 id가 이상해도 404보다 먼저 로그인 페이지로 보낸다', async () => {
+    const result = await catchRouteResult(() =>
+      run(jsonRequest(ENDPOINT, 'PATCH', { storyIds: [STORY_1] }), {
+        id: 'abc',
+        user: null,
+      }),
+    );
+
+    expect(result.status).toBe(302);
+  });
+
   it('시리즈가 없으면 404', async () => {
     getSeriesById.mockResolvedValue(undefined);
 

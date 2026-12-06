@@ -91,6 +91,16 @@ describe('series 페이지 loader (/series/:id)', () => {
     expect(getSeriesDetail).not.toHaveBeenCalled();
   });
 
+  it('id가 UUID 모양이 아니면 조회하지 않고 404를 throw한다', async () => {
+    const result = await catchRouteResult(() => loader(args({ id: 'abc' })));
+
+    expect(result).toMatchObject({
+      status: 404,
+      body: '시리즈를 찾을 수 없습니다.',
+    });
+    expect(getSeriesDetail).not.toHaveBeenCalled();
+  });
+
   it('시리즈가 없으면 404를 throw한다', async () => {
     getSeriesDetail.mockResolvedValue(undefined);
 

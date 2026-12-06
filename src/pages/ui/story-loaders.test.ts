@@ -109,6 +109,18 @@ describe('story 페이지 loader (/stories/:id)', () => {
     });
   });
 
+  it('id가 UUID 모양이 아니면 조회하지 않고 404를 throw한다', async () => {
+    const result = await catchRouteResult(() =>
+      storyLoader(args({ url: '/stories/abc', id: 'abc' })),
+    );
+
+    expect(result).toMatchObject({
+      status: 404,
+      body: '스토리를 찾을 수 없습니다.',
+    });
+    expect(getStoryById).not.toHaveBeenCalled();
+  });
+
   it('글이 없으면 404를 throw한다', async () => {
     getStoryById.mockResolvedValue(undefined);
 
@@ -203,6 +215,29 @@ describe('edit-story 페이지 loader (/stories/:id/edit)', () => {
     );
 
     expect(result.status).toBe(400);
+  });
+
+  it('id가 UUID 모양이 아니면 조회하지 않고 404를 throw한다', async () => {
+    const result = await catchRouteResult(() =>
+      editStoryLoader(
+        args({ url: '/stories/abc/edit', id: 'abc', user: TEST_USER }),
+      ),
+    );
+
+    expect(result).toMatchObject({
+      status: 404,
+      body: '스토리를 찾을 수 없습니다.',
+    });
+    expect(getStoryById).not.toHaveBeenCalled();
+    expect(getSeriesOptions).not.toHaveBeenCalled();
+  });
+
+  it('비로그인이면 id가 이상해도 404보다 먼저 로그인 페이지로 보낸다', async () => {
+    const result = await catchRouteResult(() =>
+      editStoryLoader(args({ url: '/stories/abc/edit', id: 'abc' })),
+    );
+
+    expect(result.status).toBe(302);
   });
 
   it('글이 없으면 404를 throw한다', async () => {
