@@ -5,11 +5,11 @@ import { getOwnedStory } from '~/server/story/service.server';
 import { checkSeriesForStory } from '~/server/series/require-owned-series.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
+import { isUuid } from '~/shared/lib';
 import { errorResponse } from '~/server/http/error-response.server';
 import { methodHandlers } from '~/server/http/method-handlers.server';
 import type { Route } from './+types/id';
 
-// PATCH·DELETE 공통: 로그인 사용자가 쓴 글인지 확인하고 repository를 넘긴다
 const requireOwnedStory = async ({
   request,
   context,
@@ -25,6 +25,13 @@ const requireOwnedStory = async ({
   }
 
   const authUser = requireAuth(request, context);
+
+  if (!isUuid(id)) {
+    return {
+      ok: false,
+      response: errorResponse(STORY_ERROR.NOT_FOUND),
+    } as const;
+  }
 
   const storyRepository = await createSessionRepository(
     context,

@@ -1,4 +1,4 @@
-import { createPageMeta } from '~/shared/lib';
+import { createPageMeta, isUuid } from '~/shared/lib';
 import { useForm } from '@tanstack/react-form';
 import { useIsMutating } from '@tanstack/react-query';
 import { data, useLoaderData, useNavigate } from 'react-router';
@@ -44,12 +44,17 @@ export const loader = async ({
     });
   }
 
+  if (!isUuid(id)) {
+    throw data(STORY_ERROR.NOT_FOUND.message, {
+      status: STORY_ERROR.NOT_FOUND.status,
+    });
+  }
+
   const storyRepository = createPublicRepository(
     context,
     createStoryRepository,
   );
 
-  // 글 주인 확인과 시리즈 목록은 서로 필요 없으니 동시에 조회한다
   const [owned, series] = await Promise.all([
     getOwnedStory(storyRepository, { id, userId: user.id }),
     createPublicRepository(context, createSeriesRepository).getSeriesOptions(
@@ -93,8 +98,6 @@ const Page = () => {
           ...(value.thumbnailUrl !== defaultValues.thumbnailUrl && {
             thumbnailUrl: value.thumbnailUrl,
           }),
-          // 시리즈를 안 바꿨으면 보내지 않는다. 서버의 시리즈 확인 조회를 줄이고,
-          // 화면을 열어 둔 사이 지워진 시리즈 id를 다시 보내지 않게 한다
           ...(value.seriesId !== defaultValues.seriesId && {
             seriesId: value.seriesId,
           }),
@@ -103,7 +106,7 @@ const Page = () => {
         toast.success(STORY_TOAST_MESSAGE.EDIT_SUCCESS);
         navigate(PATHS.STORY.DETAIL(result.storyId));
       } catch {
-        // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+        return;
       }
     },
   });

@@ -25,7 +25,7 @@ vi.mock('~/server/series/repository.server', () => ({
   createSeriesRepository: vi.fn(),
 }));
 
-const STORY_ID = 's1';
+const STORY_ID = '5b2c1d4e-8f3a-4b6c-9d7e-1a2b3c4d5e6f';
 
 const storyResponse: StoryResponse = {
   id: STORY_ID,
@@ -79,7 +79,9 @@ beforeEach(() => {
 
 describe('story 페이지 loader (/stories/:id)', () => {
   it('글을 조회해 Story 엔티티로 돌려준다 (비로그인도 가능)', async () => {
-    const { story, origin } = await storyLoader(args({ url: '/stories/s1' }));
+    const { story, origin } = await storyLoader(
+      args({ url: `/stories/${STORY_ID}` }),
+    );
 
     expect(origin).toBe('https://heestory.test');
 
@@ -111,7 +113,7 @@ describe('story 페이지 loader (/stories/:id)', () => {
     getStoryById.mockResolvedValue(undefined);
 
     const result = await catchRouteResult(() =>
-      storyLoader(args({ url: '/stories/s1' })),
+      storyLoader(args({ url: `/stories/${STORY_ID}` })),
     );
 
     expect(result).toMatchObject({
@@ -164,7 +166,7 @@ describe('write-story 페이지 loader (/stories/new)', () => {
 });
 
 describe('edit-story 페이지 loader (/stories/:id/edit)', () => {
-  const url = '/stories/s1/edit';
+  const url = `/stories/${STORY_ID}/edit`;
 
   it('작성자 본인이면 글과 사용자를 돌려준다', async () => {
     const result = await editStoryLoader(args({ url, user: TEST_USER }));
@@ -189,7 +191,7 @@ describe('edit-story 페이지 loader (/stories/:id/edit)', () => {
 
     expect(result.status).toBe(302);
     expect(result.headers.get('Location')).toBe(
-      '/sign-in?returnTo=%2Fstories%2Fs1%2Fedit',
+      `/sign-in?returnTo=%2Fstories%2F${STORY_ID}%2Fedit`,
     );
     expect(getStoryById).not.toHaveBeenCalled();
     expect(getSeriesOptions).not.toHaveBeenCalled();
