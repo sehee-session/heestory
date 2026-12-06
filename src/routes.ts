@@ -12,6 +12,8 @@ export default [
   route('users/:username/series', 'pages/ui/manage-series.tsx'),
   route('users/:username', 'pages/ui/user.tsx'),
 
+  route('series/:id', 'pages/ui/series.tsx'),
+
   route('color-mode', 'api/action/color-mode.ts'),
 
   route('api/auth/sign-in', 'api/auth/sign-in.ts'),
