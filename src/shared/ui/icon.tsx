@@ -1,4 +1,6 @@
 import {
+  ArrowDown01Icon,
+  ArrowDown10Icon,
   ArrowDownIcon,
   ArrowUpIcon,
   BoldIcon,
@@ -54,6 +56,8 @@ const ICON_LIST = {
   next: MoveRightIcon,
   up: ArrowUpIcon,
   down: ArrowDownIcon,
+  sortAsc: ArrowDown01Icon,
+  sortDesc: ArrowDown10Icon,
   expand: ChevronDownIcon,
   check: CheckIcon,
 
