@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import type { SeriesResponse, SeriesSummaryResponse } from '../model/response';
+import type {
+  SeriesDetailResponse,
+  SeriesResponse,
+  SeriesSummaryResponse,
+} from '../model/response';
 import {
+  seriesDetailResponseAdapter,
   seriesResponseAdapter,
   seriesSummaryResponseAdapter,
 } from './series-response-adapter';
@@ -83,5 +88,79 @@ describe('seriesSummaryResponseAdapter', () => {
       seriesSummaryResponseAdapter({ ...summary, storiesCollection: null })
         .storyCount,
     ).toBe(0);
+  });
+});
+
+describe('seriesDetailResponseAdapter', () => {
+  const detail: SeriesDetailResponse = {
+    id: 'series-1',
+    user_key: 'user-1',
+    title: '디자인 시스템',
+    thumbnail_url: null,
+    user_profiles: {
+      id: 'user-1',
+      username: 'hee',
+      avatar_url: '/images/user-1/avatar.png',
+    },
+    storiesCollection: response.storiesCollection,
+  };
+
+  it('DB 응답을 상세 화면에서 쓰는 모양으로 바꾸고 글쓴이를 author로 둔다', () => {
+    expect(seriesDetailResponseAdapter(detail)).toEqual({
+      id: 'series-1',
+      userKey: 'user-1',
+      title: '디자인 시스템',
+      thumbnailUrl: null,
+      author: {
+        id: 'user-1',
+        username: 'hee',
+        avatarUrl: '/images/user-1/avatar.png',
+      },
+      stories: [
+        {
+          id: 'story-1',
+          title: '1편',
+          summary: '요약',
+          thumbnailUrl: null,
+          seriesOrder: 1,
+          createdAt: new Date('2026-12-01T01:00:00Z'),
+        },
+      ],
+    });
+  });
+
+  it('글쓴이 정보가 null이면 author를 null로 둔다', () => {
+    expect(
+      seriesDetailResponseAdapter({ ...detail, user_profiles: null }).author,
+    ).toBeNull();
+  });
+
+  it('받은 글 순서를 그대로 둔다', () => {
+    const story = (id: string, order: number) => ({
+      node: {
+        id,
+        title: id,
+        summary: '',
+        thumbnail_url: null,
+        series_order: order,
+        created_at: '2026-12-01T00:00:00Z',
+      },
+    });
+
+    expect(
+      seriesDetailResponseAdapter({
+        ...detail,
+        storiesCollection: {
+          edges: [story('a', 1), story('b', 2), story('c', 3)],
+        },
+      }).stories.map(({ id }) => id),
+    ).toEqual(['a', 'b', 'c']);
+  });
+
+  it('글 목록이 null이면 빈 배열로 둔다', () => {
+    expect(
+      seriesDetailResponseAdapter({ ...detail, storiesCollection: null })
+        .stories,
+    ).toEqual([]);
   });
 });

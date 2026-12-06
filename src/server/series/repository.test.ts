@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CREATE_SERIES_GQL } from './gql/create-series';
 import { DELETE_SERIES_GQL } from './gql/delete-series';
 import { FETCH_SERIES_GQL } from './gql/fetch-series';
+import { FETCH_SERIES_DETAIL_GQL } from './gql/fetch-series-detail';
 import { FETCH_SERIES_IMAGE_URLS_GQL } from './gql/fetch-series-image-urls';
 import { FETCH_SERIES_LIST_GQL } from './gql/fetch-series-list';
 import { FETCH_SERIES_OPTIONS_GQL } from './gql/fetch-series-options';
@@ -49,6 +50,45 @@ describe('createSeriesRepository', () => {
 
     it('시리즈 안의 글을 순서 번호대로 가져온다', () => {
       expect(FETCH_SERIES_GQL).toContain('series_order: AscNullsLast');
+    });
+  });
+
+  describe('getSeriesDetail', () => {
+    it('id로 조회해서 첫 번째 node를 돌려준다', async () => {
+      requestMock.mockResolvedValue({
+        seriesCollection: { edges: [{ node: node('1') }] },
+      });
+
+      await expect(repository().getSeriesDetail('1')).resolves.toEqual(
+        node('1'),
+      );
+      expect(requestMock).toHaveBeenCalledWith(FETCH_SERIES_DETAIL_GQL, {
+        id: '1',
+      });
+    });
+
+    it('없으면 undefined를 돌려준다', async () => {
+      requestMock.mockResolvedValue({ seriesCollection: { edges: [] } });
+
+      await expect(repository().getSeriesDetail('1')).resolves.toBeUndefined();
+    });
+
+    it('결과가 null이면 undefined를 돌려준다', async () => {
+      requestMock.mockResolvedValue({ seriesCollection: null });
+
+      await expect(repository().getSeriesDetail('1')).resolves.toBeUndefined();
+    });
+
+    it('글을 편 번호, 같으면 만든 순서대로 가져온다', () => {
+      expect(FETCH_SERIES_DETAIL_GQL).toMatch(
+        /orderBy:\s*\[\s*{\s*series_order:\s*AscNullsLast\s*}\s*{\s*created_at:\s*AscNullsLast\s*}\s*\]/,
+      );
+    });
+
+    it('글쓴이 이름과 사진을 같이 가져온다', () => {
+      expect(FETCH_SERIES_DETAIL_GQL).toMatch(
+        /user_profiles\s*{\s*id\s+username\s+avatar_url\s*}/,
+      );
     });
   });
 
