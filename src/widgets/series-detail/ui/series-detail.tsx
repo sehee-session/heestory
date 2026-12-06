@@ -2,7 +2,7 @@ import type { SeriesDetail as SeriesDetailData } from '~/entities/series';
 import { StoryCard } from '~/entities/story';
 import { UserAuthor } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
-import { Button, Feedback, Icon, Tabs } from '~/shared/ui';
+import { Button, Feedback, Icon } from '~/shared/ui';
 import {
   SERIES_STORY_ORDER,
   type SeriesStoryOrder,
@@ -16,15 +16,16 @@ type SeriesDetailProps = {
   canManage?: boolean;
 };
 
-const orders = [
-  { label: '1편부터', value: SERIES_STORY_ORDER.ASC, icon: 'sortAsc' },
-  { label: '마지막 편부터', value: SERIES_STORY_ORDER.DESC, icon: 'sortDesc' },
-] as const;
-
-const toOrder = (value: unknown): SeriesStoryOrder =>
-  value === SERIES_STORY_ORDER.DESC
-    ? SERIES_STORY_ORDER.DESC
-    : SERIES_STORY_ORDER.ASC;
+const ORDER_OPTION = {
+  [SERIES_STORY_ORDER.ASC]: {
+    label: '1편부터',
+    next: SERIES_STORY_ORDER.DESC,
+  },
+  [SERIES_STORY_ORDER.DESC]: {
+    label: '최신부터',
+    next: SERIES_STORY_ORDER.ASC,
+  },
+} as const;
 
 export const SeriesDetail = ({
   series,
@@ -36,10 +37,9 @@ export const SeriesDetail = ({
     ...story,
     number: index + 1,
   }));
-  const storiesByOrder = {
-    [SERIES_STORY_ORDER.ASC]: numbered,
-    [SERIES_STORY_ORDER.DESC]: [...numbered].reverse(),
-  };
+  const stories =
+    order === SERIES_STORY_ORDER.DESC ? [...numbered].reverse() : numbered;
+  const { label, next } = ORDER_OPTION[order];
 
   return (
     <div className={styles.root}>
@@ -68,6 +68,16 @@ export const SeriesDetail = ({
         <div className={styles.info}>
           {series.author && <UserAuthor {...series.author} />}
           <span className={styles.count}>글 {series.stories.length}개</span>
+          {series.stories.length > 1 && (
+            <Button
+              variant="ghost"
+              className={styles.order}
+              aria-label={`정렬, ${label}`}
+              onClick={() => onOrderChange(next)}
+            >
+              <Icon icon="sort" size={16} /> {label}
+            </Button>
+          )}
         </div>
       </header>
       {series.stories.length === 0 ? (
@@ -76,33 +86,16 @@ export const SeriesDetail = ({
           title="아직 이 시리즈에 글이 없습니다."
         />
       ) : (
-        <Tabs.Root
-          value={order}
-          onValueChange={(value) => onOrderChange(toOrder(value))}
-        >
-          <Tabs.List>
-            {orders.map(({ label, value, icon }) => (
-              <Tabs.Tab key={value} value={value}>
-                <Icon icon={icon} size={16} /> {label}
-              </Tabs.Tab>
-            ))}
-            <Tabs.Indicator />
-          </Tabs.List>
-          {orders.map(({ value }) => (
-            <Tabs.Panel key={value} value={value}>
-              <div className={styles.list}>
-                {storiesByOrder[value].map(({ number, ...story }) => (
-                  <article key={story.id}>
-                    <StoryCard
-                      {...story}
-                      author={<span className={styles.number}>{number}편</span>}
-                    />
-                  </article>
-                ))}
-              </div>
-            </Tabs.Panel>
+        <div className={styles.list}>
+          {stories.map(({ number, ...story }) => (
+            <article key={story.id}>
+              <StoryCard
+                {...story}
+                author={<span className={styles.number}>{number}편</span>}
+              />
+            </article>
           ))}
-        </Tabs.Root>
+        </div>
       )}
     </div>
   );

@@ -38,6 +38,11 @@ export const info = style({
   gap: vars.spacing.sm,
 });
 
+export const order = style({
+  marginLeft: 'auto',
+  fontSize: vars.fontSize.sm,
+});
+
 export const count = style({
   color: vars.color.textDim,
   fontSize: vars.fontSize.xs,
