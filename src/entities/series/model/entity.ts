@@ -17,6 +17,19 @@ export type Series = {
   updatedAt: Date;
 };
 
+export type SeriesAuthor = {
+  id: string;
+  username: string;
+  avatarUrl: string | null;
+};
+
+export type SeriesDetail = Pick<
+  Series,
+  'id' | 'userKey' | 'title' | 'thumbnailUrl' | 'stories'
+> & {
+  author: SeriesAuthor | null;
+};
+
 export type SeriesSummary = Pick<Series, 'id' | 'title' | 'thumbnailUrl'> & {
   storyCount: number;
 };

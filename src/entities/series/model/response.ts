@@ -19,6 +19,17 @@ export type SeriesResponse = {
   } | null;
 };
 
+export type SeriesDetailResponse = Pick<
+  SeriesResponse,
+  'id' | 'user_key' | 'title' | 'thumbnail_url' | 'storiesCollection'
+> & {
+  user_profiles: {
+    id: string;
+    username: string;
+    avatar_url: string | null;
+  } | null;
+};
+
 export type SeriesSummaryResponse = Pick<
   SeriesResponse,
   'id' | 'title' | 'thumbnail_url'
