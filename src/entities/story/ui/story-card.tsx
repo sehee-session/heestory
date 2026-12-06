@@ -6,7 +6,10 @@ import type { Story } from '../model/entity';
 import * as styles from './story-card.css';
 import { StoryThumbnail } from './story-thumbnail';
 
-type StoryCardProps = Omit<Story, 'content' | 'seriesId'> & {
+type StoryCardProps = Pick<
+  Story,
+  'id' | 'thumbnailUrl' | 'title' | 'summary' | 'createdAt'
+> & {
   author?: React.ReactNode;
 };
 
