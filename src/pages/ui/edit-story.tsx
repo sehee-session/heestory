@@ -55,16 +55,16 @@ export const loader = async ({
     createStoryRepository,
   );
 
-  const [owned, series] = await Promise.all([
-    getOwnedStory(storyRepository, { id, userId: user.id }),
-    createPublicRepository(context, createSeriesRepository).getSeriesOptions(
-      user.id,
-    ),
-  ]);
+  const owned = await getOwnedStory(storyRepository, { id, userId: user.id });
 
   if (!owned.ok) {
     throw data(owned.error.message, { status: owned.error.status });
   }
+
+  const series = await createPublicRepository(
+    context,
+    createSeriesRepository,
+  ).getSeriesOptions(user.id);
 
   return {
     story: storyResponseAdapter(owned.story),
