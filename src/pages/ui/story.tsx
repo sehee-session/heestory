@@ -44,7 +44,7 @@ export const loader = async ({
     });
   }
 
-  const story = await storyRepository.getStoryById(id);
+  const story = await storyRepository.getStoryDetail(id);
 
   if (!story) {
     throw data(STORY_ERROR.NOT_FOUND.message, {

@@ -24,13 +24,13 @@ const story: Story = {
   summary: '첫 글 요약',
   content: '본문',
   seriesId: null,
+  series: null,
   userKey: 'u1',
   userProfiles: { id: 'u1', username: 'hee', avatarUrl: null, intro: null },
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-02T00:00:00.000Z'),
 };
 
-// meta 함수마다 받는 인자 타입이 달라서, 테스트에 필요한 값만 넣어 호출한다
 const callMeta = (
   fn: (args: never) => MetaDescriptor[],
   args: Record<string, unknown> = {},

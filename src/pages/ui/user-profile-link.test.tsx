@@ -32,6 +32,7 @@ const story: Story = {
   summary: '',
   content: '본문',
   seriesId: null,
+  series: null,
   userKey: USER_ID,
   userProfiles: {
     id: USER_ID,

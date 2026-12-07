@@ -32,6 +32,7 @@ const story: Story = {
   summary: '',
   content: '기존 본문',
   seriesId: SERIES[0].id,
+  series: null,
   userKey: USER_ID,
   userProfiles: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -114,7 +115,6 @@ describe('글 수정 페이지 시리즈', () => {
     expect(await seriesSelect()).toHaveTextContent('회고록');
   });
 
-  // 안 바꿨는데 보내면 서버가 시리즈 주인을 다시 확인하고, 그사이 지워진 시리즈면 저장이 실패한다
   it('시리즈를 안 바꾸고 저장하면 seriesId를 보내지 않는다', async () => {
     const user = renderPage(editPath);
 
@@ -123,7 +123,6 @@ describe('글 수정 페이지 시리즈', () => {
 
     await screen.findByText('상세 페이지');
     expect(fetcher.patch).toHaveBeenCalledOnce();
-    // null도 "빼기"라는 뜻이라 값이 아니라 키가 없는지 본다
     expect(vi.mocked(fetcher.patch).mock.calls[0][1]).not.toHaveProperty(
       'seriesId',
     );

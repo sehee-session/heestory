@@ -1,5 +1,33 @@
-import type { Story } from '../model/entity';
-import type { StoryResponse } from '../model/response';
+import type { Story, StorySeries } from '../model/entity';
+import type { StoryResponse, StorySeriesResponse } from '../model/response';
+
+const storySeriesAdapter = (
+  storyId: string,
+  seriesResponse: StorySeriesResponse | null | undefined,
+): StorySeries | null => {
+  if (!seriesResponse) return null;
+
+  const stories = (seriesResponse.storiesCollection?.edges ?? []).map(
+    ({ node }, index) => ({
+      id: node.id,
+      title: node.title,
+      number: index + 1,
+    }),
+  );
+  const index = stories.findIndex(({ id }) => id === storyId);
+
+  if (index === -1) return null;
+
+  return {
+    id: seriesResponse.id,
+    title: seriesResponse.title,
+    thumbnailUrl: seriesResponse.thumbnail_url,
+    number: index + 1,
+    total: stories.length,
+    prev: stories[index - 1] ?? null,
+    next: stories[index + 1] ?? null,
+  };
+};
 
 export const storyResponseAdapter = (
   storyResponse: StoryResponse | null,
@@ -11,6 +39,7 @@ export const storyResponseAdapter = (
     summary: storyResponse?.summary ?? '',
     content: storyResponse?.content ?? '',
     seriesId: storyResponse?.series_id ?? null,
+    series: storySeriesAdapter(storyResponse?.id ?? '', storyResponse?.series),
     userKey: storyResponse?.user_key ?? '',
     userProfiles: storyResponse?.user_profiles
       ? {

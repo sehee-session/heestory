@@ -5,6 +5,22 @@ export type StoryAuthor = {
   intro?: string | null;
 };
 
+export type StorySeriesLink = {
+  id: string;
+  title: string;
+  number: number;
+};
+
+export type StorySeries = {
+  id: string;
+  title: string;
+  thumbnailUrl: string | null;
+  number: number;
+  total: number;
+  prev: StorySeriesLink | null;
+  next: StorySeriesLink | null;
+};
+
 export type Story = {
   id: string;
   thumbnailUrl: string | null;
@@ -13,6 +29,7 @@ export type Story = {
   content: string;
 
   seriesId: string | null;
+  series: StorySeries | null;
 
   userKey: string;
   userProfiles: StoryAuthor | null;

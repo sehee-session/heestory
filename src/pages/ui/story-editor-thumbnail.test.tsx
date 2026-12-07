@@ -18,7 +18,6 @@ vi.mock('~/shared/lib/toast', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-// jsdom에는 canvas가 없어서 리사이징은 원본을 그대로 돌려주게 한다
 vi.mock('~/shared/lib', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/shared/lib')>()),
   resizeImage: vi.fn(async (file: File) => file),
@@ -38,6 +37,7 @@ const story: Story = {
   summary: '',
   content: '기존 본문',
   seriesId: null,
+  series: null,
   userKey: USER_ID,
   userProfiles: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -133,7 +133,6 @@ describe('글 작성 페이지 썸네일', () => {
     await user.upload(await fileInput(), png());
 
     await waitFor(() => expect(saveButton()).toBeDisabled());
-    // 미리보기로 바꾸면 업로드 UI가 사라져서 끝난 업로드가 폼에 반영되지 않는다
     expect(previewButton()).toBeDisabled();
 
     resolve({ url: UPLOADED_URL });
@@ -190,7 +189,6 @@ describe('글 수정 페이지 썸네일', () => {
     });
   });
 
-  // 업로드 기능 이전에 넣은 외부 주소는 썸네일 주소 검사를 통과하지 못한다
   it('업로드 이전의 외부 주소 썸네일이 있는 글도 그대로 저장할 수 있다', async () => {
     const legacyUrl =
       'https://heestory.sehee.workers.dev/images/thumbnail/charlotte.gif';

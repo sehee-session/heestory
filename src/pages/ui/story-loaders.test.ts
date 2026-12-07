@@ -45,6 +45,7 @@ const storyResponse: StoryResponse = {
 };
 
 const getStoryById = vi.fn();
+const getStoryDetail = vi.fn();
 const getSeriesOptions = vi.fn();
 const SERIES_OPTIONS = [
   { id: 'series-1', title: '회고록' },
@@ -68,8 +69,10 @@ const args = ({
 
 beforeEach(() => {
   getStoryById.mockReset().mockResolvedValue(storyResponse);
+  getStoryDetail.mockReset().mockResolvedValue(storyResponse);
   vi.mocked(createStoryRepository).mockReturnValue({
     getStoryById,
+    getStoryDetail,
   } as unknown as ReturnType<typeof createStoryRepository>);
   getSeriesOptions.mockReset().mockResolvedValue([]);
   vi.mocked(createSeriesRepository).mockReturnValue({
@@ -85,7 +88,7 @@ describe('story 페이지 loader (/stories/:id)', () => {
 
     expect(origin).toBe('https://heestory.test');
 
-    expect(getStoryById).toHaveBeenCalledWith(STORY_ID);
+    expect(getStoryDetail).toHaveBeenCalledWith(STORY_ID);
     expect(createStoryRepository).toHaveBeenCalledWith({
       url: TEST_ENV.SUPABASE_URL,
       apiKey: TEST_ENV.SUPABASE_PUBLISHABLE_KEY,
@@ -118,11 +121,11 @@ describe('story 페이지 loader (/stories/:id)', () => {
       status: 404,
       body: '스토리를 찾을 수 없습니다.',
     });
-    expect(getStoryById).not.toHaveBeenCalled();
+    expect(getStoryDetail).not.toHaveBeenCalled();
   });
 
   it('글이 없으면 404를 throw한다', async () => {
-    getStoryById.mockResolvedValue(undefined);
+    getStoryDetail.mockResolvedValue(undefined);
 
     const result = await catchRouteResult(() =>
       storyLoader(args({ url: `/stories/${STORY_ID}` })),

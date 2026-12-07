@@ -33,6 +33,7 @@ describe('storyResponseAdapter', () => {
       summary: 'summary',
       content: '# content',
       seriesId: null,
+      series: null,
       userKey: 'user-1',
       userProfiles: {
         id: 'user-1',
@@ -52,7 +53,6 @@ describe('storyResponseAdapter', () => {
     ).toBe('series-1');
   });
 
-  // 목록 쿼리는 series_id를 가져오지 않는다
   it('series_id가 없으면(목록 응답) seriesId는 null이다', () => {
     expect(storyResponseAdapter(storyResponse).seriesId).toBeNull();
   });
@@ -77,6 +77,7 @@ describe('storyResponseAdapter', () => {
       summary: '',
       content: '',
       seriesId: null,
+      series: null,
       userKey: '',
       userProfiles: null,
       createdAt: now,
