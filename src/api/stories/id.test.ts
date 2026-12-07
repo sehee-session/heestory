@@ -36,7 +36,7 @@ const validBody = {
 const updateStory = vi.fn();
 const deleteStory = vi.fn();
 const getStoryById = vi.fn();
-const getSeriesById = vi.fn();
+const getSeriesOwner = vi.fn();
 const SERIES_ID = '11111111-2222-4333-8444-666666666666';
 
 let supabase: SupabaseMock | null;
@@ -69,11 +69,11 @@ describe('/api/stories/:id', () => {
       deleteStory,
       getStoryById,
     } as unknown as ReturnType<typeof createStoryRepository>);
-    getSeriesById
+    getSeriesOwner
       .mockReset()
       .mockResolvedValue({ id: SERIES_ID, user_key: TEST_USER.id });
     vi.mocked(createSeriesRepository).mockReturnValue({
-      getSeriesById,
+      getSeriesOwner,
     } as unknown as ReturnType<typeof createSeriesRepository>);
   });
 
@@ -305,7 +305,7 @@ describe('/api/stories/:id', () => {
         );
 
         expect(result.status).toBe(200);
-        expect(getSeriesById).toHaveBeenCalledWith(SERIES_ID);
+        expect(getSeriesOwner).toHaveBeenCalledWith(SERIES_ID);
         expect(updateStory).toHaveBeenCalledWith({
           ...validBody,
           seriesId: SERIES_ID,
@@ -313,7 +313,7 @@ describe('/api/stories/:id', () => {
       });
 
       it('다른 사람의 시리즈면 403이고 글을 수정하지 않는다', async () => {
-        getSeriesById.mockResolvedValue({
+        getSeriesOwner.mockResolvedValue({
           id: SERIES_ID,
           user_key: 'someone-else',
         });
@@ -335,7 +335,7 @@ describe('/api/stories/:id', () => {
       });
 
       it('없는 시리즈면 404이고 글을 수정하지 않는다', async () => {
-        getSeriesById.mockResolvedValue(undefined);
+        getSeriesOwner.mockResolvedValue(undefined);
 
         const result = await toRouteResult(
           await run(
@@ -355,7 +355,7 @@ describe('/api/stories/:id', () => {
           jsonRequest(ENDPOINT, 'PATCH', { ...validBody, seriesId: null }),
         );
 
-        expect(getSeriesById).not.toHaveBeenCalled();
+        expect(getSeriesOwner).not.toHaveBeenCalled();
         expect(updateStory).toHaveBeenCalledWith({
           ...validBody,
           seriesId: null,
@@ -365,7 +365,7 @@ describe('/api/stories/:id', () => {
       it('seriesId를 안 보내면 시리즈를 확인하지 않고 그대로 둔다', async () => {
         await run(jsonRequest(ENDPOINT, 'PATCH', validBody));
 
-        expect(getSeriesById).not.toHaveBeenCalled();
+        expect(getSeriesOwner).not.toHaveBeenCalled();
         expect(updateStory).toHaveBeenCalledWith(validBody);
       });
     });

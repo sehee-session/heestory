@@ -28,7 +28,7 @@ vi.mock('~/server/series/repository.server', () => ({
 const ENDPOINT = 'https://heestory.test/api/stories';
 const SERIES_ID = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 const createStory = vi.fn();
-const getSeriesById = vi.fn();
+const getSeriesOwner = vi.fn();
 
 let supabase: SupabaseMock;
 
@@ -47,11 +47,11 @@ describe('POST /api/stories', () => {
     vi.mocked(createStoryRepository).mockReturnValue({
       createStory,
     } as unknown as ReturnType<typeof createStoryRepository>);
-    getSeriesById
+    getSeriesOwner
       .mockReset()
       .mockResolvedValue({ id: SERIES_ID, user_key: TEST_USER.id });
     vi.mocked(createSeriesRepository).mockReturnValue({
-      getSeriesById,
+      getSeriesOwner,
     } as unknown as ReturnType<typeof createSeriesRepository>);
   });
 
@@ -177,7 +177,7 @@ describe('POST /api/stories', () => {
       );
 
       expect(result.status).toBe(200);
-      expect(getSeriesById).toHaveBeenCalledWith(SERIES_ID);
+      expect(getSeriesOwner).toHaveBeenCalledWith(SERIES_ID);
       expect(createStory).toHaveBeenCalledWith({
         title: 't',
         content: 'c',
@@ -186,7 +186,7 @@ describe('POST /api/stories', () => {
     });
 
     it('다른 사람의 시리즈면 403이고 글을 저장하지 않는다', async () => {
-      getSeriesById.mockResolvedValue({
+      getSeriesOwner.mockResolvedValue({
         id: SERIES_ID,
         user_key: 'someone-else',
       });
@@ -209,7 +209,7 @@ describe('POST /api/stories', () => {
     });
 
     it('없는 시리즈면 404이고 글을 저장하지 않는다', async () => {
-      getSeriesById.mockResolvedValue(undefined);
+      getSeriesOwner.mockResolvedValue(undefined);
 
       const result = await toRouteResult(
         await run(
@@ -239,7 +239,7 @@ describe('POST /api/stories', () => {
       );
 
       expect(result.status).toBe(200);
-      expect(getSeriesById).not.toHaveBeenCalled();
+      expect(getSeriesOwner).not.toHaveBeenCalled();
       expect(createStory).toHaveBeenCalledWith({
         title: 't',
         content: 'c',

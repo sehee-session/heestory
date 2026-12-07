@@ -37,8 +37,8 @@ export const action = methodHandlers({
     }
 
     const { storyIds } = parsed.data;
-    const seriesStoryIds = (owned.series.storiesCollection?.edges ?? []).map(
-      ({ node }) => node.id,
+    const seriesStoryIds = await owned.seriesRepository.getSeriesStoryIds(
+      owned.id,
     );
 
     if (!isSameStorySet(storyIds, seriesStoryIds)) {

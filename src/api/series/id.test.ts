@@ -23,7 +23,7 @@ vi.mock('~/server/series/repository.server', () => ({
 const SERIES_ID = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 const ENDPOINT = `https://heestory.test/api/series/${SERIES_ID}`;
 
-const getSeriesById = vi.fn();
+const getSeriesOwner = vi.fn();
 const updateSeries = vi.fn();
 const deleteSeries = vi.fn();
 
@@ -47,13 +47,13 @@ const run = (
 describe('/api/series/:id', () => {
   beforeEach(() => {
     supabase = createSupabaseMock();
-    getSeriesById
+    getSeriesOwner
       .mockReset()
       .mockResolvedValue({ id: SERIES_ID, user_key: TEST_USER.id });
     updateSeries.mockReset().mockResolvedValue({ id: SERIES_ID });
     deleteSeries.mockReset().mockResolvedValue({ id: SERIES_ID });
     vi.mocked(createSeriesRepository).mockReturnValue({
-      getSeriesById,
+      getSeriesOwner,
       updateSeries,
       deleteSeries,
     } as unknown as ReturnType<typeof createSeriesRepository>);
@@ -103,7 +103,7 @@ describe('/api/series/:id', () => {
           body: { error: '시리즈를 찾을 수 없습니다.' },
         });
         expect(createSeriesRepository).not.toHaveBeenCalled();
-        expect(getSeriesById).not.toHaveBeenCalled();
+        expect(getSeriesOwner).not.toHaveBeenCalled();
       },
     );
 
@@ -116,7 +116,7 @@ describe('/api/series/:id', () => {
     });
 
     it.each(['PATCH', 'DELETE'])('%s: 시리즈가 없으면 404', async (method) => {
-      getSeriesById.mockResolvedValue(undefined);
+      getSeriesOwner.mockResolvedValue(undefined);
 
       const result = await toRouteResult(
         await run(jsonRequest(ENDPOINT, method, { title: 't' })),
@@ -126,7 +126,7 @@ describe('/api/series/:id', () => {
         status: 404,
         body: { error: '시리즈를 찾을 수 없습니다.' },
       });
-      expect(getSeriesById).toHaveBeenCalledWith(SERIES_ID);
+      expect(getSeriesOwner).toHaveBeenCalledWith(SERIES_ID);
       expect(updateSeries).not.toHaveBeenCalled();
       expect(deleteSeries).not.toHaveBeenCalled();
     });
@@ -134,7 +134,7 @@ describe('/api/series/:id', () => {
     it.each(['PATCH', 'DELETE'])(
       '%s: 다른 사람의 시리즈면 403',
       async (method) => {
-        getSeriesById.mockResolvedValue({
+        getSeriesOwner.mockResolvedValue({
           id: SERIES_ID,
           user_key: 'someone-else',
         });

@@ -26,15 +26,13 @@ const STORY_1 = '11111111-1111-4111-8111-111111111111';
 const STORY_2 = '22222222-2222-4222-8222-222222222222';
 const OTHER_STORY = '33333333-3333-4333-8333-333333333333';
 
-const seriesWithStories = (userKey = TEST_USER.id) => ({
+const seriesOwner = (userKey = TEST_USER.id) => ({
   id: SERIES_ID,
   user_key: userKey,
-  storiesCollection: {
-    edges: [{ node: { id: STORY_1 } }, { node: { id: STORY_2 } }],
-  },
 });
 
-const getSeriesById = vi.fn();
+const getSeriesOwner = vi.fn();
+const getSeriesStoryIds = vi.fn();
 const reorderSeriesStories = vi.fn();
 
 let supabase: SupabaseMock;
@@ -57,13 +55,15 @@ const run = (
 describe('PATCH /api/series/:id/order', () => {
   beforeEach(() => {
     supabase = createSupabaseMock();
-    getSeriesById.mockReset().mockResolvedValue(seriesWithStories());
+    getSeriesOwner.mockReset().mockResolvedValue(seriesOwner());
+    getSeriesStoryIds.mockReset().mockResolvedValue([STORY_1, STORY_2]);
     reorderSeriesStories.mockReset().mockResolvedValue([
       { id: STORY_2, series_order: 1 },
       { id: STORY_1, series_order: 2 },
     ]);
     vi.mocked(createSeriesRepository).mockReturnValue({
-      getSeriesById,
+      getSeriesOwner,
+      getSeriesStoryIds,
       reorderSeriesStories,
     } as unknown as ReturnType<typeof createSeriesRepository>);
   });
@@ -129,7 +129,7 @@ describe('PATCH /api/series/:id/order', () => {
       status: 404,
       body: { error: '시리즈를 찾을 수 없습니다.' },
     });
-    expect(getSeriesById).not.toHaveBeenCalled();
+    expect(getSeriesOwner).not.toHaveBeenCalled();
     expect(reorderSeriesStories).not.toHaveBeenCalled();
   });
 
@@ -145,7 +145,7 @@ describe('PATCH /api/series/:id/order', () => {
   });
 
   it('시리즈가 없으면 404', async () => {
-    getSeriesById.mockResolvedValue(undefined);
+    getSeriesOwner.mockResolvedValue(undefined);
 
     const result = await toRouteResult(
       await run(
@@ -158,7 +158,7 @@ describe('PATCH /api/series/:id/order', () => {
   });
 
   it('다른 사람의 시리즈면 403', async () => {
-    getSeriesById.mockResolvedValue(seriesWithStories('someone-else'));
+    getSeriesOwner.mockResolvedValue(seriesOwner('someone-else'));
 
     const result = await toRouteResult(
       await run(

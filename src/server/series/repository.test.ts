@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CREATE_SERIES_GQL } from './gql/create-series';
 import { DELETE_SERIES_GQL } from './gql/delete-series';
-import { FETCH_SERIES_GQL } from './gql/fetch-series';
 import { FETCH_SERIES_DETAIL_GQL } from './gql/fetch-series-detail';
 import { FETCH_SERIES_IMAGE_URLS_GQL } from './gql/fetch-series-image-urls';
 import { FETCH_SERIES_LIST_GQL } from './gql/fetch-series-list';
 import { FETCH_SERIES_OPTIONS_GQL } from './gql/fetch-series-options';
+import { FETCH_SERIES_OWNER_GQL } from './gql/fetch-series-owner';
 import { FETCH_SERIES_SUMMARIES_GQL } from './gql/fetch-series-summaries';
 import { REORDER_SERIES_STORIES_GQL } from './gql/reorder-series-stories';
 import { UPDATE_SERIES_GQL } from './gql/update-series';
@@ -32,24 +32,23 @@ describe('createSeriesRepository', () => {
     requestMock.mockReset();
   });
 
-  describe('getSeriesById', () => {
+  describe('getSeriesOwner', () => {
     it('id로 조회해서 첫 번째 node를 돌려준다', async () => {
+      const owner = { id: '1', user_key: 'user-1' };
       requestMock.mockResolvedValue({
-        seriesCollection: { edges: [{ node: node('1') }] },
+        seriesCollection: { edges: [{ node: owner }] },
       });
 
-      await expect(repository().getSeriesById('1')).resolves.toEqual(node('1'));
-      expect(requestMock).toHaveBeenCalledWith(FETCH_SERIES_GQL, { id: '1' });
+      await expect(repository().getSeriesOwner('1')).resolves.toEqual(owner);
+      expect(requestMock).toHaveBeenCalledWith(FETCH_SERIES_OWNER_GQL, {
+        id: '1',
+      });
     });
 
     it('없으면 undefined를 돌려준다', async () => {
       requestMock.mockResolvedValue({ seriesCollection: { edges: [] } });
 
-      await expect(repository().getSeriesById('1')).resolves.toBeUndefined();
-    });
-
-    it('시리즈 안의 글을 순서 번호대로 가져온다', () => {
-      expect(FETCH_SERIES_GQL).toContain('series_order: AscNullsLast');
+      await expect(repository().getSeriesOwner('1')).resolves.toBeUndefined();
     });
   });
 

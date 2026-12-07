@@ -5,14 +5,14 @@ import type { createSeriesRepository } from './repository.server';
 
 type SeriesRepository = Pick<
   ReturnType<typeof createSeriesRepository>,
-  'getSeriesById'
+  'getSeriesOwner'
 >;
 
 export const getOwnedSeries = async (
   repository: SeriesRepository,
   { id, userId }: { id: string; userId: string },
 ) => {
-  const series = await repository.getSeriesById(id);
+  const series = await repository.getSeriesOwner(id);
 
   if (!series) {
     return { ok: false, error: SERIES_ERROR.NOT_FOUND as ErrorInfo } as const;

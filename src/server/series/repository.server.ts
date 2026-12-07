@@ -8,11 +8,12 @@ import type {
 } from '~/entities/series';
 import { CREATE_SERIES_GQL } from './gql/create-series';
 import { DELETE_SERIES_GQL } from './gql/delete-series';
-import { FETCH_SERIES_GQL } from './gql/fetch-series';
 import { FETCH_SERIES_DETAIL_GQL } from './gql/fetch-series-detail';
 import { FETCH_SERIES_IMAGE_URLS_GQL } from './gql/fetch-series-image-urls';
 import { FETCH_SERIES_LIST_GQL } from './gql/fetch-series-list';
 import { FETCH_SERIES_OPTIONS_GQL } from './gql/fetch-series-options';
+import { FETCH_SERIES_OWNER_GQL } from './gql/fetch-series-owner';
+import { FETCH_SERIES_STORY_IDS_GQL } from './gql/fetch-series-story-ids';
 import { FETCH_SERIES_SUMMARIES_GQL } from './gql/fetch-series-summaries';
 import { REORDER_SERIES_STORIES_GQL } from './gql/reorder-series-stories';
 import { UPDATE_SERIES_GQL } from './gql/update-series';
@@ -22,10 +23,32 @@ type SeriesCollection = {
 };
 
 export const createSeriesRepository = createRepository((request) => ({
-  getSeriesById: async (id: string) => {
-    const result = await request<SeriesCollection>(FETCH_SERIES_GQL, { id });
+  getSeriesOwner: async (id: string) => {
+    const result = await request<{
+      seriesCollection: {
+        edges: { node: Pick<SeriesResponse, 'id' | 'user_key'> }[];
+      } | null;
+    }>(FETCH_SERIES_OWNER_GQL, { id });
 
     return result.seriesCollection?.edges?.at(0)?.node;
+  },
+
+  getSeriesStoryIds: async (id: string) => {
+    const result = await request<{
+      seriesCollection: {
+        edges: {
+          node: {
+            storiesCollection: { edges: { node: { id: string } }[] } | null;
+          };
+        }[];
+      } | null;
+    }>(FETCH_SERIES_STORY_IDS_GQL, { id });
+
+    return (
+      result.seriesCollection?.edges
+        ?.at(0)
+        ?.node.storiesCollection?.edges.map(({ node }) => node.id) ?? []
+    );
   },
 
   getSeriesDetail: async (id: string) => {

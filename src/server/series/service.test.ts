@@ -7,7 +7,7 @@ import { getOwnedSeries } from './service.server';
 const series = { id: 'series-1', user_key: 'owner' } as SeriesResponse;
 
 const repositoryReturning = (result: SeriesResponse | undefined) => ({
-  getSeriesById: vi.fn().mockResolvedValue(result),
+  getSeriesOwner: vi.fn().mockResolvedValue(result),
 });
 
 describe('getOwnedSeries', () => {
@@ -20,7 +20,7 @@ describe('getOwnedSeries', () => {
     });
 
     expect(result).toEqual({ ok: true, series });
-    expect(repository.getSeriesById).toHaveBeenCalledWith('series-1');
+    expect(repository.getSeriesOwner).toHaveBeenCalledWith('series-1');
   });
 
   it('시리즈가 없으면 404 에러를 돌려준다', async () => {
