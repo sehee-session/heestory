@@ -101,6 +101,45 @@ describe('story 페이지 loader (/stories/:id)', () => {
     });
   });
 
+  it('글이 시리즈에 있으면 몇 번째 글인지와 앞뒤 글을 같이 돌려준다', async () => {
+    getStoryDetail.mockResolvedValue({
+      ...storyResponse,
+      series_id: 'series-1',
+      series: {
+        id: 'series-1',
+        title: '회고록',
+        thumbnail_url: null,
+        storiesCollection: {
+          edges: [
+            { node: { id: 'story-0', title: '시작하며' } },
+            { node: { id: STORY_ID, title: 'title' } },
+            { node: { id: 'story-2', title: '배포하기' } },
+          ],
+        },
+      },
+    });
+
+    const { story } = await storyLoader(args({ url: `/stories/${STORY_ID}` }));
+
+    expect(story.series).toEqual({
+      id: 'series-1',
+      title: '회고록',
+      thumbnailUrl: null,
+      number: 2,
+      total: 3,
+      prev: { id: 'story-0', title: '시작하며', number: 1 },
+      next: { id: 'story-2', title: '배포하기', number: 3 },
+    });
+  });
+
+  it('글이 시리즈에 없으면 series는 null이다', async () => {
+    getStoryDetail.mockResolvedValue({ ...storyResponse, series: null });
+
+    const { story } = await storyLoader(args({ url: `/stories/${STORY_ID}` }));
+
+    expect(story.series).toBeNull();
+  });
+
   it('id가 없으면 400을 throw한다', async () => {
     const result = await catchRouteResult(() =>
       storyLoader(args({ url: '/stories/', id: '' })),
