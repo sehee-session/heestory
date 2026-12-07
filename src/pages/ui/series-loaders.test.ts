@@ -143,7 +143,6 @@ describe('manage-series 페이지 loader (/users/:username/series)', () => {
     expect(getSeriesList).not.toHaveBeenCalled();
   });
 
-  // 남의 시리즈 목록을 관리 화면으로 열 수 없어야 한다
   it('다른 사용자의 관리 화면이면 시리즈를 조회하지 않고 403을 throw한다', async () => {
     const result = await catchRouteResult(() =>
       loader(args({ user: { ...TEST_USER, id: 'someone-else' } })),

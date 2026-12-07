@@ -17,7 +17,6 @@ vi.mock('~/shared/lib/toast', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-// 삭제 뒤 loader를 다시 부르는지(목록 새로고침) 세려고 loader를 둔다
 const renderButton = () => {
   const loader = vi.fn(() => null);
   const { Wrapper } = createQueryWrapper();

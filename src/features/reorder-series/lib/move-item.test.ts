@@ -22,7 +22,6 @@ describe('moveItem', () => {
     expect(moveItem(items, index, direction)).toBe(items);
   });
 
-  // React 상태로 쓰므로 원래 배열을 바꾸면 화면이 다시 그려지지 않는다
   it('원래 배열은 바꾸지 않고 새 배열을 돌려준다', () => {
     const original = ['a', 'b', 'c'];
 

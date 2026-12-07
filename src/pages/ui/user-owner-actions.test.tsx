@@ -50,7 +50,6 @@ const renderUserPage = (me: { id: string } | null) => {
 
 describe('사용자 화면 주인 버튼', () => {
   beforeEach(() => {
-    // 글 목록 요청은 이 테스트와 상관없어서 끝나지 않게 둔다
     vi.mocked(fetcher.get)
       .mockReset()
       .mockReturnValue(new Promise(() => {}));

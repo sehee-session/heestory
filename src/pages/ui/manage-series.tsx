@@ -63,7 +63,6 @@ export const loader = async ({
 
 const Page = ({ params }: Route.ComponentProps) => {
   const { seriesList } = useLoaderData<typeof loader>();
-  // 한 번에 시리즈 하나만 수정하거나 순서를 편집한다
   const [opened, setOpened] = React.useState<{
     id: string;
     mode: 'edit' | 'reorder';

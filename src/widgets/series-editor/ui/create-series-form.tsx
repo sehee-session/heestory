@@ -25,9 +25,7 @@ export const CreateSeriesForm = () => {
         toast.success(SERIES_TOAST_MESSAGE.CREATE_SUCCESS);
         formApi.reset();
         await revalidator.revalidate();
-      } catch {
-        // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-      }
+      } catch {}
     },
   });
 

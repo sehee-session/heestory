@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// DB의 series_title_length 규칙과 같다: 앞뒤 공백을 빼고 1~100자
 export const SERIES_TITLE_MAX_LENGTH = 100;
 
 export const seriesTitleSchema = z

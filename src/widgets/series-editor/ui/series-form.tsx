@@ -16,19 +16,16 @@ import * as styles from './series-form.css';
 type SeriesFormProps = {
   form: SeriesFormApi;
   submitLabel: string;
-  // 저장 요청 중이면 true. 표지 업로드 중인지는 폼이 직접 확인한다
   pending?: boolean;
   onCancel?: () => void;
 };
 
-// 추가·수정 폼이 같이 쓰는 화면. 위젯 밖으로는 내보내지 않는다
 export const SeriesForm = ({
   form,
   submitLabel,
   pending = false,
   onCancel,
 }: SeriesFormProps) => {
-  // 추가 폼과 수정 폼이 한 화면에 같이 있어서 입력창 id가 겹치지 않게 한다
   const titleId = React.useId();
   const isUploading =
     useIsMutating({ mutationKey: UPLOAD_IMAGE_MUTATION_KEY }) > 0;

@@ -35,9 +35,7 @@ export const EditSeriesForm = ({ series, onDone }: EditSeriesFormProps) => {
         toast.success(SERIES_TOAST_MESSAGE.EDIT_SUCCESS);
         await revalidator.revalidate();
         onDone();
-      } catch {
-        // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-      }
+      } catch {}
     },
   });
 

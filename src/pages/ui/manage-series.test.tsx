@@ -95,7 +95,6 @@ describe('시리즈 관리 화면', () => {
     expect(within(card('공부')).getByText('글 0개')).toBeInTheDocument();
   });
 
-  // 글이 0~1개면 바꿀 순서가 없다
   it('글이 2개 이상인 시리즈에만 [순서 편집]을 보여준다', async () => {
     renderPage([
       series('se1', '회고록', [story('s1', 1), story('s2', 2)]),

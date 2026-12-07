@@ -10,7 +10,6 @@ import {
 import { createQueryWrapper } from '~/shared/config/test-utils';
 import { SeriesForm } from './series-form';
 
-// 표지 고르기가 업로드 mutation을 쓰므로 QueryClient가 필요하다
 const render = (ui: React.ReactElement) =>
   rtlRender(ui, { wrapper: createQueryWrapper().Wrapper });
 
@@ -90,7 +89,6 @@ describe('SeriesForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  // DB 규칙(앞뒤 공백을 뺀 1~100자)과 같은지 확인한다. 입력창 maxLength를 넘는 값은 기본값으로 넣는다
   it('100자를 넘는 제목이면 제출하지 않는다', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
@@ -129,7 +127,6 @@ describe('SeriesForm', () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
-  // 저장 요청이 진행 중일 때 다시 눌러 같은 시리즈가 두 번 만들어지지 않게 한다
   it('pending이면 제출 버튼을 막는다', () => {
     const { unmount } = render(<TestSeriesForm />);
     expect(submit()).toBeEnabled();
@@ -139,7 +136,6 @@ describe('SeriesForm', () => {
     expect(submit()).toBeDisabled();
   });
 
-  // 관리 화면에는 추가 폼과 수정 폼이 같이 있어서, 라벨이 다른 입력창을 가리키면 안 된다
   it('폼 두 개를 같이 그려도 입력창 id가 겹치지 않고 라벨이 자기 입력창을 가리킨다', () => {
     render(
       <>

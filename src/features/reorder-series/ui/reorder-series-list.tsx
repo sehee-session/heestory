@@ -16,7 +16,6 @@ type ReorderSeriesListProps = {
   onDone: () => void;
 };
 
-// ↑↓로 바꾼 순서는 화면에만 있다가 [순서 저장]을 누르면 한 번에 저장한다
 export const ReorderSeriesList = ({
   seriesId,
   stories,
@@ -40,9 +39,7 @@ export const ReorderSeriesList = ({
       toast.success(SERIES_TOAST_MESSAGE.REORDER_SUCCESS);
       await revalidator.revalidate();
       onDone();
-    } catch {
-      // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-    }
+    } catch {}
   };
 
   return (

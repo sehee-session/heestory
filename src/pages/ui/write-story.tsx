@@ -59,9 +59,7 @@ const Page = () => {
         });
         toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
         navigate(PATHS.STORY.DETAIL(story.storyId));
-      } catch {
-        // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-      }
+      } catch {}
     },
   });
   const navigate = useNavigate();

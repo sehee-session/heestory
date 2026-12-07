@@ -36,9 +36,7 @@ export const ThumbnailPicker = ({
     try {
       const { url } = await mutation.mutateAsync(file);
       onChange(url);
-    } catch {
-      // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-    }
+    } catch {}
   };
 
   return (

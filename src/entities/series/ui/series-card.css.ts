@@ -1,7 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '~/shared/styles';
 
-// StoryCard와 같은 글씨·여백, 배치만 가로: 왼쪽 표지, 오른쪽 제목과 정보
 export const card = style({
   display: 'grid',
   gridTemplateColumns: '160px minmax(0, 1fr)',

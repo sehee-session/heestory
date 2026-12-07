@@ -62,7 +62,6 @@ export const extractImageKeys = (text: string) =>
     url.slice(IMAGE_UPLOAD.URL_PREFIX.length),
   );
 
-// 글의 썸네일·본문과 시리즈 이미지에서 쓰이는 이미지 키를 모은다
 export const collectUsedImageKeys = async ({
   storyRepository,
   seriesRepository,

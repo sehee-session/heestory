@@ -12,7 +12,6 @@ vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { post: vi.fn() },
 }));
 
-// jsdom에는 canvas가 없어서 리사이징은 원본을 그대로 돌려주게 한다
 vi.mock('~/shared/lib', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/shared/lib')>()),
   resizeImage: vi.fn(async (file: File) => file),
@@ -22,7 +21,6 @@ const UPLOADED_URL = '/images/u1/0b6f1b5e-5c1a-4f0e-9a51-0f4e2b1c3d4e.png';
 
 const png = () => new File(['png'], 'photo.png', { type: 'image/png' });
 
-// 실제 페이지처럼 값을 상태로 들고 있는 테스트용 부모
 const renderPicker = ({
   initialValue = null,
   applyAccept = true,
@@ -169,7 +167,6 @@ describe('ThumbnailPicker', () => {
   });
 
   it('이미지가 아닌 파일은 서버에 보내지 않는다', async () => {
-    // 파일 선택 창의 accept를 무시하고 고른 경우 (드래그나 "모든 파일" 선택)
     const { user, onChange } = renderPicker({ applyAccept: false });
 
     await user.upload(
@@ -195,7 +192,6 @@ describe('ThumbnailPicker', () => {
     expect(getFileInput().value).toBe('');
   });
 
-  // 시리즈 관리 화면은 같은 업로드를 '표지'라는 이름으로 쓴다
   describe('label', () => {
     it('label을 넘기면 추가 버튼·파일 선택 이름을 바꾼다', () => {
       renderPicker({ label: '표지' });

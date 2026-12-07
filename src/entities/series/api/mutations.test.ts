@@ -37,7 +37,6 @@ describe('series mutations', () => {
     expect(fetcher.post).toHaveBeenCalledWith('/api/series', input);
   });
 
-  // id는 주소에만 쓰고, 서버 스키마에 없는 값이라 body에는 넣지 않는다
   it('useEditSeries는 /api/series/:id로 PATCH하고 id는 body에 넣지 않는다', async () => {
     vi.mocked(fetcher.patch).mockResolvedValue({ seriesId: 'se1' });
     const { result } = renderMutation(() => useEditSeries());
