@@ -1,11 +1,15 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub, Outlet } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { Story } from '~/entities/story';
 import type { User } from '~/entities/user';
-import { createQueryWrapper } from '~/shared/config/test-utils';
+import {
+  createQueryWrapper,
+  WARM_UP_TIMEOUT,
+  warmUpFirstRender,
+} from '~/shared/config/test-utils';
 
 import StoryPage from './story';
 import UserPage from './user';
@@ -78,6 +82,14 @@ const renderPage = (entry: string) => {
 
 const profileCard = async () =>
   (await screen.findByText('안녕하세요')).closest('section') as HTMLElement;
+
+beforeAll(
+  warmUpFirstRender(
+    () => renderPage(`/stories/${story.id}`),
+    () => screen.getByText('안녕하세요'),
+  ),
+  WARM_UP_TIMEOUT,
+);
 
 describe('프로필 카드 링크', () => {
   it('글 상세의 작성자 프로필을 누르면 그 사용자 페이지로 간다', async () => {
