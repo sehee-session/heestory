@@ -8,6 +8,7 @@ import {
   catchRouteResult,
   createSupabaseMock,
   createTestContext,
+  graphqlClientError,
   jsonRequest,
   routeArgs,
   TEST_ENV,
@@ -260,6 +261,55 @@ describe('POST /api/stories', () => {
 
       expect(result.status).toBe(400);
       expect(createStory).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('저장 중 DB 에러', () => {
+    const body = { title: 't', content: 'c', seriesId: SERIES_ID };
+
+    it('시리즈가 가득 찼으면 409와 이유를 돌려준다', async () => {
+      createStory.mockRejectedValue(graphqlClientError('series is full'));
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'POST', body)),
+      );
+
+      expect(result).toMatchObject({
+        status: 409,
+        body: { error: '시리즈에 글을 더 넣을 수 없습니다. (최대 1000개)' },
+      });
+    });
+
+    it.each([
+      'series not owned by story author',
+      'violates foreign key constraint "stories_series_fkey"',
+    ])('확인 뒤 시리즈가 지워졌으면(%s) 404', async (message) => {
+      createStory.mockRejectedValue(graphqlClientError(message));
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'POST', body)),
+      );
+
+      expect(result).toMatchObject({
+        status: 404,
+        body: { error: '시리즈를 찾을 수 없습니다.' },
+      });
+    });
+
+    it('모르는 DB 에러는 500으로 둔다', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      createStory.mockRejectedValue(graphqlClientError('permission denied'));
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'POST', body)),
+      );
+
+      expect(result).toMatchObject({
+        status: 500,
+        body: {
+          error: '서버에서 문제가 발생했습니다. 잠시 후 다시 시도해주세요.',
+        },
+      });
     });
   });
 

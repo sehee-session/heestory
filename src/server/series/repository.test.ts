@@ -8,6 +8,7 @@ import { FETCH_SERIES_IMAGE_URLS_GQL } from './gql/fetch-series-image-urls';
 import { FETCH_SERIES_LIST_GQL } from './gql/fetch-series-list';
 import { FETCH_SERIES_OPTIONS_GQL } from './gql/fetch-series-options';
 import { FETCH_SERIES_OWNER_GQL } from './gql/fetch-series-owner';
+import { FETCH_SERIES_STORY_IDS_GQL } from './gql/fetch-series-story-ids';
 import { FETCH_SERIES_SUMMARIES_GQL } from './gql/fetch-series-summaries';
 import { REORDER_SERIES_STORIES_GQL } from './gql/reorder-series-stories';
 import { UPDATE_SERIES_GQL } from './gql/update-series';
@@ -49,6 +50,51 @@ describe('createSeriesRepository', () => {
       requestMock.mockResolvedValue({ seriesCollection: { edges: [] } });
 
       await expect(repository().getSeriesOwner('1')).resolves.toBeUndefined();
+    });
+
+    it('주인 확인 쿼리는 시리즈의 글 목록을 가져오지 않는다', () => {
+      expect(FETCH_SERIES_OWNER_GQL).not.toContain('storiesCollection');
+    });
+  });
+
+  describe('getSeriesStoryIds', () => {
+    it('시리즈 글 id를 받은 순서대로 돌려준다', async () => {
+      requestMock.mockResolvedValue({
+        seriesCollection: {
+          edges: [
+            {
+              node: {
+                storiesCollection: {
+                  edges: [{ node: { id: 's2' } }, { node: { id: 's1' } }],
+                },
+              },
+            },
+          ],
+        },
+      });
+
+      await expect(repository().getSeriesStoryIds('1')).resolves.toEqual([
+        's2',
+        's1',
+      ]);
+      expect(requestMock).toHaveBeenCalledWith(FETCH_SERIES_STORY_IDS_GQL, {
+        id: '1',
+      });
+    });
+
+    it.each([
+      ['시리즈가 없으면', { seriesCollection: { edges: [] } }],
+      ['결과가 null이면', { seriesCollection: null }],
+      [
+        '글 목록이 null이면',
+        {
+          seriesCollection: { edges: [{ node: { storiesCollection: null } }] },
+        },
+      ],
+    ])('%s 빈 배열을 돌려준다', async (_, response) => {
+      requestMock.mockResolvedValue(response);
+
+      await expect(repository().getSeriesStoryIds('1')).resolves.toEqual([]);
     });
   });
 

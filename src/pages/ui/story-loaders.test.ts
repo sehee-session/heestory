@@ -282,26 +282,31 @@ describe('edit-story 페이지 loader (/stories/:id/edit)', () => {
     expect(result.status).toBe(302);
   });
 
-  it('글이 없으면 404를 throw한다', async () => {
-    getStoryById.mockResolvedValue(undefined);
+  it.each([
+    [
+      '글이 없으면',
+      () => getStoryById.mockResolvedValue(undefined),
+      TEST_USER,
+      { status: 404, body: '스토리를 찾을 수 없습니다.' },
+    ],
+    [
+      '다른 사람의 글이면',
+      () => {},
+      { ...TEST_USER, id: 'someone-else' },
+      { status: 403, body: '접근 권한이 없습니다.' },
+    ],
+  ])(
+    '%s 시리즈 목록을 조회하지 않고 그 상태를 throw한다',
+    async (_, arrange, user, expected) => {
+      arrange();
+      getSeriesOptions.mockRejectedValue(new Error('series down'));
 
-    const result = await catchRouteResult(() =>
-      editStoryLoader(args({ url, user: TEST_USER })),
-    );
+      const result = await catchRouteResult(() =>
+        editStoryLoader(args({ url, user })),
+      );
 
-    expect(result.status).toBe(404);
-  });
-
-  it('다른 사람의 글이면 403을 throw한다', async () => {
-    const result = await catchRouteResult(() =>
-      editStoryLoader(
-        args({ url, user: { ...TEST_USER, id: 'someone-else' } }),
-      ),
-    );
-
-    expect(result).toMatchObject({
-      status: 403,
-      body: '접근 권한이 없습니다.',
-    });
-  });
+      expect(result).toMatchObject(expected);
+      expect(getSeriesOptions).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -83,6 +83,7 @@ describe('PATCH /api/series/:id/order', () => {
       seriesId: SERIES_ID,
       storyIds: [STORY_2, STORY_1],
     });
+    expect(getSeriesStoryIds).toHaveBeenCalledWith(SERIES_ID);
   });
 
   it('PATCH가 아니면 405와 Allow 헤더를 돌려준다', async () => {
@@ -154,6 +155,7 @@ describe('PATCH /api/series/:id/order', () => {
     );
 
     expect(result.status).toBe(404);
+    expect(getSeriesStoryIds).not.toHaveBeenCalled();
     expect(reorderSeriesStories).not.toHaveBeenCalled();
   });
 
@@ -170,6 +172,7 @@ describe('PATCH /api/series/:id/order', () => {
       status: 403,
       body: { error: '접근 권한이 없습니다.' },
     });
+    expect(getSeriesStoryIds).not.toHaveBeenCalled();
     expect(reorderSeriesStories).not.toHaveBeenCalled();
   });
 
@@ -199,6 +202,19 @@ describe('PATCH /api/series/:id/order', () => {
       body: { error: '입력한 내용을 확인해주세요.' },
     });
     expect(reorderSeriesStories).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['JSON이 아닌 body', new Request(ENDPOINT, { method: 'PATCH', body: '{' })],
+    ['빈 목록', jsonRequest(ENDPOINT, 'PATCH', { storyIds: [] })],
+    [
+      '중복된 id',
+      jsonRequest(ENDPOINT, 'PATCH', { storyIds: [STORY_1, STORY_1] }),
+    ],
+  ])('%s 이면 시리즈 글 목록을 조회하지 않는다', async (_, request) => {
+    await run(request);
+
+    expect(getSeriesStoryIds).not.toHaveBeenCalled();
   });
 
   it('저장된 글 수가 보낸 수와 다르면 500', async () => {
