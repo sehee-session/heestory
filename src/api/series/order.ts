@@ -3,16 +3,8 @@ import { reorderSeriesSchema, SERIES_ERROR } from '~/entities/series';
 import { errorResponse } from '~/server/http/error-response.server';
 import { methodHandlers } from '~/server/http/method-handlers.server';
 import { requireOwnedSeries } from '~/server/series/require-owned-series.server';
+import { getSeriesReorderError } from '~/server/series/series-save-error.server';
 import type { Route } from './+types/order';
-
-const isSameStorySet = (storyIds: string[], seriesStoryIds: string[]) => {
-  const expected = new Set(seriesStoryIds);
-
-  return (
-    storyIds.length === expected.size &&
-    storyIds.every((id) => expected.has(id))
-  );
-};
 
 export const action = methodHandlers({
   PATCH: async (args: Route.ActionArgs) => {
@@ -37,18 +29,23 @@ export const action = methodHandlers({
     }
 
     const { storyIds } = parsed.data;
-    const seriesStoryIds = await owned.seriesRepository.getSeriesStoryIds(
-      owned.id,
-    );
 
-    if (!isSameStorySet(storyIds, seriesStoryIds)) {
-      return errorResponse(SERIES_ERROR.INVALID_INPUT);
+    let result;
+
+    try {
+      result = await owned.seriesRepository.reorderSeriesStories({
+        seriesId: owned.id,
+        storyIds,
+      });
+    } catch (error) {
+      const reorderError = getSeriesReorderError(error);
+
+      if (!reorderError) {
+        throw error;
+      }
+
+      return errorResponse(reorderError);
     }
-
-    const result = await owned.seriesRepository.reorderSeriesStories({
-      seriesId: owned.id,
-      storyIds,
-    });
 
     if (result.length !== storyIds.length) {
       return errorResponse(SERIES_ERROR.REORDER_FAILED);

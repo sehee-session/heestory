@@ -24,7 +24,6 @@ const SERIES_ID = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 const ENDPOINT = `https://heestory.test/api/series/${SERIES_ID}/order`;
 const STORY_1 = '11111111-1111-4111-8111-111111111111';
 const STORY_2 = '22222222-2222-4222-8222-222222222222';
-const OTHER_STORY = '33333333-3333-4333-8333-333333333333';
 
 const seriesOwner = (userKey = TEST_USER.id) => ({
   id: SERIES_ID,
@@ -32,7 +31,6 @@ const seriesOwner = (userKey = TEST_USER.id) => ({
 });
 
 const getSeriesOwner = vi.fn();
-const getSeriesStoryIds = vi.fn();
 const reorderSeriesStories = vi.fn();
 
 let supabase: SupabaseMock;
@@ -56,14 +54,12 @@ describe('PATCH /api/series/:id/order', () => {
   beforeEach(() => {
     supabase = createSupabaseMock();
     getSeriesOwner.mockReset().mockResolvedValue(seriesOwner());
-    getSeriesStoryIds.mockReset().mockResolvedValue([STORY_1, STORY_2]);
     reorderSeriesStories.mockReset().mockResolvedValue([
       { id: STORY_2, series_order: 1 },
       { id: STORY_1, series_order: 2 },
     ]);
     vi.mocked(createSeriesRepository).mockReturnValue({
       getSeriesOwner,
-      getSeriesStoryIds,
       reorderSeriesStories,
     } as unknown as ReturnType<typeof createSeriesRepository>);
   });
@@ -83,7 +79,6 @@ describe('PATCH /api/series/:id/order', () => {
       seriesId: SERIES_ID,
       storyIds: [STORY_2, STORY_1],
     });
-    expect(getSeriesStoryIds).toHaveBeenCalledWith(SERIES_ID);
   });
 
   it('PATCH가 아니면 405와 Allow 헤더를 돌려준다', async () => {
@@ -155,7 +150,6 @@ describe('PATCH /api/series/:id/order', () => {
     );
 
     expect(result.status).toBe(404);
-    expect(getSeriesStoryIds).not.toHaveBeenCalled();
     expect(reorderSeriesStories).not.toHaveBeenCalled();
   });
 
@@ -172,7 +166,6 @@ describe('PATCH /api/series/:id/order', () => {
       status: 403,
       body: { error: '접근 권한이 없습니다.' },
     });
-    expect(getSeriesStoryIds).not.toHaveBeenCalled();
     expect(reorderSeriesStories).not.toHaveBeenCalled();
   });
 
@@ -182,17 +175,6 @@ describe('PATCH /api/series/:id/order', () => {
     [
       '중복된 id',
       jsonRequest(ENDPOINT, 'PATCH', { storyIds: [STORY_1, STORY_1] }),
-    ],
-    ['글이 빠진 목록', jsonRequest(ENDPOINT, 'PATCH', { storyIds: [STORY_1] })],
-    [
-      '시리즈에 없는 글이 섞인 목록',
-      jsonRequest(ENDPOINT, 'PATCH', { storyIds: [STORY_1, OTHER_STORY] }),
-    ],
-    [
-      '글이 더 많은 목록',
-      jsonRequest(ENDPOINT, 'PATCH', {
-        storyIds: [STORY_1, STORY_2, OTHER_STORY],
-      }),
     ],
   ])('%s 은 400', async (_, request) => {
     const result = await toRouteResult(await run(request));
@@ -202,19 +184,6 @@ describe('PATCH /api/series/:id/order', () => {
       body: { error: '입력한 내용을 확인해주세요.' },
     });
     expect(reorderSeriesStories).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['JSON이 아닌 body', new Request(ENDPOINT, { method: 'PATCH', body: '{' })],
-    ['빈 목록', jsonRequest(ENDPOINT, 'PATCH', { storyIds: [] })],
-    [
-      '중복된 id',
-      jsonRequest(ENDPOINT, 'PATCH', { storyIds: [STORY_1, STORY_1] }),
-    ],
-  ])('%s 이면 시리즈 글 목록을 조회하지 않는다', async (_, request) => {
-    await run(request);
-
-    expect(getSeriesStoryIds).not.toHaveBeenCalled();
   });
 
   it('저장된 글 수가 보낸 수와 다르면 500', async () => {

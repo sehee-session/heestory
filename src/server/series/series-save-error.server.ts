@@ -1,27 +1,41 @@
 import { ClientError } from 'graphql-request';
 import { SERIES_ERROR } from '~/entities/series';
 
-const NOT_FOUND_MESSAGES = [
-  'series not owned by story author',
-  'stories_series_fkey',
-];
+const getMessages = (error: unknown) =>
+  error instanceof ClientError
+    ? (error.response.errors ?? []).map(({ message }) => message)
+    : [];
+
+const hasMessage = (messages: string[], texts: string[]) =>
+  messages.some((message) => texts.some((text) => message.includes(text)));
 
 export const getSeriesSaveError = (error: unknown) => {
-  if (!(error instanceof ClientError)) {
-    return null;
-  }
+  const messages = getMessages(error);
 
-  const messages = (error.response.errors ?? []).map(({ message }) => message);
-
-  if (messages.some((message) => message.includes('series is full'))) {
+  if (hasMessage(messages, ['series is full'])) {
     return SERIES_ERROR.FULL;
   }
 
   if (
-    messages.some((message) =>
-      NOT_FOUND_MESSAGES.some((text) => message.includes(text)),
-    )
+    hasMessage(messages, [
+      'series not owned by story author',
+      'stories_series_fkey',
+    ])
   ) {
+    return SERIES_ERROR.NOT_FOUND;
+  }
+
+  return null;
+};
+
+export const getSeriesReorderError = (error: unknown) => {
+  const messages = getMessages(error);
+
+  if (hasMessage(messages, ['story ids do not match series'])) {
+    return SERIES_ERROR.INVALID_INPUT;
+  }
+
+  if (hasMessage(messages, ['series not found or not owned'])) {
     return SERIES_ERROR.NOT_FOUND;
   }
 
