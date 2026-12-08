@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub, Outlet } from 'react-router';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,7 +6,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Story } from '~/entities/story';
 import type { User } from '~/entities/user';
 import { fetcher } from '~/shared/api/fetcher';
-import { createQueryWrapper } from '~/shared/config/test-utils';
+import {
+  createQueryWrapper,
+  WARM_UP_TIMEOUT,
+  warmUpFirstRender,
+} from '~/shared/config/test-utils';
 import { toast } from '~/shared/lib/toast';
 
 import EditStoryPage from './edit-story';
@@ -95,19 +99,15 @@ const expectStayed = async (request: ReturnType<typeof vi.fn>) => {
   expect(toast.success).not.toHaveBeenCalled();
 };
 
-const WARM_UP_TIMEOUT = 30_000;
-
-const warmUpFirstRender = async () => {
-  renderPage('/stories/new');
-  await screen.findByPlaceholderText('제목', undefined, {
-    timeout: WARM_UP_TIMEOUT,
-  });
-  cleanup();
-};
+beforeAll(
+  warmUpFirstRender(
+    () => renderPage('/stories/new'),
+    () => screen.getByPlaceholderText('제목'),
+  ),
+  WARM_UP_TIMEOUT,
+);
 
 describe('저장 실패', () => {
-  beforeAll(warmUpFirstRender, WARM_UP_TIMEOUT);
-
   beforeEach(() => {
     vi.mocked(toast.success).mockReset();
     vi.mocked(fetcher.post)
