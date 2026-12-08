@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createUserRepository } from '~/server/user/repository.server';
 import type { SeriesSummaryResponse } from '~/entities/series';
-import type { UserResponse } from '~/entities/user/model/response';
+import type { UserResponse } from '~/entities/user';
 import type { AuthUser } from '~/entities/auth';
 import {
   catchRouteResult,
