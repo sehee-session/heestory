@@ -1,7 +1,7 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub, Outlet } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Story } from '~/entities/story';
 import type { User } from '~/entities/user';
@@ -95,7 +95,19 @@ const expectStayed = async (request: ReturnType<typeof vi.fn>) => {
   expect(toast.success).not.toHaveBeenCalled();
 };
 
+const WARM_UP_TIMEOUT = 30_000;
+
+const warmUpFirstRender = async () => {
+  renderPage('/stories/new');
+  await screen.findByPlaceholderText('제목', undefined, {
+    timeout: WARM_UP_TIMEOUT,
+  });
+  cleanup();
+};
+
 describe('저장 실패', () => {
+  beforeAll(warmUpFirstRender, WARM_UP_TIMEOUT);
+
   beforeEach(() => {
     vi.mocked(toast.success).mockReset();
     vi.mocked(fetcher.post)
