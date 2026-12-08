@@ -3,6 +3,7 @@ import { STORY_ERROR, updateStorySchema } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { getOwnedStory } from '~/server/story/service.server';
 import { checkSeriesForStory } from '~/server/series/require-owned-series.server';
+import { getSeriesSaveError } from '~/server/series/series-save-error.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import { isUuid } from '~/shared/lib';
@@ -85,11 +86,23 @@ export const action = methodHandlers({
       }
     }
 
-    const result = await storyRepository.updateStory({
-      ...parsed.data,
-      id,
-      userKey: authUser.id,
-    });
+    let result;
+
+    try {
+      result = await storyRepository.updateStory({
+        ...parsed.data,
+        id,
+        userKey: authUser.id,
+      });
+    } catch (error) {
+      const seriesError = getSeriesSaveError(error);
+
+      if (!seriesError) {
+        throw error;
+      }
+
+      return errorResponse(seriesError);
+    }
 
     if (!result?.id) {
       return errorResponse(STORY_ERROR.UPDATE_FAILED);

@@ -27,4 +27,8 @@ export const SERIES_ERROR = {
     status: 500,
     message: '시리즈 순서 저장에 실패했습니다.',
   },
+  FULL: {
+    status: 409,
+    message: '시리즈에 글을 더 넣을 수 없습니다. (최대 1000개)',
+  },
 } as const;
