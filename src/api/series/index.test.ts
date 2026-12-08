@@ -7,6 +7,7 @@ import {
   catchRouteResult,
   createSupabaseMock,
   createTestContext,
+  graphqlClientError,
   jsonRequest,
   routeArgs,
   TEST_ENV,
@@ -132,6 +133,39 @@ describe('POST /api/series', () => {
       body: { error: '입력한 내용을 확인해주세요.' },
     });
     expect(createSeries).not.toHaveBeenCalled();
+  });
+
+  describe('저장 중 DB 에러', () => {
+    it('시리즈 개수 상한이면 409와 이유를 돌려준다', async () => {
+      createSeries.mockRejectedValue(
+        graphqlClientError('series limit reached'),
+      );
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'POST', { title: 't' })),
+      );
+
+      expect(result).toMatchObject({
+        status: 409,
+        body: { error: '시리즈는 최대 1000개까지 만들 수 있습니다.' },
+      });
+    });
+
+    it('모르는 DB 에러는 500으로 둔다', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      createSeries.mockRejectedValue(graphqlClientError('permission denied'));
+
+      const result = await toRouteResult(
+        await run(jsonRequest(ENDPOINT, 'POST', { title: 't' })),
+      );
+
+      expect(result).toMatchObject({
+        status: 500,
+        body: {
+          error: '서버에서 문제가 발생했습니다. 잠시 후 다시 시도해주세요.',
+        },
+      });
+    });
   });
 
   it('저장 결과가 없으면 500', async () => {
