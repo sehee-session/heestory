@@ -10,6 +10,7 @@ import { UserInfo } from '~/entities/user';
 import { SignOutForm } from '~/features/sign-out';
 import { DeleteStoryButton } from '~/features/delete-story';
 import { createPublicRepository } from '~/server/supabase/repository.server';
+import { isUuid } from '~/shared/lib';
 import { MarkdownToc } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/story';
@@ -37,7 +38,13 @@ export const loader = async ({
     });
   }
 
-  const story = await storyRepository.getStoryById(id);
+  if (!isUuid(id)) {
+    throw data(STORY_ERROR.NOT_FOUND.message, {
+      status: STORY_ERROR.NOT_FOUND.status,
+    });
+  }
+
+  const story = await storyRepository.getStoryDetail(id);
 
   if (!story) {
     throw data(STORY_ERROR.NOT_FOUND.message, {
@@ -77,7 +84,9 @@ const Page = () => {
           }
         />
         <MarkdownToc {...story} />
-        {story.userProfiles && <UserInfo {...story.userProfiles} />}
+        {story.userProfiles && (
+          <UserInfo {...story.userProfiles} linkToProfile />
+        )}
       </main>
     </>
   );

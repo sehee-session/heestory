@@ -9,6 +9,7 @@ import { createQueryWrapper } from '~/shared/config/test-utils';
 
 import EditStoryPage from './edit-story';
 import EditUserPage from './edit-user';
+import ManageSeriesPage from './manage-series';
 import NotFoundPage from './not-found';
 import StoryPage from './story';
 import StoriesPage from './stories';
@@ -27,6 +28,8 @@ const story: Story = {
   title: '글 제목',
   summary: '',
   content: '본문',
+  seriesId: null,
+  series: null,
   userKey: USER_ID,
   userProfiles: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -52,7 +55,11 @@ const renderPage = (entry: string) => {
       Component: () => <Outlet />,
       children: [
         { index: true, Component: StoriesPage },
-        { path: 'stories/new', Component: WriteStoryPage },
+        {
+          path: 'stories/new',
+          Component: WriteStoryPage,
+          loader: () => ({ user: null, series: [] }),
+        },
         {
           path: 'stories/:id',
           Component: StoryPage,
@@ -61,7 +68,7 @@ const renderPage = (entry: string) => {
         {
           path: 'stories/:id/edit',
           Component: EditStoryPage,
-          loader: () => ({ story, user: { id: USER_ID } }),
+          loader: () => ({ story, user: { id: USER_ID }, series: [] }),
         },
         {
           path: 'users/:username',
@@ -72,6 +79,11 @@ const renderPage = (entry: string) => {
           path: 'users/:username/edit',
           Component: EditUserPage,
           loader: () => ({ user }),
+        },
+        {
+          path: 'users/:username/series',
+          Component: ManageSeriesPage,
+          loader: () => ({ seriesList: [] }),
         },
         { path: '*', Component: NotFoundPage },
       ],
@@ -85,7 +97,6 @@ const renderPage = (entry: string) => {
   );
 };
 
-// 화면마다 상단 영역(banner)·본문(main)·h1이 하나씩 있어야 화면 읽기 프로그램으로 이동하기 쉽다
 const expectLandmarks = async (h1: string) => {
   expect(
     await screen.findByRole('heading', { level: 1, name: h1 }),
@@ -93,7 +104,6 @@ const expectLandmarks = async (h1: string) => {
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   expect(screen.getAllByRole('main')).toHaveLength(1);
   expect(screen.getAllByRole('banner')).toHaveLength(1);
-  // 상단 영역은 본문 밖에 둔다
   expect(screen.getByRole('main')).not.toContainElement(
     screen.getByRole('banner'),
   );
@@ -113,6 +123,7 @@ describe('페이지 구조', () => {
     ['글 수정', `/stories/${story.id}/edit`, '글 수정'],
     ['프로필', '/users/hee', 'hee의 글'],
     ['프로필 수정', '/users/hee/edit', 'hee 정보 수정'],
+    ['시리즈 관리', '/users/hee/series', '시리즈 관리'],
     ['404', '/nowhere', '존재하지 않는 페이지입니다.'],
   ])('%s: banner·main·h1이 하나씩 있다', async (_, entry, h1) => {
     renderPage(entry);

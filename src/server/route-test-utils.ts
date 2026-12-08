@@ -1,4 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { GraphQLError } from 'graphql';
+import { ClientError } from 'graphql-request';
 import { RouterContextProvider } from 'react-router';
 import { vi } from 'vitest';
 
@@ -19,7 +21,6 @@ export const TEST_USER: AuthUser = {
   user_metadata: { user_name: 'hee', avatar_url: 'https://cdn.test/hee.png' },
 };
 
-// supabase.auth 중 라우트에서 쓰는 메서드만 가짜로 만든다
 export const createSupabaseMock = () => ({
   auth: {
     getSession: vi.fn().mockResolvedValue({
@@ -44,7 +45,6 @@ type TestContextOptions = {
   env?: Record<string, unknown>;
 };
 
-// 서버 미들웨어가 채워 주는 context(인증 사용자, supabase, cloudflare env)를 직접 구성한다
 export const createTestContext = ({
   user = null,
   supabase = null,
@@ -64,7 +64,6 @@ export const createTestContext = ({
 
 type RouteResult = { status: number; body: unknown; headers: Headers };
 
-// loader/action이 돌려준 data() / Response를 같은 모양으로 맞춘다
 export const toRouteResult = async (result: unknown): Promise<RouteResult> => {
   if (result instanceof Response) {
     const text = await result.text();
@@ -72,9 +71,7 @@ export const toRouteResult = async (result: unknown): Promise<RouteResult> => {
 
     try {
       body = JSON.parse(text);
-    } catch {
-      // JSON이 아니면 텍스트 그대로 둔다
-    }
+    } catch {}
 
     return { status: result.status, body, headers: result.headers };
   }
@@ -100,7 +97,6 @@ export const toRouteResult = async (result: unknown): Promise<RouteResult> => {
   return { status: 200, body: result, headers: new Headers() };
 };
 
-// loader/action이 throw한 redirect·data()를 잡아서 결과로 돌려준다
 export const catchRouteResult = async (run: () => Promise<unknown>) => {
   try {
     await run();
@@ -122,9 +118,20 @@ export const jsonRequest = (
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-// React Router가 넘기는 loader/action 인자 중 테스트에 필요한 것만 채운다
 export const routeArgs = <T>(args: {
   request: Request;
   context: RouterContextProvider;
   params?: Record<string, string | undefined>;
 }) => ({ params: {}, unstable_pattern: '', ...args }) as unknown as T;
+
+export const graphqlClientError = (...messages: string[]) =>
+  new ClientError(
+    {
+      data: null,
+      errors: messages.map((message) => new GraphQLError(message)),
+      status: 200,
+      headers: new Headers(),
+      body: '',
+    },
+    { query: 'mutation' },
+  );

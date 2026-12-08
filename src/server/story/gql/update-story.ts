@@ -13,6 +13,8 @@ export const UPDATE_STORY_GQL = gql`
         summary
         thumbnail_url
         content
+        series_id
+        series_order
         created_at
         updated_at
       }

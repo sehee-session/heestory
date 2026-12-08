@@ -39,7 +39,6 @@ describe('UserAuthor', () => {
 });
 
 describe('UserAvatar', () => {
-  // 링크·버튼 안에 넣어 쓰므로 자체 링크가 없고, 이름은 감싸는 요소가 맡아서 이미지는 장식이다
   it('링크 없이 장식용 이미지만 그린다', () => {
     const { container } = render(
       <UserAvatar username="hee" avatarUrl="https://cdn.test/hee.png" />,
@@ -102,5 +101,20 @@ describe('UserInfo', () => {
       'src',
       'https://cdn.test/hee.png',
     );
+  });
+
+  it('linkToProfile이면 이름이 사용자 페이지 링크가 된다', () => {
+    withRouter(<UserInfo username="hee" intro="소개" linkToProfile />);
+
+    const link = screen.getByRole('link', { name: 'hee' });
+    expect(link).toHaveAttribute('href', '/users/hee');
+    expect(screen.getByRole('heading', { name: 'hee' })).toContainElement(link);
+  });
+
+  it('linkToProfile이 없으면 링크를 걸지 않는다', () => {
+    withRouter(<UserInfo username="hee" intro="소개" />);
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'hee' })).toBeInTheDocument();
   });
 });

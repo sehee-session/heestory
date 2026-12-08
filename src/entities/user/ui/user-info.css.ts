@@ -8,6 +8,13 @@ export const root = style({
   padding: vars.spacing.md,
 });
 
+export const linkedRoot = style([
+  root,
+  {
+    position: 'relative',
+  },
+]);
+
 export const avatar = style({
   width: vars.size['3xl'],
   height: vars.size['3xl'],
@@ -36,10 +43,16 @@ export const content = style({
 });
 
 export const link = style({
-  fontSize: vars.fontSize.md,
-  color: vars.color.accent,
+  color: 'inherit',
   textDecoration: 'none',
-  ':hover': { textDecoration: 'underline' },
+  selectors: {
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      inset: 0,
+    },
+    [`${linkedRoot}:hover &`]: { textDecoration: 'underline' },
+  },
 });
 
 export const intro = style({

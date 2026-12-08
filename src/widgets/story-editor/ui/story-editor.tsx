@@ -1,22 +1,55 @@
 import React from 'react';
+import { type Series, SeriesSelect } from '~/entities/series';
+import { StoryDetail, type StoryFormApi } from '~/entities/story';
+import { ThumbnailPicker } from '~/features/upload-image';
 import { handleMarkdownEnter } from '~/shared/lib';
 import { Input, MarkdownHelper, Textarea, VisuallyHidden } from '~/shared/ui';
-import type { StoryFormApi } from '../model/story-form';
-import * as styles from './story-form.css';
+import * as styles from './story-editor.css';
 
-export const StoryForm = ({
-  form,
-  thumbnail,
-  ...props
-}: {
+type StoryEditorProps = {
   form: StoryFormApi;
-  thumbnail?: React.ReactNode;
-} & React.FormHTMLAttributes<HTMLFormElement>) => {
+  preview: boolean;
+  series: Pick<Series, 'id' | 'title'>[];
+  summary?: string;
+  createdAt?: Date;
+};
+
+const preventNativeSubmit = (event: React.FormEvent<HTMLFormElement>) =>
+  event.preventDefault();
+
+export const StoryEditor = ({
+  form,
+  preview,
+  series,
+  summary = '',
+  createdAt,
+}: StoryEditorProps) => {
   const ref = React.useRef<HTMLTextAreaElement>(null);
 
+  if (preview) {
+    const { title, content, thumbnailUrl } = form.state.values;
+
+    return (
+      <StoryDetail
+        summary={summary}
+        thumbnailUrl={thumbnailUrl}
+        title={title}
+        createdAt={createdAt ?? new Date()}
+        content={content}
+      />
+    );
+  }
+
   return (
-    <form className={styles.form} {...props}>
-      {thumbnail}
+    <form className={styles.form} onSubmit={preventNativeSubmit}>
+      <form.Field name="thumbnailUrl">
+        {(field) => (
+          <ThumbnailPicker
+            value={field.state.value}
+            onChange={field.handleChange}
+          />
+        )}
+      </form.Field>
       <form.Field name="title">
         {(field) => (
           <label htmlFor={field.name}>
@@ -30,6 +63,15 @@ export const StoryForm = ({
               onChange={(event) => field.handleChange(event.target.value)}
             />
           </label>
+        )}
+      </form.Field>
+      <form.Field name="seriesId">
+        {(field) => (
+          <SeriesSelect
+            series={series}
+            value={field.state.value}
+            onChange={field.handleChange}
+          />
         )}
       </form.Field>
       <form.Field name="content">

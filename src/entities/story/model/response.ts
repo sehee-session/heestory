@@ -5,12 +5,24 @@ export type StoryAuthorResponse = {
   intro: string | null;
 };
 
+export type StorySeriesResponse = {
+  id: string;
+  title: string;
+  thumbnail_url: string | null;
+  storiesCollection: {
+    edges: { node: { id: string; title: string } }[];
+  } | null;
+};
+
 export type StoryResponse = {
   id: string;
   thumbnail_url: string | null;
   title: string;
   summary: string;
   content: string;
+
+  series_id?: string | null;
+  series?: StorySeriesResponse | null;
 
   user_key: string;
   user_profiles: StoryAuthorResponse | null;

@@ -9,7 +9,10 @@ export default [
   route('sign-in', 'pages/ui/sign-in.tsx'),
 
   route('users/:username/edit', 'pages/ui/edit-user.tsx'),
+  route('users/:username/series', 'pages/ui/manage-series.tsx'),
   route('users/:username', 'pages/ui/user.tsx'),
+
+  route('series/:id', 'pages/ui/series.tsx'),
 
   route('color-mode', 'api/action/color-mode.ts'),
 
@@ -21,6 +24,10 @@ export default [
   route('api/stories/list', 'api/stories/list.ts'),
   route('api/stories/:id', 'api/stories/id.ts'),
   route('api/stories', 'api/stories/index.ts'),
+
+  route('api/series/:id/order', 'api/series/order.ts'),
+  route('api/series/:id', 'api/series/id.ts'),
+  route('api/series', 'api/series/index.ts'),
 
   route('api/users', 'api/users/index.ts'),
   route('api/users/:id', 'api/users/id.ts'),

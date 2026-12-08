@@ -1,8 +1,16 @@
 import { IMAGE_UPLOAD } from '~/shared/constants';
+import { createSeriesRepository } from '~/server/series/repository.server';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { createAdminRepository } from '~/server/supabase/admin.server';
 
-type StoryRepository = ReturnType<typeof createStoryRepository>;
+type StoryRepository = Pick<
+  ReturnType<typeof createStoryRepository>,
+  'getStoryImageUrls'
+>;
+type SeriesRepository = Pick<
+  ReturnType<typeof createSeriesRepository>,
+  'getSeriesImageUrls'
+>;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -54,13 +62,19 @@ export const extractImageKeys = (text: string) =>
     url.slice(IMAGE_UPLOAD.URL_PREFIX.length),
   );
 
-export const collectUsedImageKeys = async (repository: StoryRepository) => {
+export const collectUsedImageKeys = async ({
+  storyRepository,
+  seriesRepository,
+}: {
+  storyRepository: StoryRepository;
+  seriesRepository: SeriesRepository;
+}) => {
   const keys = new Set<string>();
   let after: string | null = null;
   let hasNextPage = true;
 
   while (hasNextPage) {
-    const page = await repository.getStoryImageUrls({ after });
+    const page = await storyRepository.getStoryImageUrls({ after });
 
     for (const { thumbnail_url, content } of page.stories) {
       for (const key of extractImageKeys(
@@ -74,22 +88,43 @@ export const collectUsedImageKeys = async (repository: StoryRepository) => {
     hasNextPage = page.hasNextPage && after !== null;
   }
 
+  after = null;
+  hasNextPage = true;
+
+  while (hasNextPage) {
+    const page = await seriesRepository.getSeriesImageUrls({ after });
+
+    for (const { thumbnail_url } of page.series) {
+      for (const key of extractImageKeys(thumbnail_url ?? '')) {
+        keys.add(key);
+      }
+    }
+
+    after = page.nextCursor;
+    hasNextPage = page.hasNextPage && after !== null;
+  }
+
   return keys;
 };
 
 export const cleanUpUnusedImages = async ({
   bucket,
-  repository,
+  storyRepository,
+  seriesRepository,
   now = new Date(),
   dryRun = true,
 }: {
   bucket: R2Bucket;
-  repository: StoryRepository;
+  storyRepository: StoryRepository;
+  seriesRepository: SeriesRepository;
   now?: Date;
   dryRun?: boolean;
 }) => {
   const staleKeys = await listStaleImageKeys(bucket, { now });
-  const usedKeys = await collectUsedImageKeys(repository);
+  const usedKeys = await collectUsedImageKeys({
+    storyRepository,
+    seriesRepository,
+  });
   const unusedKeys = staleKeys.filter((key) => !usedKeys.has(key));
 
   if (dryRun) {
@@ -138,7 +173,8 @@ type CleanupEnv = Pick<
 export const runImageCleanup = (env: CleanupEnv, now = new Date()) =>
   cleanUpUnusedImages({
     bucket: env.IMAGES,
-    repository: createAdminRepository(env, createStoryRepository),
+    storyRepository: createAdminRepository(env, createStoryRepository),
+    seriesRepository: createAdminRepository(env, createSeriesRepository),
     now,
     dryRun: String(env.IMAGE_CLEANUP_DRY_RUN) !== 'false',
   });

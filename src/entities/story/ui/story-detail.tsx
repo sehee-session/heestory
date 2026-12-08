@@ -2,6 +2,7 @@ import { MarkdownViewer } from '~/shared/ui';
 import { formatDate } from '../lib/format-date';
 import type { Story } from '../model/entity';
 import * as styles from './story-detail.css';
+import { StorySeriesNav } from './story-series-nav';
 import { StoryThumbnail } from './story-thumbnail';
 
 export const StoryDetail = ({
@@ -9,8 +10,13 @@ export const StoryDetail = ({
   title,
   content,
   createdAt,
+  series,
   actions,
-}: Omit<Story, 'id' | 'updatedAt' | 'userKey' | 'userProfiles'> & {
+}: Omit<
+  Story,
+  'id' | 'updatedAt' | 'userKey' | 'userProfiles' | 'seriesId' | 'series'
+> & {
+  series?: Story['series'];
   actions?: React.ReactNode;
 }) => {
   return (
@@ -24,6 +30,7 @@ export const StoryDetail = ({
         {formatDate(createdAt)}
       </time>
       <MarkdownViewer content={content ?? ''} />
+      {series && <StorySeriesNav {...series} />}
     </div>
   );
 };

@@ -7,6 +7,7 @@ import { meta as rootMeta } from '~/root';
 
 import { meta as editStoryMeta } from './edit-story';
 import { meta as editUserMeta } from './edit-user';
+import { meta as manageSeriesMeta } from './manage-series';
 import { meta as notFoundMeta } from './not-found';
 import { meta as signInMeta } from './sign-in';
 import { meta as storiesMeta } from './stories';
@@ -22,13 +23,14 @@ const story: Story = {
   title: '첫 글',
   summary: '첫 글 요약',
   content: '본문',
+  seriesId: null,
+  series: null,
   userKey: 'u1',
   userProfiles: { id: 'u1', username: 'hee', avatarUrl: null, intro: null },
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-02T00:00:00.000Z'),
 };
 
-// meta 함수마다 받는 인자 타입이 달라서, 테스트에 필요한 값만 넣어 호출한다
 const callMeta = (
   fn: (args: never) => MetaDescriptor[],
   args: Record<string, unknown> = {},
@@ -56,6 +58,7 @@ describe('페이지 제목과 설명', () => {
       'hee의 글 | Heestory',
     ],
     ['프로필 수정', editUserMeta, {}, '프로필 수정 | Heestory'],
+    ['시리즈 관리', manageSeriesMeta, {}, '시리즈 관리 | Heestory'],
     ['로그인', signInMeta, {}, '로그인 | Heestory'],
     ['404', notFoundMeta, {}, '존재하지 않는 페이지 | Heestory'],
   ] as const)('%s 화면은 한국어 제목과 설명이 있다', (_, fn, args, title) => {

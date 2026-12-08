@@ -1,24 +1,22 @@
 import { createPageMeta } from '~/shared/lib';
 import { useForm } from '@tanstack/react-form';
 import { useIsMutating } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
+import { useLoaderData, useNavigate } from 'react-router';
 import {
   STORY_TOAST_MESSAGE,
-  StoryDetail,
-  StoryForm,
   type StoryFormValues,
   useWriteStory,
 } from '~/entities/story';
-import {
-  ThumbnailPicker,
-  UPLOAD_IMAGE_MUTATION_KEY,
-} from '~/features/upload-image';
+import { UPLOAD_IMAGE_MUTATION_KEY } from '~/features/upload-image';
 import { requireAuth } from '~/server/auth/require-auth.server';
+import { createSeriesRepository } from '~/server/series/repository.server';
+import { createPublicRepository } from '~/server/supabase/repository.server';
 import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
+import { StoryEditor } from '~/widgets/story-editor';
 import type { Route } from './+types/write-story';
 
 export const meta = () =>
@@ -29,11 +27,16 @@ export const meta = () =>
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const user = requireAuth(request, context);
+  const series = await createPublicRepository(
+    context,
+    createSeriesRepository,
+  ).getSeriesOptions(user.id);
 
-  return { user };
+  return { user, series };
 };
 
 const Page = () => {
+  const { series } = useLoaderData<typeof loader>();
   const [preview, onTogglePreview] = useToggle();
   const mutation = useWriteStory();
   const isUploading =
@@ -42,6 +45,7 @@ const Page = () => {
     title: '',
     content: '',
     thumbnailUrl: null,
+    seriesId: null,
   };
   const form = useForm({
     defaultValues,
@@ -51,12 +55,11 @@ const Page = () => {
           title: value.title.trim(),
           content: value.content.trim(),
           thumbnailUrl: value.thumbnailUrl,
+          seriesId: value.seriesId,
         });
         toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
         navigate(PATHS.STORY.DETAIL(story.storyId));
-      } catch {
-        // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-      }
+      } catch {}
     },
   });
   const navigate = useNavigate();
@@ -94,29 +97,7 @@ const Page = () => {
             <VisuallyHidden>글쓰기</VisuallyHidden>
           </h1>
         )}
-        {preview ? (
-          <StoryDetail
-            summary=""
-            thumbnailUrl={form.state.values.thumbnailUrl}
-            title={form.state.values.title}
-            createdAt={new Date()}
-            content={form.state.values.content}
-          />
-        ) : (
-          <StoryForm
-            form={form}
-            thumbnail={
-              <form.Field name="thumbnailUrl">
-                {(field) => (
-                  <ThumbnailPicker
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                  />
-                )}
-              </form.Field>
-            }
-          />
-        )}
+        <StoryEditor form={form} preview={preview} series={series} />
       </main>
     </>
   );

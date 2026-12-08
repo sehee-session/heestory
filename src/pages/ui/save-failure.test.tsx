@@ -30,6 +30,8 @@ const story: Story = {
   title: '기존 제목',
   summary: '',
   content: '기존 본문',
+  seriesId: null,
+  series: null,
   userKey: USER_ID,
   userProfiles: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -54,11 +56,15 @@ const renderPage = (entry: string) => {
       loader: () => ({ user: null }),
       Component: () => <Outlet />,
       children: [
-        { path: 'stories/new', Component: WriteStoryPage },
+        {
+          path: 'stories/new',
+          Component: WriteStoryPage,
+          loader: () => ({ user: null, series: [] }),
+        },
         {
           path: 'stories/:id/edit',
           Component: EditStoryPage,
-          loader: () => ({ story, user: { id: USER_ID } }),
+          loader: () => ({ story, user: { id: USER_ID }, series: [] }),
         },
         {
           path: 'users/:username/edit',
@@ -82,8 +88,6 @@ const renderPage = (entry: string) => {
 
 const saveButton = () => screen.getByRole('button', { name: '저장' });
 
-// 실패 안내 토스트는 ReactQueryProvider의 mutation onError가 띄운다.
-// 화면은 이동하지 않고, 저장 버튼이 다시 풀려 다시 시도할 수 있어야 한다.
 const expectStayed = async (request: ReturnType<typeof vi.fn>) => {
   await waitFor(() => expect(request).toHaveBeenCalled());
   await waitFor(() => expect(saveButton()).toBeEnabled());

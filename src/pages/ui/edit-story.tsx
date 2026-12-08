@@ -1,20 +1,16 @@
-import { createPageMeta } from '~/shared/lib';
+import { createPageMeta, isUuid } from '~/shared/lib';
 import { useForm } from '@tanstack/react-form';
 import { useIsMutating } from '@tanstack/react-query';
 import { data, useLoaderData, useNavigate } from 'react-router';
 import {
   STORY_ERROR,
   STORY_TOAST_MESSAGE,
-  StoryDetail,
-  StoryForm,
   type StoryFormValues,
   storyResponseAdapter,
   useEditStory,
 } from '~/entities/story';
-import {
-  ThumbnailPicker,
-  UPLOAD_IMAGE_MUTATION_KEY,
-} from '~/features/upload-image';
+import { UPLOAD_IMAGE_MUTATION_KEY } from '~/features/upload-image';
+import { createSeriesRepository } from '~/server/series/repository.server';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
@@ -24,6 +20,7 @@ import { createPublicRepository } from '~/server/supabase/repository.server';
 import { toast } from '~/shared/lib/toast';
 import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
+import { StoryEditor } from '~/widgets/story-editor';
 import type { Route } from './+types/edit-story';
 
 export const meta = () =>
@@ -47,6 +44,12 @@ export const loader = async ({
     });
   }
 
+  if (!isUuid(id)) {
+    throw data(STORY_ERROR.NOT_FOUND.message, {
+      status: STORY_ERROR.NOT_FOUND.status,
+    });
+  }
+
   const storyRepository = createPublicRepository(
     context,
     createStoryRepository,
@@ -58,14 +61,20 @@ export const loader = async ({
     throw data(owned.error.message, { status: owned.error.status });
   }
 
+  const series = await createPublicRepository(
+    context,
+    createSeriesRepository,
+  ).getSeriesOptions(user.id);
+
   return {
     story: storyResponseAdapter(owned.story),
     user,
+    series,
   };
 };
 
 const Page = () => {
-  const { story, user } = useLoaderData<typeof loader>();
+  const { story, user, series } = useLoaderData<typeof loader>();
   const [preview, onTogglePreview] = useToggle();
   const mutation = useEditStory();
   const isUploading =
@@ -74,6 +83,7 @@ const Page = () => {
     title: story?.title ?? '',
     content: story?.content ?? '',
     thumbnailUrl: story?.thumbnailUrl ?? null,
+    seriesId: story?.seriesId ?? null,
   };
 
   const navigate = useNavigate();
@@ -88,12 +98,15 @@ const Page = () => {
           ...(value.thumbnailUrl !== defaultValues.thumbnailUrl && {
             thumbnailUrl: value.thumbnailUrl,
           }),
+          ...(value.seriesId !== defaultValues.seriesId && {
+            seriesId: value.seriesId,
+          }),
           userKey: user.id,
         });
         toast.success(STORY_TOAST_MESSAGE.EDIT_SUCCESS);
         navigate(PATHS.STORY.DETAIL(result.storyId));
       } catch {
-        // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+        return;
       }
     },
   });
@@ -131,29 +144,13 @@ const Page = () => {
             <VisuallyHidden>글 수정</VisuallyHidden>
           </h1>
         )}
-        {preview ? (
-          <StoryDetail
-            summary={story?.summary ?? ''}
-            thumbnailUrl={form.state.values.thumbnailUrl}
-            title={form.state.values.title}
-            createdAt={story?.createdAt ?? new Date()}
-            content={form.state.values.content}
-          />
-        ) : (
-          <StoryForm
-            form={form}
-            thumbnail={
-              <form.Field name="thumbnailUrl">
-                {(field) => (
-                  <ThumbnailPicker
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                  />
-                )}
-              </form.Field>
-            }
-          />
-        )}
+        <StoryEditor
+          form={form}
+          preview={preview}
+          series={series}
+          summary={story?.summary}
+          createdAt={story?.createdAt}
+        />
       </main>
     </>
   );

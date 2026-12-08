@@ -10,6 +10,7 @@ export * from './input';
 export * from './md-helper';
 export * from './md-toc';
 export * from './md-viewer';
+export * from './select';
 export * from './spinner';
 export * from './tabs';
 export * from './textarea';
