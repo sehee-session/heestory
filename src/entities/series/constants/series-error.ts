@@ -31,4 +31,8 @@ export const SERIES_ERROR = {
     status: 409,
     message: '시리즈에 글을 더 넣을 수 없습니다. (최대 1000개)',
   },
+  LIMIT_REACHED: {
+    status: 409,
+    message: '시리즈는 최대 1000개까지 만들 수 있습니다.',
+  },
 } as const;

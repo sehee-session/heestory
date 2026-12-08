@@ -41,3 +41,11 @@ export const getSeriesReorderError = (error: unknown) => {
 
   return null;
 };
+
+export const getSeriesCreateError = (error: unknown) => {
+  if (hasMessage(getMessages(error), ['series limit reached'])) {
+    return SERIES_ERROR.LIMIT_REACHED;
+  }
+
+  return null;
+};
