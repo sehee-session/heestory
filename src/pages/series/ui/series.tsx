@@ -6,18 +6,16 @@ import {
   useSearchParams,
 } from 'react-router';
 import { SERIES_ERROR, seriesDetailResponseAdapter } from '~/entities/series';
-import { SignOutForm } from '~/features/sign-out';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { createPageMeta, isUuid } from '~/shared/lib';
-import { Header } from '~/widgets/header';
+import { SiteHeader } from '~/widgets/header';
 import {
   SERIES_STORY_ORDER,
   SeriesDetail,
   type SeriesStoryOrder,
 } from '~/widgets/series-detail';
 import type { Route } from './+types/series';
-import { WriteStoryButton } from '~/features/write-story';
 
 export const meta = ({ loaderData }: Route.MetaArgs) =>
   loaderData
@@ -104,13 +102,7 @@ const Page = () => {
 
   return (
     <>
-      <Header
-        text="series"
-        actions={[
-          <WriteStoryButton key="write" />,
-          <SignOutForm key="sign-out" />,
-        ]}
-      />
+      <SiteHeader text="series" />
       <main>
         <SeriesDetail
           series={series}

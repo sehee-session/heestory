@@ -2,20 +2,16 @@ import { data, useLoaderData, useRouteLoaderData } from 'react-router';
 import {
   createStoryMeta,
   STORY_ERROR,
-  StoryDetail,
   storyResponseAdapter,
 } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { UserInfo } from '~/entities/user';
-import { SignOutForm } from '~/features/sign-out';
-import { DeleteStoryButton } from '~/features/delete-story';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { isUuid } from '~/shared/lib';
 import { MarkdownToc } from '~/shared/ui';
-import { Header } from '~/widgets/header';
+import { SiteHeader } from '~/widgets/header';
+import { StoryDetail } from '~/widgets/story-detail';
 import type { Route } from './+types/story';
-import { EditStoryButton } from '~/features/edit-story';
-import { WriteStoryButton } from '~/features/write-story';
 
 export const meta = ({ loaderData }: Route.MetaArgs) =>
   loaderData ? createStoryMeta(loaderData) : [];
@@ -64,25 +60,9 @@ const Page = () => {
 
   return (
     <>
-      <Header
-        text="stories"
-        actions={[
-          <WriteStoryButton key="write" />,
-          <SignOutForm key="sign-out" />,
-        ]}
-      />
+      <SiteHeader text="stories" />
       <main>
-        <StoryDetail
-          {...story}
-          actions={
-            user?.id === story.userKey ? (
-              <>
-                <EditStoryButton id={story.id} key="edit" />
-                <DeleteStoryButton id={story.id} key="delete" />
-              </>
-            ) : undefined
-          }
-        />
+        <StoryDetail {...story} isOwner={user?.id === story.userKey} />
         <MarkdownToc {...story} />
         {story.userProfiles && (
           <UserInfo {...story.userProfiles} linkToProfile />

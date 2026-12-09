@@ -10,15 +10,13 @@ import { SeriesGrid, seriesSummaryResponseAdapter } from '~/entities/series';
 import { USER_ERROR, UserInfo, userResponseAdapter } from '~/entities/user';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createUserRepository } from '~/server/user/repository.server';
-import { SignOutForm } from '~/features/sign-out';
 import { PATHS } from '~/shared/constants';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { Button, Icon, Tabs, VisuallyHidden } from '~/shared/ui';
-import { Header } from '~/widgets/header';
+import { SiteHeader } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
 import type { Route } from './+types/user';
 import * as styles from './user.css';
-import { WriteStoryButton } from '~/features/write-story';
 
 export const meta = ({ params }: Route.MetaArgs) =>
   createPageMeta({
@@ -111,13 +109,7 @@ const Page = ({ params }: Route.ComponentProps) => {
 
   return (
     <>
-      <Header
-        text={`${params.username}`}
-        actions={[
-          <WriteStoryButton key="write" />,
-          <SignOutForm key="sign-out" />,
-        ]}
-      />
+      <SiteHeader text={`${params.username}`} />
       <main>
         <h1>
           <VisuallyHidden>{`${params.username}의 글`}</VisuallyHidden>

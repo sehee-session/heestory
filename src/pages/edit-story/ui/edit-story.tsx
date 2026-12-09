@@ -12,6 +12,7 @@ import { useToggle } from '~/shared/hooks';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
+import { StoryDetail } from '~/widgets/story-detail';
 import { StoryEditor } from '~/widgets/story-editor';
 import type { Route } from './+types/edit-story';
 
@@ -100,18 +101,20 @@ const Page = () => {
         ]}
       />
       <main>
-        {!preview && (
-          <h1>
-            <VisuallyHidden>글 수정</VisuallyHidden>
-          </h1>
+        {preview ? (
+          <StoryDetail
+            {...form.state.values}
+            summary={story?.summary ?? ''}
+            createdAt={story?.createdAt ?? new Date()}
+          />
+        ) : (
+          <>
+            <h1>
+              <VisuallyHidden>글 수정</VisuallyHidden>
+            </h1>
+            <StoryEditor form={form} series={series} />
+          </>
         )}
-        <StoryEditor
-          form={form}
-          preview={preview}
-          series={series}
-          summary={story?.summary}
-          createdAt={story?.createdAt}
-        />
       </main>
     </>
   );

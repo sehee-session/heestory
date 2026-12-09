@@ -1,10 +1,7 @@
 import { createPageMeta } from '~/shared/lib';
-import { SignOutForm } from '~/features/sign-out';
 import { Icon, Tabs, VisuallyHidden } from '~/shared/ui';
-import { Header } from '~/widgets/header';
+import { SiteHeader } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
-import { GoToMyPageButton } from '~/features/go-to-my-page';
-import { WriteStoryButton } from '~/features/write-story';
 
 export const meta = () =>
   createPageMeta({
@@ -19,14 +16,7 @@ const tabs = [{ label: '최신순', value: TAB.LATEST, icon: 'latest' }] as cons
 const Page = () => {
   return (
     <>
-      <Header
-        text="stories"
-        actions={[
-          <WriteStoryButton key="write" />,
-          <GoToMyPageButton key="user-detail" />,
-          <SignOutForm key="sign-out" />,
-        ]}
-      />
+      <SiteHeader text="stories" showMyPage />
       <main>
         <h1>
           <VisuallyHidden>글 목록</VisuallyHidden>

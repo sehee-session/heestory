@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
+import { createQueryWrapper } from '~/shared/config/test-utils';
 import { StoryDetail } from './story-detail';
 
 const story = {
@@ -33,12 +34,36 @@ describe('StoryDetail', () => {
     expect(screen.getByText('본문 내용')).toBeInTheDocument();
   });
 
-  it('actions가 있으면 함께 보여준다', () => {
-    render(
-      <StoryDetail {...story} actions={<button type="button">수정</button>} />,
-    );
+  it('작성자면 수정·삭제 버튼을 보여준다', async () => {
+    const { Wrapper } = createQueryWrapper();
+    const Stub = createRoutesStub([
+      {
+        id: 'root',
+        path: '/',
+        Component: () => (
+          <Wrapper>
+            <StoryDetail {...story} id="s1" isOwner />
+          </Wrapper>
+        ),
+        loader: () => ({ user: { id: 'u1' } }),
+      },
+    ]);
+    render(<Stub initialEntries={['/']} />);
 
-    expect(screen.getByRole('button', { name: '수정' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: '글 수정하기' }),
+    ).toHaveAttribute('href', '/stories/s1/edit');
+    expect(
+      screen.getByRole('button', { name: '글 삭제하기' }),
+    ).toBeInTheDocument();
+  });
+
+  it('작성자가 아니면 수정·삭제 버튼이 없다', () => {
+    render(<StoryDetail {...story} id="s1" />);
+
+    expect(
+      screen.queryByRole('button', { name: '글 삭제하기' }),
+    ).not.toBeInTheDocument();
   });
 
   it('시리즈가 있으면 본문 뒤에 시리즈 영역을 보여준다', () => {
