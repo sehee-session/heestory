@@ -12,9 +12,10 @@ import {
 import { supabaseMiddleware } from '~/server/supabase/middleware.server';
 import { authUserContext } from '~/server/auth/context.server';
 import type { Route } from './+types/root';
-import { StatusUI } from './pages';
+import { StatusUI } from './widgets/status-page';
 import { getColorMode } from '~/server/color-mode/cookie.server';
-import { SITE_NAME } from './shared/constants';
+import type { AuthRootData } from './entities/user';
+import { SITE_NAME, type ColorModeRootData } from './shared/constants';
 import { pageTitle } from './shared/lib';
 import { ReactQueryProvider } from './shared/provider';
 import './shared/styles';
@@ -53,7 +54,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
   return {
     colorMode: await getColorMode(request),
     user: context.get(authUserContext),
-  };
+  } satisfies AuthRootData & ColorModeRootData;
 };
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {

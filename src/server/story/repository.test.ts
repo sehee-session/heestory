@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CREATE_STORY_GQL } from './gql/create-story';
 import { DELETE_STORY_GQL } from './gql/delete-story';
 import { FETCH_STORY_GQL } from './gql/fetch-story';
+import { FETCH_STORY_DETAIL_GQL } from './gql/fetch-story-detail';
 import { FETCH_STORY_IMAGE_URLS_GQL } from './gql/fetch-story-image-urls';
 import { FETCH_STORY_LIST_GQL } from './gql/fetch-story-list';
 import { createStoryRepository } from './repository.server';
@@ -46,6 +47,57 @@ describe('createStoryRepository', () => {
 
       await expect(repository().getStoryById('1')).resolves.toBeUndefined();
     });
+
+    it('상세 쿼리는 시리즈 id를 가져온다', () => {
+      expect(FETCH_STORY_GQL).toMatch(/\bseries_id\b/);
+    });
+
+    it('시리즈 글 목록은 가져오지 않는다', () => {
+      expect(FETCH_STORY_GQL).not.toMatch(/\bseries\s*{/);
+    });
+  });
+
+  describe('getStoryDetail', () => {
+    it('글 상세 쿼리로 조회해서 첫 번째 node를 돌려준다', async () => {
+      requestMock.mockResolvedValue({
+        storiesCollection: { edges: [{ node: node('1') }] },
+      });
+
+      await expect(repository().getStoryDetail('1')).resolves.toEqual(
+        node('1'),
+      );
+      expect(requestMock).toHaveBeenCalledWith(FETCH_STORY_DETAIL_GQL, {
+        id: '1',
+      });
+    });
+
+    it.each([
+      ['결과가 없을 때', { storiesCollection: { edges: [] } }],
+      ['collection이 null일 때', { storiesCollection: null }],
+    ])('%s undefined를 돌려준다', async (_, response) => {
+      requestMock.mockResolvedValue(response);
+
+      await expect(repository().getStoryDetail('1')).resolves.toBeUndefined();
+    });
+
+    it('시리즈의 id·제목·표지와 글 목록(id·제목)을 같이 가져온다', () => {
+      expect(FETCH_STORY_DETAIL_GQL).toMatch(
+        /series\s*{\s*id\s+title\s+thumbnail_url\s+storiesCollection\b[\s\S]*?node\s*{\s*id\s+title\s*}/,
+      );
+    });
+
+    it('시리즈 글 목록은 시리즈 상세와 같은 순서(편 번호 → 만든 시간)로 가져온다', () => {
+      expect(FETCH_STORY_DETAIL_GQL).toMatch(
+        /orderBy:\s*\[\s*{\s*series_order:\s*AscNullsLast\s*}\s*{\s*created_at:\s*AscNullsLast\s*}\s*\]/,
+      );
+    });
+
+    it('글쓴이 정보와 시리즈 id도 글 조회와 같이 가져온다', () => {
+      expect(FETCH_STORY_DETAIL_GQL).toMatch(
+        /user_profiles\s*{\s*id\s+username\s+avatar_url\s+intro\s*}/,
+      );
+      expect(FETCH_STORY_DETAIL_GQL).toMatch(/\bseries_id\b/);
+    });
   });
 
   describe('getStoryImageUrls', () => {
@@ -70,7 +122,6 @@ describe('createStoryRepository', () => {
       });
     });
 
-    // 페이지를 넘기는 사이 글이 빠지거나 겹치지 않도록 순서를 고정한다
     it('id 순서로 정렬해서 조회한다', () => {
       expect(FETCH_STORY_IMAGE_URLS_GQL).toMatch(
         /orderBy:\s*\[\s*{\s*id:\s*AscNullsLast\s*}\s*\]/,
@@ -101,7 +152,6 @@ describe('createStoryRepository', () => {
       });
     });
 
-    // 목록과 상세가 같은 StoryResponse로 바뀌므로 작성자 필드도 같아야 한다
     it('목록 쿼리도 상세 쿼리와 같은 작성자 필드(intro 포함)를 가져온다', () => {
       const authorFields = (query: string) =>
         query
@@ -140,6 +190,7 @@ describe('createStoryRepository', () => {
       title: 't',
       content: 'c',
       thumbnailUrl: null,
+      seriesId: null,
     });
   });
 
@@ -158,6 +209,26 @@ describe('createStoryRepository', () => {
       title: 't',
       content: 'c',
       thumbnailUrl: '/images/u1/a.png',
+      seriesId: null,
+    });
+  });
+
+  it('createStory는 시리즈 id를 함께 저장한다', async () => {
+    requestMock.mockResolvedValue({
+      insertIntostoriesCollection: { records: [node('1')] },
+    });
+
+    await repository().createStory({
+      title: 't',
+      content: 'c',
+      seriesId: 'series-1',
+    });
+
+    expect(requestMock).toHaveBeenCalledWith(CREATE_STORY_GQL, {
+      title: 't',
+      content: 'c',
+      thumbnailUrl: null,
+      seriesId: 'series-1',
     });
   });
 
@@ -191,6 +262,23 @@ describe('createStoryRepository', () => {
         id: '1',
         userKey: 'u1',
         set: { title: 't', content: 'c', thumbnail_url: thumbnailUrl },
+      });
+    });
+
+    it.each([
+      ['id가 있으면 그 시리즈로 바꾼다', 'series-1'],
+      ['null이면 시리즈에서 뺀다', null],
+    ])('seriesId: %s', async (_, seriesId) => {
+      requestMock.mockResolvedValue({
+        updatestoriesCollection: { records: [node('1')] },
+      });
+
+      await repository().updateStory({ ...input, seriesId });
+
+      expect(requestMock).toHaveBeenCalledWith(UPDATE_STORY_GQL, {
+        id: '1',
+        userKey: 'u1',
+        set: { title: 't', content: 'c', series_id: seriesId },
       });
     });
 

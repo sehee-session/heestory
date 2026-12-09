@@ -1,5 +1,5 @@
 import { data } from 'react-router';
-import { AUTH_ERROR } from '~/entities/auth';
+import { AUTH_ERROR } from '~/entities/user';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createSupabaseAdminClient } from '~/server/supabase/admin.server';
 import { supabaseContext } from '~/server/supabase/context.server';

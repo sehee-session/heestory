@@ -5,7 +5,7 @@ import { prepareImage } from '../lib/prepare-image';
 
 export const UPLOAD_IMAGE_MUTATION_KEY = ['upload-image'] as const;
 
-export type UploadImageResult = { url: string };
+type UploadImageResult = { url: string };
 
 export const useUploadImage = () =>
   useMutation<UploadImageResult, Error, File>({

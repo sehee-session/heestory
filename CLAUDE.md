@@ -8,7 +8,7 @@
 
 | 레이어 | 역할 | 예시 |
 | --- | --- | --- |
-| `pages` | 라우트에 연결되는 화면. 위젯·피처를 조합한다 | `pages/ui/stories.tsx` |
+| `pages` | 라우트에 연결되는 화면. 위젯·피처를 조합한다 | `pages/stories/ui/stories.tsx` |
 | `widgets` | 여러 피처·엔티티를 조합한 독립적인 UI 블록 | `widgets/header`, `story-list` |
 | `features` | 사용자 행동 단위 기능. 슬라이스 이름은 행동(동사-명사)으로 짓는다 | `features/sign-in`, `sign-out`, `withdrawal`, `delete-story` |
 | `entities` | 도메인 엔티티 (모델·타입·스키마, 쿼리 훅, 엔티티 UI) | `entities/story`, `user` |
@@ -25,9 +25,10 @@
 
 | 폴더 | 내용 |
 | --- | --- |
-| `story`, `user` | 도메인별 repository, GraphQL 쿼리(`gql/`), 여러 단계가 묶인 도메인 로직(`service.server.ts`) |
+| `story`, `series`, `user` | 도메인별 repository, GraphQL 쿼리(`gql/`), 여러 단계가 묶인 도메인 로직(`service.server.ts`) |
+| `image` | 이미지 업로드(R2 저장), 안 쓰는 이미지 정리(Worker cron) |
 | `auth` | 로그인 사용자 context(`authUserContext`), loader/action 인증 가드(`requireAuth`, `requireGuest`) |
-| `supabase` | Supabase 서버 클라이언트 context, 세션 쿠키를 처리하는 미들웨어, repository 생성 헬퍼, 관리자 클라이언트(`admin.server.ts`, secret key는 여기서만 읽는다) |
+| `supabase` | Supabase 서버 클라이언트 context, 세션 쿠키를 처리하는 미들웨어, repository 생성 헬퍼, GraphQL 클라이언트(`graphql.server.ts`), 관리자 클라이언트(`admin.server.ts`, secret key는 여기서만 읽는다) |
 | `cloudflare` | Worker `env`·`ctx` context |
 | `color-mode` | color-mode 쿠키 |
 | `http` | API 라우트 헬퍼 (`errorResponse`, `checkMethod`, `handleApiError`) |
@@ -50,7 +51,19 @@
 - **슬라이스 외부에서는 public API(`index.ts`)로만 import한다.** 슬라이스 내부 파일 경로로 직접 import하지 않는다.
   - O `import { StoryCard } from '~/entities/story';`
   - X `import { StoryCard } from '~/entities/story/ui/story-card';`
-- 슬라이스 안에서 새로 만든 것을 밖에서 써야 하면 그 슬라이스의 `index.ts`에 export를 추가한다.
+  - 예외: `pages`는 맨 위 레이어라 아무도 import하지 않으므로 슬라이스에 `index.ts`를 두지 않는다. `routes.ts`가 슬라이스 안 라우트 파일 경로(`pages/story/ui/story.tsx`)를 직접 가리킨다.
+- **`shared`는 세그먼트 배럴(`~/shared/{세그먼트}`)로만 import한다.** `shared`는 슬라이스 없이 세그먼트(`ui`, `lib`, `api`, `constants`, `hooks`, `provider`, `styles`)로 나뉘므로, 세그먼트의 `index.ts`가 public API다. 파일 경로까지 적지 않는다.
+  - O `import { toast } from '~/shared/lib';`
+  - X `import { toast } from '~/shared/lib/toast';`
+  - 예외: 테스트의 `vi.mock`과 그 mock을 꺼내 쓰는 import는 파일 경로를 쓴다 (`vi.mock('~/shared/api/fetcher')`). 배럴 경로로 mock하면 배럴의 다른 export까지 전부 가짜가 된다. `~/shared/config/test-utils`도 배럴이 없어 파일 경로로 쓴다.
+  - `shared` 안의 파일끼리는 상대 경로(`../lib/toast`)를 써도 된다.
+- **한 파일에서 같은 모듈은 import 한 줄로 합친다.** import 경로를 바꾸고 나면 같은 배럴을 가져오는 줄이 두 개가 되지 않았는지 확인한다.
+  - O `import { createPageMeta, toast } from '~/shared/lib';`
+  - X `import { createPageMeta } from '~/shared/lib';` + `import { toast } from '~/shared/lib';`
+- **요청만 보내는 얇은 훅은 `entities/{도메인}/api`에 둔다.** `useMutation`에 `fetcher` 호출 하나뿐인 훅이 대상이다. features에는 그 훅을 쓰는 UI, 폼 훅(검증·토스트·이동·캐시 처리), 요청 앞뒤 가공 로직만 둔다. 요청 전에 이미지 변환 같은 가공이 끼면 features에 둘 수 있다.
+  - O `entities/series/api/use-delete-series.ts`를 `features/delete-series/ui`에서 `import { useDeleteSeries } from '~/entities/series';`로 쓴다.
+  - X `features/delete-series/api/use-delete-series.ts`에 요청 훅만 둔다.
+- 슬라이스·세그먼트 안에서 새로 만든 것을 밖에서 써야 하면 그 `index.ts`에 export를 추가한다. 안에서만 쓰는 것은 추가하지 않는다.
 - FSD 레이어 안에는 서버 전용 코드(repository, GraphQL 쿼리 등)를 두지 않는다. `src/server`에 둔다.
 - 세그먼트 구성은 기존 슬라이스를 따른다: `ui`, `model`, `api`, `lib`, `constants`.
 - 파일명은 kebab-case를 쓴다 (`story-card.tsx`, `story-card.css.ts`).

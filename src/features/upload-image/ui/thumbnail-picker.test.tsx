@@ -12,7 +12,6 @@ vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { post: vi.fn() },
 }));
 
-// jsdom에는 canvas가 없어서 리사이징은 원본을 그대로 돌려주게 한다
 vi.mock('~/shared/lib', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/shared/lib')>()),
   resizeImage: vi.fn(async (file: File) => file),
@@ -22,11 +21,15 @@ const UPLOADED_URL = '/images/u1/0b6f1b5e-5c1a-4f0e-9a51-0f4e2b1c3d4e.png';
 
 const png = () => new File(['png'], 'photo.png', { type: 'image/png' });
 
-// 실제 페이지처럼 값을 상태로 들고 있는 테스트용 부모
 const renderPicker = ({
   initialValue = null,
   applyAccept = true,
-}: { initialValue?: string | null; applyAccept?: boolean } = {}) => {
+  label,
+}: {
+  initialValue?: string | null;
+  applyAccept?: boolean;
+  label?: string;
+} = {}) => {
   const onChange = vi.fn();
   const { Wrapper } = createQueryWrapper();
 
@@ -35,6 +38,7 @@ const renderPicker = ({
 
     return (
       <ThumbnailPicker
+        label={label}
         value={value}
         onChange={(next) => {
           onChange(next);
@@ -163,7 +167,6 @@ describe('ThumbnailPicker', () => {
   });
 
   it('이미지가 아닌 파일은 서버에 보내지 않는다', async () => {
-    // 파일 선택 창의 accept를 무시하고 고른 경우 (드래그나 "모든 파일" 선택)
     const { user, onChange } = renderPicker({ applyAccept: false });
 
     await user.upload(
@@ -187,5 +190,36 @@ describe('ThumbnailPicker', () => {
     await screen.findByRole('img', { name: '썸네일 미리보기' });
 
     expect(getFileInput().value).toBe('');
+  });
+
+  describe('label', () => {
+    it('label을 넘기면 추가 버튼·파일 선택 이름을 바꾼다', () => {
+      renderPicker({ label: '표지' });
+
+      expect(
+        screen.getByRole('button', { name: '표지 추가' }),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText('표지 이미지 선택')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: '썸네일 추가' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('label을 넘기면 미리보기 대체 텍스트도 바꾼다', () => {
+      renderPicker({ label: '표지', initialValue: UPLOADED_URL });
+
+      expect(
+        screen.getByRole('img', { name: '표지 미리보기' }),
+      ).toHaveAttribute('src', UPLOADED_URL);
+    });
+
+    it('label이 없으면 지금처럼 썸네일 문구를 쓴다', () => {
+      renderPicker({ initialValue: UPLOADED_URL });
+
+      expect(
+        screen.getByRole('img', { name: '썸네일 미리보기' }),
+      ).toBeInTheDocument();
+      expect(getFileInput()).toBeInTheDocument();
+    });
   });
 });

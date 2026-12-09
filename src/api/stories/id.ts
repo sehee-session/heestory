@@ -2,13 +2,15 @@ import { data } from 'react-router';
 import { STORY_ERROR, updateStorySchema } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { getOwnedStory } from '~/server/story/service.server';
+import { checkSeriesForStory } from '~/server/series/require-owned-series.server';
+import { getSeriesSaveError } from '~/server/series/series-save-error.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
+import { isUuid } from '~/shared/lib';
 import { errorResponse } from '~/server/http/error-response.server';
 import { methodHandlers } from '~/server/http/method-handlers.server';
 import type { Route } from './+types/id';
 
-// PATCH·DELETE 공통: 로그인 사용자가 쓴 글인지 확인하고 repository를 넘긴다
 const requireOwnedStory = async ({
   request,
   context,
@@ -24,6 +26,13 @@ const requireOwnedStory = async ({
   }
 
   const authUser = requireAuth(request, context);
+
+  if (!isUuid(id)) {
+    return {
+      ok: false,
+      response: errorResponse(STORY_ERROR.NOT_FOUND),
+    } as const;
+  }
 
   const storyRepository = await createSessionRepository(
     context,
@@ -66,11 +75,34 @@ export const action = methodHandlers({
       return errorResponse(STORY_ERROR.INVALID_INPUT);
     }
 
-    const result = await storyRepository.updateStory({
-      ...parsed.data,
-      id,
-      userKey: authUser.id,
-    });
+    if (parsed.data.seriesId) {
+      const seriesError = await checkSeriesForStory(args.context, {
+        seriesId: parsed.data.seriesId,
+        userId: authUser.id,
+      });
+
+      if (seriesError) {
+        return seriesError;
+      }
+    }
+
+    let result;
+
+    try {
+      result = await storyRepository.updateStory({
+        ...parsed.data,
+        id,
+        userKey: authUser.id,
+      });
+    } catch (error) {
+      const seriesError = getSeriesSaveError(error);
+
+      if (!seriesError) {
+        throw error;
+      }
+
+      return errorResponse(seriesError);
+    }
 
     if (!result?.id) {
       return errorResponse(STORY_ERROR.UPDATE_FAILED);

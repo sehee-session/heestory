@@ -1,10 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { fetcher } from '~/shared/api/fetcher';
-import { createQueryWrapper } from '~/shared/config/test-utils';
+import {
+  createQueryWrapper,
+  WARM_UP_TIMEOUT,
+  warmUpFirstRender,
+} from '~/shared/config/test-utils';
 import { toast } from '~/shared/lib/toast';
 
 import { DeleteStoryButton } from './delete-story-button';
@@ -38,6 +42,14 @@ const openDialog = async (user: ReturnType<typeof userEvent.setup>) => {
 
   return screen.findByRole('alertdialog');
 };
+
+beforeAll(
+  warmUpFirstRender(
+    () => renderButton(),
+    () => screen.getByRole('button', { name: '글 삭제하기' }),
+  ),
+  WARM_UP_TIMEOUT,
+);
 
 describe('DeleteStoryButton', () => {
   afterEach(() => {

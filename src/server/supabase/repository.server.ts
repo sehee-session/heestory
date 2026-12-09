@@ -1,5 +1,5 @@
 import type { RouterContextProvider } from 'react-router';
-import type { RepositoryConfig } from '~/shared/api';
+import type { RepositoryConfig } from './graphql.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { cloudflareContext } from '../cloudflare/context.server';
 import { supabaseContext } from './context.server';

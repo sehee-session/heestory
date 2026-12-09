@@ -2,7 +2,7 @@
 import { RouterContextProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
-import type { AuthUser } from '~/entities/auth';
+import type { AuthUser } from '~/entities/user';
 import { authUserContext } from './context.server';
 import { requireAuth } from './require-auth.server';
 

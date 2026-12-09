@@ -5,10 +5,16 @@ export const CREATE_STORY_GQL = gql`
     $title: String!
     $content: String!
     $thumbnailUrl: String
+    $seriesId: UUID
   ) {
     insertIntostoriesCollection(
       objects: [
-        { title: $title, content: $content, thumbnail_url: $thumbnailUrl }
+        {
+          title: $title
+          content: $content
+          thumbnail_url: $thumbnailUrl
+          series_id: $seriesId
+        }
       ]
     ) {
       records {
@@ -18,6 +24,8 @@ export const CREATE_STORY_GQL = gql`
         summary
         thumbnail_url
         content
+        series_id
+        series_order
         created_at
         updated_at
       }

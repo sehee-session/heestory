@@ -1,4 +1,4 @@
-import { createRepository } from '~/shared/api';
+import { createRepository } from '../supabase/graphql.server';
 import type {
   CreateStorySchema,
   StoryResponse,
@@ -7,6 +7,7 @@ import type {
 import { CREATE_STORY_GQL } from './gql/create-story';
 import { DELETE_STORY_GQL } from './gql/delete-story';
 import { FETCH_STORY_GQL } from './gql/fetch-story';
+import { FETCH_STORY_DETAIL_GQL } from './gql/fetch-story-detail';
 import { FETCH_STORY_IMAGE_URLS_GQL } from './gql/fetch-story-image-urls';
 import { FETCH_STORY_LIST_GQL } from './gql/fetch-story-list';
 import { UPDATE_STORY_GQL } from './gql/update-story';
@@ -16,6 +17,14 @@ export const createStoryRepository = createRepository((request) => ({
     const result = await request<{
       storiesCollection: { edges: { node: StoryResponse }[] } | null;
     }>(FETCH_STORY_GQL, { id });
+
+    return result.storiesCollection?.edges?.at(0)?.node;
+  },
+
+  getStoryDetail: async (id: string) => {
+    const result = await request<{
+      storiesCollection: { edges: { node: StoryResponse }[] } | null;
+    }>(FETCH_STORY_DETAIL_GQL, { id });
 
     return result.storiesCollection?.edges?.at(0)?.node;
   },
@@ -70,13 +79,19 @@ export const createStoryRepository = createRepository((request) => ({
     };
   },
 
-  createStory: async ({ title, content, thumbnailUrl }: CreateStorySchema) => {
+  createStory: async ({
+    title,
+    content,
+    thumbnailUrl,
+    seriesId,
+  }: CreateStorySchema) => {
     const result = await request<{
       insertIntostoriesCollection: { records: StoryResponse[] };
     }>(CREATE_STORY_GQL, {
       title,
       content,
       thumbnailUrl: thumbnailUrl ?? null,
+      seriesId: seriesId ?? null,
     });
 
     return result.insertIntostoriesCollection.records[0];
@@ -87,12 +102,14 @@ export const createStoryRepository = createRepository((request) => ({
     title,
     content,
     thumbnailUrl,
+    seriesId,
     userKey,
   }: UpdateStorySchema) => {
     const set = {
       title,
       content,
       ...(thumbnailUrl !== undefined && { thumbnail_url: thumbnailUrl }),
+      ...(seriesId !== undefined && { series_id: seriesId }),
     };
 
     const result = await request<{

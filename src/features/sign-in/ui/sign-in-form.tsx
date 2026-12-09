@@ -1,6 +1,6 @@
 import React from 'react';
 import { Form, useSearchParams } from 'react-router';
-import { useSignIn } from '~/entities/auth';
+import { useSignIn } from '~/entities/user';
 import { Button, Icon } from '~/shared/ui';
 import { navigateToUrl } from '../lib/navigate-to-url';
 

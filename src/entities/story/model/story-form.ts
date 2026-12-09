@@ -8,6 +8,7 @@ export type StoryFormValues = {
   title: string;
   content: string;
   thumbnailUrl: string | null;
+  seriesId: string | null;
 };
 
 type StoryValidator = FormValidateOrFn<StoryFormValues> | undefined;
