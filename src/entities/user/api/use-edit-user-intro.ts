@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { UpdateUserIntroSchema } from '~/entities/user';
+import type { UpdateUserIntroSchema } from '../model/update-user-intro-schema';
 import { fetcher } from '~/shared/api';
 import { API_PATHS } from '~/shared/constants';
 

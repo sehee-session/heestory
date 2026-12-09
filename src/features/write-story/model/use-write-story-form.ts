@@ -1,9 +1,12 @@
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from 'react-router';
-import { STORY_TOAST_MESSAGE, type StoryFormValues } from '~/entities/story';
+import {
+  STORY_TOAST_MESSAGE,
+  type StoryFormValues,
+  useWriteStory,
+} from '~/entities/story';
 import { PATHS } from '~/shared/constants';
 import { toast } from '~/shared/lib';
-import { useWriteStory } from '../api/use-write-story';
 
 const defaultValues: StoryFormValues = {
   title: '',

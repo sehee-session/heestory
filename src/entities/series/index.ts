@@ -1,5 +1,7 @@
 export * from './api/use-create-series';
+export * from './api/use-delete-series';
 export * from './api/use-edit-series';
+export * from './api/use-reorder-series';
 
 export * from './constants/series-error';
 export * from './constants/series-toast-message';

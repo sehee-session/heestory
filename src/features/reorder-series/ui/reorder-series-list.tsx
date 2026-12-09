@@ -1,9 +1,12 @@
 import React from 'react';
 import { useRevalidator } from 'react-router';
-import { SERIES_TOAST_MESSAGE, type SeriesStory } from '~/entities/series';
+import {
+  SERIES_TOAST_MESSAGE,
+  type SeriesStory,
+  useReorderSeries,
+} from '~/entities/series';
 import { toast } from '~/shared/lib';
 import { Button, Icon } from '~/shared/ui';
-import { useReorderSeries } from '../api/use-reorder-series';
 import { moveItem } from '../lib/move-item';
 import * as styles from './reorder-series-list.css';
 

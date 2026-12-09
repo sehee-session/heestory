@@ -1,9 +1,8 @@
 import { useNavigate } from 'react-router';
-import { STORY_TOAST_MESSAGE } from '~/entities/story';
+import { STORY_TOAST_MESSAGE, useDeleteStory } from '~/entities/story';
 import { PATHS } from '~/shared/constants';
 import { toast } from '~/shared/lib';
 import { Button, Confirm, Icon } from '~/shared/ui';
-import { useDeleteStory } from '../api/use-delete-story';
 
 export const DeleteStoryButton = ({ id }: { id: string }) => {
   const mutation = useDeleteStory();

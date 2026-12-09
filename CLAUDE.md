@@ -59,6 +59,9 @@
 - **한 파일에서 같은 모듈은 import 한 줄로 합친다.** import 경로를 바꾸고 나면 같은 배럴을 가져오는 줄이 두 개가 되지 않았는지 확인한다.
   - O `import { createPageMeta, toast } from '~/shared/lib';`
   - X `import { createPageMeta } from '~/shared/lib';` + `import { toast } from '~/shared/lib';`
+- **요청만 보내는 얇은 훅은 `entities/{도메인}/api`에 둔다.** `useMutation`에 `fetcher` 호출 하나뿐인 훅이 대상이다. features에는 그 훅을 쓰는 UI, 폼 훅(검증·토스트·이동·캐시 처리), 요청 앞뒤 가공 로직만 둔다. 요청 전에 이미지 변환 같은 가공이 끼면 features에 둘 수 있다.
+  - O `entities/series/api/use-delete-series.ts`를 `features/delete-series/ui`에서 `import { useDeleteSeries } from '~/entities/series';`로 쓴다.
+  - X `features/delete-series/api/use-delete-series.ts`에 요청 훅만 둔다.
 - 슬라이스·세그먼트 안에서 새로 만든 것을 밖에서 써야 하면 그 `index.ts`에 export를 추가한다. 안에서만 쓰는 것은 추가하지 않는다.
 - FSD 레이어 안에는 서버 전용 코드(repository, GraphQL 쿼리 등)를 두지 않는다. `src/server`에 둔다.
 - 세그먼트 구성은 기존 슬라이스를 따른다: `ui`, `model`, `api`, `lib`, `constants`.
