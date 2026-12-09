@@ -2,7 +2,7 @@ import { redirect } from 'react-router';
 import { createUserRepository } from '~/server/user/repository.server';
 import { PATHS } from '~/shared/constants';
 import { cloudflareContext } from '~/server/cloudflare/context.server';
-import { getSafeReturnTo } from '~/shared/lib/safe-return-to';
+import { getSafeReturnTo } from '~/shared/lib';
 import { supabaseContext } from '~/server/supabase/context.server';
 import type { Route } from './+types/callback';
 

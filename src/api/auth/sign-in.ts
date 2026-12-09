@@ -1,7 +1,7 @@
 import { data } from 'react-router';
 import { AUTH_ERROR, signInSchema } from '~/entities/auth';
 import { API_PATHS, COMMON_ERROR } from '~/shared/constants';
-import { getSafeReturnTo } from '~/shared/lib/safe-return-to';
+import { getSafeReturnTo } from '~/shared/lib';
 import { supabaseContext } from '~/server/supabase/context.server';
 import { errorResponse } from '~/server/http/error-response.server';
 import { methodHandlers } from '~/server/http/method-handlers.server';

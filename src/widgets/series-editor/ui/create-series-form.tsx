@@ -5,7 +5,7 @@ import {
   type SeriesFormValues,
   useCreateSeries,
 } from '~/entities/series';
-import { toast } from '~/shared/lib/toast';
+import { toast } from '~/shared/lib';
 import { SeriesForm } from './series-form';
 
 const defaultValues: SeriesFormValues = { title: '', thumbnailUrl: null };

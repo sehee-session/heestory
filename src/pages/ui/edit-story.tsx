@@ -1,4 +1,4 @@
-import { createPageMeta, isUuid } from '~/shared/lib';
+import { createPageMeta, isUuid, toast } from '~/shared/lib';
 import { useForm } from '@tanstack/react-form';
 import { useIsMutating } from '@tanstack/react-query';
 import { data, useLoaderData, useNavigate } from 'react-router';
@@ -14,10 +14,9 @@ import { createSeriesRepository } from '~/server/series/repository.server';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
-import { PATHS } from '~/shared/constants/paths';
+import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { toast } from '~/shared/lib/toast';
 import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import { StoryEditor } from '~/widgets/story-editor';

@@ -1,4 +1,4 @@
-import { createPageMeta } from '~/shared/lib';
+import { createPageMeta, toast } from '~/shared/lib';
 import { useForm } from '@tanstack/react-form';
 import { useIsMutating } from '@tanstack/react-query';
 import { useLoaderData, useNavigate } from 'react-router';
@@ -13,7 +13,6 @@ import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
-import { toast } from '~/shared/lib/toast';
 import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import { StoryEditor } from '~/widgets/story-editor';
