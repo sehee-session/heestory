@@ -6,12 +6,16 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SeriesSummary } from '~/entities/series';
 import type { User } from '~/entities/user';
 import { fetcher } from '~/shared/api/fetcher';
-import { createQueryWrapper } from '~/shared/config/test-utils';
+import {
+  createQueryWrapper,
+  WARM_UP_TIMEOUT,
+  warmUpFirstRender,
+} from '~/shared/config/test-utils';
 
 import UserPage from './user';
 
@@ -89,6 +93,17 @@ const renderUserPage = (...entries: string[]) => {
 
 const tab = (name: string) => screen.findByRole('tab', { name });
 const search = () => screen.getByRole('status', { name: '주소 검색값' });
+
+beforeAll(
+  warmUpFirstRender(
+    () => {
+      vi.mocked(fetcher.get).mockReturnValue(new Promise(() => {}));
+      renderUserPage('/users/hee');
+    },
+    () => screen.getByRole('tab', { name: '글' }),
+  ),
+  WARM_UP_TIMEOUT,
+);
 
 describe('사용자 화면 탭', () => {
   beforeEach(() => {

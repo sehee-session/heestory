@@ -1,11 +1,15 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Story } from '~/entities/story';
 import { fetcher } from '~/shared/api/fetcher';
-import { createQueryWrapper } from '~/shared/config/test-utils';
+import {
+  createQueryWrapper,
+  WARM_UP_TIMEOUT,
+  warmUpFirstRender,
+} from '~/shared/config/test-utils';
 
 import EditStoryPage from './edit-story';
 import WriteStoryPage from './write-story';
@@ -77,6 +81,14 @@ const fileInput = () =>
   screen.findByLabelText<HTMLInputElement>('썸네일 이미지 선택');
 const saveButton = () => screen.getByRole('button', { name: '저장' });
 const previewButton = () => screen.getByRole('button', { name: '미리보기' });
+
+beforeAll(
+  warmUpFirstRender(
+    () => renderPage('/stories/new'),
+    () => screen.getByPlaceholderText('제목'),
+  ),
+  WARM_UP_TIMEOUT,
+);
 
 describe('글 작성 페이지 썸네일', () => {
   beforeEach(() => {

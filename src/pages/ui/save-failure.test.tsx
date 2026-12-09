@@ -1,12 +1,16 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub, Outlet } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Story } from '~/entities/story';
 import type { User } from '~/entities/user';
 import { fetcher } from '~/shared/api/fetcher';
-import { createQueryWrapper } from '~/shared/config/test-utils';
+import {
+  createQueryWrapper,
+  WARM_UP_TIMEOUT,
+  warmUpFirstRender,
+} from '~/shared/config/test-utils';
 import { toast } from '~/shared/lib/toast';
 
 import EditStoryPage from './edit-story';
@@ -94,6 +98,14 @@ const expectStayed = async (request: ReturnType<typeof vi.fn>) => {
   expect(screen.queryByText('이동한 페이지')).not.toBeInTheDocument();
   expect(toast.success).not.toHaveBeenCalled();
 };
+
+beforeAll(
+  warmUpFirstRender(
+    () => renderPage('/stories/new'),
+    () => screen.getByPlaceholderText('제목'),
+  ),
+  WARM_UP_TIMEOUT,
+);
 
 describe('저장 실패', () => {
   beforeEach(() => {

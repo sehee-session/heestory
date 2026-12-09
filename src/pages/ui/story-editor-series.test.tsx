@@ -1,11 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Story } from '~/entities/story';
 import { fetcher } from '~/shared/api/fetcher';
-import { createQueryWrapper } from '~/shared/config/test-utils';
+import {
+  createQueryWrapper,
+  WARM_UP_TIMEOUT,
+  warmUpFirstRender,
+} from '~/shared/config/test-utils';
 
 import EditStoryPage from './edit-story';
 import WriteStoryPage from './write-story';
@@ -74,6 +78,14 @@ const chooseSeries = async (
   await user.click(await seriesSelect());
   await user.click(await screen.findByRole('option', { name }));
 };
+
+beforeAll(
+  warmUpFirstRender(
+    () => renderPage('/stories/new'),
+    () => screen.getByPlaceholderText('제목'),
+  ),
+  WARM_UP_TIMEOUT,
+);
 
 describe('글 작성 페이지 시리즈', () => {
   beforeEach(() => {
