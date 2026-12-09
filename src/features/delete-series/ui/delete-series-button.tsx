@@ -1,7 +1,8 @@
 import { useRevalidator } from 'react-router';
-import { SERIES_TOAST_MESSAGE, useDeleteSeries } from '~/entities/series';
+import { SERIES_TOAST_MESSAGE } from '~/entities/series';
 import { toast } from '~/shared/lib';
 import { Button, Confirm } from '~/shared/ui';
+import { useDeleteSeries } from '../api/use-delete-series';
 
 type DeleteSeriesButtonProps = {
   id: string;
