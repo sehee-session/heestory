@@ -18,3 +18,25 @@ export const replacePlaceholder = (
   value.replace(UPLOADING_PLACEHOLDER, () =>
     url ? `![${alt.replace(/[[\]\r\n]/g, '')}](${url})` : '',
   );
+
+export const replacePlaceholderKeepingCaret = (
+  value: string,
+  caret: number,
+  url: string | null,
+  alt = '',
+) => {
+  const index = value.indexOf(UPLOADING_PLACEHOLDER);
+
+  if (index === -1) {
+    return { value, caret };
+  }
+
+  const next = replacePlaceholder(value, url, alt);
+  const end = index + UPLOADING_PLACEHOLDER.length;
+  const delta = next.length - value.length;
+
+  return {
+    value: next,
+    caret: caret > index ? Math.max(caret, end) + delta : caret,
+  };
+};

@@ -2,7 +2,7 @@ import React from 'react';
 import { useUploadImage } from '../api/use-upload-image';
 import {
   insertAtSelection,
-  replacePlaceholder,
+  replacePlaceholderKeepingCaret,
   UPLOADING_PLACEHOLDER,
 } from '../lib/insert-image';
 import { pickImageFile } from '../lib/pick-image-file';
@@ -32,19 +32,37 @@ export const useImageInsert = ({
       UPLOADING_PLACEHOLDER,
     );
 
+    let isCaretRestored = false;
+
     onChange(inserted.value);
 
     requestAnimationFrame(() => {
       textarea.focus({ preventScroll: true });
       textarea.setSelectionRange(inserted.cursor, inserted.cursor);
+      isCaretRestored = true;
     });
+
+    const settle = (url: string | null) => {
+      const next = replacePlaceholderKeepingCaret(
+        textarea.value,
+        isCaretRestored ? textarea.selectionStart : inserted.cursor,
+        url,
+        file.name,
+      );
+
+      onChange(next.value);
+
+      requestAnimationFrame(() => {
+        textarea.setSelectionRange(next.caret, next.caret);
+      });
+    };
 
     try {
       const { url } = await mutation.mutateAsync(file);
 
-      onChange(replacePlaceholder(textarea.value, url, file.name));
+      settle(url);
     } catch {
-      onChange(replacePlaceholder(textarea.value, null));
+      settle(null);
     }
   };
 

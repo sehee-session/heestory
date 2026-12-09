@@ -274,6 +274,25 @@ describe('StoryEditor', () => {
       );
     });
 
+    it('본문 중간에 넣으면 업로드가 끝난 뒤 커서는 이미지 바로 뒤에 있다', async () => {
+      const user = userEvent.setup();
+      renderEditor({ defaultValues: { ...DEFAULT_VALUES, content: 'ab' } });
+      getContent().setSelectionRange(1, 1);
+
+      await user.upload(getFileInput(), png());
+
+      const image = `![photo.png](${URL})`;
+      await waitFor(() => expect(getContent()).toHaveValue(`a${image}b`));
+      await act(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => resolve()),
+          ),
+      );
+
+      expect(getContent().selectionStart).toBe(1 + image.length);
+    });
+
     it('붙여넣은 이미지를 올리고 기본 붙여넣기는 막는다', async () => {
       renderEditor();
 

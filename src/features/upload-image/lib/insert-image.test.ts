@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   insertAtSelection,
   replacePlaceholder,
+  replacePlaceholderKeepingCaret,
   UPLOADING_PLACEHOLDER,
 } from './insert-image';
 
@@ -53,5 +54,60 @@ describe('replacePlaceholder', () => {
 
   it('자리 표시가 없으면 본문을 그대로 둔다', () => {
     expect(replacePlaceholder('본문', '/a.png')).toBe('본문');
+  });
+});
+
+describe('replacePlaceholderKeepingCaret', () => {
+  const IMAGE = '![a.png](/a.png)';
+  const grown = IMAGE.length - UPLOADING_PLACEHOLDER.length;
+
+  it('자리 표시 바로 뒤에 있던 커서는 이미지 바로 뒤로 옮긴다', () => {
+    const value = `앞${UPLOADING_PLACEHOLDER}뒤`;
+    const caret = 1 + UPLOADING_PLACEHOLDER.length;
+
+    expect(
+      replacePlaceholderKeepingCaret(value, caret, '/a.png', 'a.png'),
+    ).toEqual({ value: `앞${IMAGE}뒤`, caret: 1 + IMAGE.length });
+  });
+
+  it('자리 표시 뒤로 옮겨 간 커서는 늘어난 길이만큼 같이 민다', () => {
+    const value = `앞${UPLOADING_PLACEHOLDER}뒤`;
+    const caret = value.length;
+
+    expect(
+      replacePlaceholderKeepingCaret(value, caret, '/a.png', 'a.png').caret,
+    ).toBe(caret + grown);
+  });
+
+  it('자리 표시 앞에 있던 커서는 그대로 둔다', () => {
+    const value = `앞${UPLOADING_PLACEHOLDER}뒤`;
+
+    expect(
+      replacePlaceholderKeepingCaret(value, 0, '/a.png', 'a.png').caret,
+    ).toBe(0);
+  });
+
+  it('자리 표시 안에 있던 커서는 이미지 뒤로 옮긴다', () => {
+    const value = `앞${UPLOADING_PLACEHOLDER}뒤`;
+
+    expect(
+      replacePlaceholderKeepingCaret(value, 3, '/a.png', 'a.png').caret,
+    ).toBe(1 + IMAGE.length);
+  });
+
+  it('실패해서 지울 때는 커서를 지운 길이만큼 당긴다', () => {
+    const value = `앞${UPLOADING_PLACEHOLDER}뒤`;
+
+    expect(replacePlaceholderKeepingCaret(value, value.length, null)).toEqual({
+      value: '앞뒤',
+      caret: 2,
+    });
+  });
+
+  it('자리 표시가 없으면 그대로 돌려준다', () => {
+    expect(replacePlaceholderKeepingCaret('본문', 1, '/a.png')).toEqual({
+      value: '본문',
+      caret: 1,
+    });
   });
 });
