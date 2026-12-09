@@ -54,7 +54,7 @@ export const empty = style([
 export const image = style({
   display: 'block',
   width: '100%',
-  aspectRatio: '16 / 10',
+  aspectRatio: '16 / 9',
   objectFit: 'cover',
   borderRadius: vars.radius.md,
 });
