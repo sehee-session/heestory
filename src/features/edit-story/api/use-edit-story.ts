@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
+import type { UpdateStorySchema } from '~/entities/story';
 import { fetcher } from '~/shared/api';
 import { API_PATHS } from '~/shared/constants';
-import type { UpdateStorySchema } from '../model/update-story-schema';
 
 export const useEditStory = () =>
   useMutation<{ storyId: string }, Error, UpdateStorySchema>({
