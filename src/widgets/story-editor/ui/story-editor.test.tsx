@@ -212,7 +212,9 @@ describe('StoryEditor', () => {
 
   describe('본문 이미지', () => {
     const URL = '/images/u1/0b6f1b5e-5c1a-4f0e-9a51-0f4e2b1c3d4e.png';
-    const PLACEHOLDER = '![업로드 중…]()';
+    const TOKEN = '!\\[업로드 중… [0-9a-f]{8}\\]\\(\\)';
+    const placeholderOnly = new RegExp(`^${TOKEN}$`);
+    const placeholderAfter = (text: string) => new RegExp(`^${text}${TOKEN}$`);
     const png = (name = 'photo.png') =>
       new File(['png'], name, { type: 'image/png' });
     const getFileInput = () =>
@@ -253,7 +255,7 @@ describe('StoryEditor', () => {
 
       await user.upload(getFileInput(), png());
 
-      expect(getContent()).toHaveValue(PLACEHOLDER);
+      expect(getContent().value).toMatch(placeholderOnly);
 
       await upload.finish();
 
@@ -347,7 +349,7 @@ describe('StoryEditor', () => {
       getContent().setSelectionRange(1, 1);
 
       await user.upload(getFileInput(), png());
-      expect(getContent()).toHaveValue(`글${PLACEHOLDER}`);
+      expect(getContent().value).toMatch(placeholderAfter('글'));
 
       await upload.fail();
 
@@ -368,6 +370,41 @@ describe('StoryEditor', () => {
       );
     });
 
+    it('올리는 동안 같은 모양의 글자를 써도 진짜 자리 표시만 이미지로 바뀐다', async () => {
+      const upload = holdUpload();
+      const user = userEvent.setup();
+      renderEditor();
+
+      await user.upload(getFileInput(), png());
+      await user.type(getContent(), '![[업로드 중… ffffffff]()');
+      await upload.finish();
+
+      await waitFor(() =>
+        expect(getContent()).toHaveValue(
+          `![photo.png](${URL})![업로드 중… ffffffff]()`,
+        ),
+      );
+    });
+
+    it('올리는 동안 자리 표시를 지우면 이미지는 어디에도 넣지 않는다', async () => {
+      const upload = holdUpload();
+      const user = userEvent.setup();
+      renderEditor({ defaultValues: { ...DEFAULT_VALUES, content: '글' } });
+      getContent().setSelectionRange(1, 1);
+
+      await user.upload(getFileInput(), png());
+      await user.clear(getContent());
+      await user.type(getContent(), '새 글');
+      await upload.finish();
+
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: '이미지 삽입' }),
+        ).toBeEnabled(),
+      );
+      expect(getContent()).toHaveValue('새 글');
+    });
+
     it('올리는 동안에는 버튼이 막히고 붙여넣기·놓기도 무시한다', async () => {
       const upload = holdUpload();
       const user = userEvent.setup();
@@ -383,7 +420,7 @@ describe('StoryEditor', () => {
       dropFile(png('third.png'));
 
       expect(fetcher.post).toHaveBeenCalledTimes(1);
-      expect(getContent()).toHaveValue(PLACEHOLDER);
+      expect(getContent().value).toMatch(placeholderOnly);
 
       await upload.finish();
 

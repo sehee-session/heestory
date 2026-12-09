@@ -1,9 +1,9 @@
 import React from 'react';
 import { useUploadImage } from '../api/use-upload-image';
 import {
+  createPlaceholder,
   insertAtSelection,
   replacePlaceholderKeepingCaret,
-  UPLOADING_PLACEHOLDER,
 } from '../lib/insert-image';
 import { pickImageFile } from '../lib/pick-image-file';
 
@@ -25,11 +25,12 @@ export const useImageInsert = ({
       return;
     }
 
+    const placeholder = createPlaceholder();
     const inserted = insertAtSelection(
       textarea.value,
       textarea.selectionStart,
       textarea.selectionEnd,
-      UPLOADING_PLACEHOLDER,
+      placeholder,
     );
 
     let isCaretRestored = false;
@@ -45,6 +46,7 @@ export const useImageInsert = ({
     const settle = (url: string | null) => {
       const next = replacePlaceholderKeepingCaret(
         textarea.value,
+        placeholder,
         isCaretRestored ? textarea.selectionStart : inserted.cursor,
         url,
         file.name,

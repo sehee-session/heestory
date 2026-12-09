@@ -1,4 +1,5 @@
-export const UPLOADING_PLACEHOLDER = '![업로드 중…]()';
+export const createPlaceholder = () =>
+  `![업로드 중… ${crypto.randomUUID().slice(0, 8)}]()`;
 
 export const insertAtSelection = (
   value: string,
@@ -12,27 +13,29 @@ export const insertAtSelection = (
 
 export const replacePlaceholder = (
   value: string,
+  placeholder: string,
   url: string | null,
   alt = '',
 ) =>
-  value.replace(UPLOADING_PLACEHOLDER, () =>
+  value.replace(placeholder, () =>
     url ? `![${alt.replace(/[[\]\r\n]/g, '')}](${url})` : '',
   );
 
 export const replacePlaceholderKeepingCaret = (
   value: string,
+  placeholder: string,
   caret: number,
   url: string | null,
   alt = '',
 ) => {
-  const index = value.indexOf(UPLOADING_PLACEHOLDER);
+  const index = value.indexOf(placeholder);
 
   if (index === -1) {
     return { value, caret };
   }
 
-  const next = replacePlaceholder(value, url, alt);
-  const end = index + UPLOADING_PLACEHOLDER.length;
+  const next = replacePlaceholder(value, placeholder, url, alt);
+  const end = index + placeholder.length;
   const delta = next.length - value.length;
 
   return {
