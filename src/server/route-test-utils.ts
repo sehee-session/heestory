@@ -4,7 +4,7 @@ import { ClientError } from 'graphql-request';
 import { RouterContextProvider } from 'react-router';
 import { vi } from 'vitest';
 
-import type { AuthUser } from '~/entities/auth';
+import type { AuthUser } from '~/entities/user';
 import { authUserContext } from '~/server/auth/context.server';
 import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { supabaseContext } from '~/server/supabase/context.server';

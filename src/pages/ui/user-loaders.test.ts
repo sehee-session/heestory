@@ -6,7 +6,7 @@ import { createSeriesRepository } from '~/server/series/repository.server';
 import { createUserRepository } from '~/server/user/repository.server';
 import type { SeriesSummaryResponse } from '~/entities/series';
 import type { UserResponse } from '~/entities/user';
-import type { AuthUser } from '~/entities/auth';
+import type { AuthUser } from '~/entities/user';
 import {
   catchRouteResult,
   createTestContext,

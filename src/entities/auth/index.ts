@@ -4,5 +4,4 @@ export * from './api/use-withdrawal';
 
 export * from './constants/auth-error';
 
-export * from './model/auth-user';
 export * from './model/sign-in-schema';

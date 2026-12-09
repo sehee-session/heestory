@@ -1,6 +1,6 @@
 import { UserAvatar } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
-import { useAuth } from '~/shared/hooks';
+import { useAuth } from '~/entities/user';
 import { Button } from '~/shared/ui';
 
 export const UserDetailNavigationButton = () => {

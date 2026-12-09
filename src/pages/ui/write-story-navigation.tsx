@@ -1,5 +1,5 @@
 import { PATHS } from '~/shared/constants';
-import { useAuth } from '~/shared/hooks';
+import { useAuth } from '~/entities/user';
 import { Button, Icon } from '~/shared/ui';
 
 export const WriteStoryNavigationButton = () => {

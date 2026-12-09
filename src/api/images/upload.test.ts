@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AuthUser } from '~/entities/auth';
+import type { AuthUser } from '~/entities/user';
 import {
   catchRouteResult,
   createTestContext,

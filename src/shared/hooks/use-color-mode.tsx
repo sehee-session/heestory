@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFetcher, useRouteLoaderData } from 'react-router';
-import type { ColorMode } from '../constants';
+import type { ColorMode, ColorModeRootData } from '../constants';
 
 type ColorModeActionData = { success: boolean };
 
@@ -30,7 +30,7 @@ const applyColorMode = (mode: ColorMode | null) => {
 };
 
 export const useColorMode = () => {
-  const rootData = useRouteLoaderData<typeof import('~/root').loader>('root');
+  const rootData = useRouteLoaderData<ColorModeRootData>('root');
   const [savedMode, setSavedMode] = React.useState<ColorMode | null>(
     rootData?.colorMode ?? null,
   );

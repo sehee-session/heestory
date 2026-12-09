@@ -7,3 +7,5 @@ export type AuthUser = {
     [key: string]: unknown;
   };
 };
+
+export type AuthRootData = { user: AuthUser | null };

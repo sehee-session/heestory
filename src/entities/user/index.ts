@@ -5,8 +5,10 @@ export * from './constants/user-toast-message';
 
 export * from './lib/user-response-adapter';
 
+export * from './model/auth-user';
 export * from './model/entity';
 export * from './model/update-user-intro-schema';
+export * from './model/use-auth';
 
 export * from './ui/edit-user-intro-form';
 export * from './ui/user-author';

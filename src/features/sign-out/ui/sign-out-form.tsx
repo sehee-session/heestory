@@ -1,6 +1,6 @@
 import { Form, useNavigate } from 'react-router';
 import { useSignOut } from '~/entities/auth';
-import { useAuth } from '~/shared/hooks';
+import { useAuth } from '~/entities/user';
 import { Button, Icon } from '~/shared/ui';
 
 export const SignOutForm = () => {
