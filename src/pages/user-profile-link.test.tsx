@@ -11,8 +11,8 @@ import {
   warmUpFirstRender,
 } from '~/shared/config/test-utils';
 
-import StoryPage from './story';
-import UserPage from './user';
+import StoryPage from './story/ui/story';
+import UserPage from './user/ui/user';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { get: vi.fn().mockResolvedValue({ stories: [] }) },

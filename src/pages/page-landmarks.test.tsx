@@ -7,14 +7,14 @@ import type { User } from '~/entities/user';
 import { fetcher } from '~/shared/api/fetcher';
 import { createQueryWrapper } from '~/shared/config/test-utils';
 
-import EditStoryPage from './edit-story';
-import EditUserPage from './edit-user';
-import ManageSeriesPage from './manage-series';
-import NotFoundPage from './not-found';
-import StoryPage from './story';
-import StoriesPage from './stories';
-import UserPage from './user';
-import WriteStoryPage from './write-story';
+import EditStoryPage from './edit-story/ui/edit-story';
+import EditUserPage from './edit-user/ui/edit-user';
+import ManageSeriesPage from './manage-series/ui/manage-series';
+import NotFoundPage from './not-found/ui/not-found';
+import StoryPage from './story/ui/story';
+import StoriesPage from './stories/ui/stories';
+import UserPage from './user/ui/user';
+import WriteStoryPage from './write-story/ui/write-story';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },

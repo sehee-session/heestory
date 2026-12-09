@@ -12,7 +12,6 @@ import {
 } from '~/shared/config/test-utils';
 
 import EditStoryPage from './edit-story';
-import WriteStoryPage from './write-story';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { post: vi.fn(), patch: vi.fn() },
@@ -47,11 +46,6 @@ const renderPage = (entry: string) => {
   const { Wrapper } = createQueryWrapper();
   const Stub = createRoutesStub([
     {
-      path: '/stories/new',
-      Component: WriteStoryPage,
-      loader: () => ({ user: { id: USER_ID }, series: SERIES }),
-    },
-    {
       path: '/stories/:id/edit',
       Component: EditStoryPage,
       loader: () => ({ story, user: { id: USER_ID }, series: SERIES }),
@@ -81,36 +75,11 @@ const chooseSeries = async (
 
 beforeAll(
   warmUpFirstRender(
-    () => renderPage('/stories/new'),
+    () => renderPage(`/stories/${STORY_ID}/edit`),
     () => screen.getByPlaceholderText('제목'),
   ),
   WARM_UP_TIMEOUT,
 );
-
-describe('글 작성 페이지 시리즈', () => {
-  beforeEach(() => {
-    vi.mocked(fetcher.post)
-      .mockReset()
-      .mockResolvedValue({ storyId: STORY_ID });
-  });
-
-  it('고른 시리즈 id를 글과 함께 저장한다', async () => {
-    const user = renderPage('/stories/new');
-
-    await chooseSeries(user, 'vitest 공부');
-    await user.type(screen.getByPlaceholderText('제목'), '새 글');
-    await user.type(screen.getByPlaceholderText('이야기를 들려주세요'), '본문');
-    await user.click(saveButton());
-
-    expect(await screen.findByText('상세 페이지')).toBeInTheDocument();
-    expect(fetcher.post).toHaveBeenCalledWith('/api/stories', {
-      title: '새 글',
-      content: '본문',
-      thumbnailUrl: null,
-      seriesId: SERIES[1].id,
-    });
-  });
-});
 
 describe('글 수정 페이지 시리즈', () => {
   const editPath = `/stories/${STORY_ID}/edit`;

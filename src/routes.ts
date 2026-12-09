@@ -1,18 +1,18 @@
 import { type RouteConfig, index, route } from '@react-router/dev/routes';
 
 export default [
-  index('pages/ui/stories.tsx'),
-  route('stories/new', 'pages/ui/write-story.tsx'),
-  route('stories/:id', 'pages/ui/story.tsx'),
-  route('stories/:id/edit', 'pages/ui/edit-story.tsx'),
+  index('pages/stories/ui/stories.tsx'),
+  route('stories/new', 'pages/write-story/ui/write-story.tsx'),
+  route('stories/:id', 'pages/story/ui/story.tsx'),
+  route('stories/:id/edit', 'pages/edit-story/ui/edit-story.tsx'),
 
-  route('sign-in', 'pages/ui/sign-in.tsx'),
+  route('sign-in', 'pages/sign-in/ui/sign-in.tsx'),
 
-  route('users/:username/edit', 'pages/ui/edit-user.tsx'),
-  route('users/:username/series', 'pages/ui/manage-series.tsx'),
-  route('users/:username', 'pages/ui/user.tsx'),
+  route('users/:username/edit', 'pages/edit-user/ui/edit-user.tsx'),
+  route('users/:username/series', 'pages/manage-series/ui/manage-series.tsx'),
+  route('users/:username', 'pages/user/ui/user.tsx'),
 
-  route('series/:id', 'pages/ui/series.tsx'),
+  route('series/:id', 'pages/series/ui/series.tsx'),
 
   route('color-mode', 'api/action/color-mode.ts'),
 
@@ -35,5 +35,5 @@ export default [
   route('api/images', 'api/images/upload.ts'),
   route('images/*', 'api/images/index.ts'),
 
-  route('*', 'pages/ui/not-found.tsx'),
+  route('*', 'pages/not-found/ui/not-found.tsx'),
 ] satisfies RouteConfig;

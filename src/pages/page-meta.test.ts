@@ -5,15 +5,15 @@ import { describe, expect, it } from 'vitest';
 import type { Story } from '~/entities/story';
 import { meta as rootMeta } from '~/root';
 
-import { meta as editStoryMeta } from './edit-story';
-import { meta as editUserMeta } from './edit-user';
-import { meta as manageSeriesMeta } from './manage-series';
-import { meta as notFoundMeta } from './not-found';
-import { meta as signInMeta } from './sign-in';
-import { meta as storiesMeta } from './stories';
-import { meta as storyMeta } from './story';
-import { meta as userMeta } from './user';
-import { meta as writeStoryMeta } from './write-story';
+import { meta as editStoryMeta } from './edit-story/ui/edit-story';
+import { meta as editUserMeta } from './edit-user/ui/edit-user';
+import { meta as manageSeriesMeta } from './manage-series/ui/manage-series';
+import { meta as notFoundMeta } from './not-found/ui/not-found';
+import { meta as signInMeta } from './sign-in/ui/sign-in';
+import { meta as storiesMeta } from './stories/ui/stories';
+import { meta as storyMeta } from './story/ui/story';
+import { meta as userMeta } from './user/ui/user';
+import { meta as writeStoryMeta } from './write-story/ui/write-story';
 
 const ORIGIN = 'https://heestory.test';
 

@@ -8,8 +8,8 @@ const fileOf = (path: string) =>
 
 describe('routes', () => {
   it.each([
-    ['users/:username/series', 'pages/ui/manage-series.tsx'],
-    ['series/:id', 'pages/ui/series.tsx'],
+    ['users/:username/series', 'pages/manage-series/ui/manage-series.tsx'],
+    ['series/:id', 'pages/series/ui/series.tsx'],
     ['api/series', 'api/series/index.ts'],
     ['api/series/:id', 'api/series/id.ts'],
     ['api/series/:id/order', 'api/series/order.ts'],

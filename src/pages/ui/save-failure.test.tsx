@@ -13,9 +13,9 @@ import {
 } from '~/shared/config/test-utils';
 import { toast } from '~/shared/lib/toast';
 
-import EditStoryPage from './edit-story';
-import EditUserPage from './edit-user';
-import WriteStoryPage from './write-story';
+import EditStoryPage from '../edit-story/ui/edit-story';
+import EditUserPage from '../edit-user/ui/edit-user';
+import WriteStoryPage from '../write-story/ui/write-story';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },

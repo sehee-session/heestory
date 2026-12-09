@@ -6,20 +6,9 @@ import {
   createTestContext,
   routeArgs,
   TEST_USER,
-  toRouteResult,
 } from '~/server/route-test-utils';
 
-import { loader as notFoundLoader } from './not-found';
 import { loader as signInLoader } from './sign-in';
-
-describe('not-found 페이지 loader', () => {
-  it('404 상태를 돌려준다', async () => {
-    expect(await toRouteResult(notFoundLoader())).toMatchObject({
-      status: 404,
-      body: null,
-    });
-  });
-});
 
 describe('sign-in 페이지 loader', () => {
   const args = (url: string, user = TEST_USER as typeof TEST_USER | null) =>
