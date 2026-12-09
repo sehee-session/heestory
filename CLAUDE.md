@@ -8,7 +8,7 @@
 
 | 레이어 | 역할 | 예시 |
 | --- | --- | --- |
-| `pages` | 라우트에 연결되는 화면. 위젯·피처를 조합한다 | `pages/ui/stories.tsx` |
+| `pages` | 라우트에 연결되는 화면. 위젯·피처를 조합한다 | `pages/stories/ui/stories.tsx` |
 | `widgets` | 여러 피처·엔티티를 조합한 독립적인 UI 블록 | `widgets/header`, `story-list` |
 | `features` | 사용자 행동 단위 기능. 슬라이스 이름은 행동(동사-명사)으로 짓는다 | `features/sign-in`, `sign-out`, `withdrawal`, `delete-story` |
 | `entities` | 도메인 엔티티 (모델·타입·스키마, 쿼리 훅, 엔티티 UI) | `entities/story`, `user` |
@@ -51,6 +51,7 @@
 - **슬라이스 외부에서는 public API(`index.ts`)로만 import한다.** 슬라이스 내부 파일 경로로 직접 import하지 않는다.
   - O `import { StoryCard } from '~/entities/story';`
   - X `import { StoryCard } from '~/entities/story/ui/story-card';`
+  - 예외: `pages`는 맨 위 레이어라 아무도 import하지 않으므로 슬라이스에 `index.ts`를 두지 않는다. `routes.ts`가 슬라이스 안 라우트 파일 경로(`pages/story/ui/story.tsx`)를 직접 가리킨다.
 - **`shared`는 세그먼트 배럴(`~/shared/{세그먼트}`)로만 import한다.** `shared`는 슬라이스 없이 세그먼트(`ui`, `lib`, `api`, `constants`, `hooks`, `provider`, `styles`)로 나뉘므로, 세그먼트의 `index.ts`가 public API다. 파일 경로까지 적지 않는다.
   - O `import { toast } from '~/shared/lib';`
   - X `import { toast } from '~/shared/lib/toast';`

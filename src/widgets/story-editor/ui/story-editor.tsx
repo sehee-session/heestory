@@ -1,6 +1,6 @@
 import React from 'react';
 import { type Series, SeriesSelect } from '~/entities/series';
-import { StoryDetail, type StoryFormApi } from '~/entities/story';
+import type { StoryFormApi } from '~/entities/story';
 import { ThumbnailPicker } from '~/features/upload-image';
 import { handleMarkdownEnter } from '~/shared/lib';
 import { Input, MarkdownHelper, Textarea, VisuallyHidden } from '~/shared/ui';
@@ -8,37 +8,14 @@ import * as styles from './story-editor.css';
 
 type StoryEditorProps = {
   form: StoryFormApi;
-  preview: boolean;
   series: Pick<Series, 'id' | 'title'>[];
-  summary?: string;
-  createdAt?: Date;
 };
 
 const preventNativeSubmit = (event: React.FormEvent<HTMLFormElement>) =>
   event.preventDefault();
 
-export const StoryEditor = ({
-  form,
-  preview,
-  series,
-  summary = '',
-  createdAt,
-}: StoryEditorProps) => {
+export const StoryEditor = ({ form, series }: StoryEditorProps) => {
   const ref = React.useRef<HTMLTextAreaElement>(null);
-
-  if (preview) {
-    const { title, content, thumbnailUrl } = form.state.values;
-
-    return (
-      <StoryDetail
-        summary={summary}
-        thumbnailUrl={thumbnailUrl}
-        title={title}
-        createdAt={createdAt ?? new Date()}
-        content={content}
-      />
-    );
-  }
 
   return (
     <form className={styles.form} onSubmit={preventNativeSubmit}>

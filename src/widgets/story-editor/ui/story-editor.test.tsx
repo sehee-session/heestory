@@ -17,14 +17,10 @@ const TestStoryEditor = ({
   },
   onSubmit = vi.fn(),
   series = [],
-  preview = false,
-  createdAt,
 }: {
   defaultValues?: Values;
   onSubmit?: (values: Values) => void;
-} & Partial<
-  Pick<ComponentProps<typeof StoryEditor>, 'series' | 'preview' | 'createdAt'>
->) => {
+} & Partial<Pick<ComponentProps<typeof StoryEditor>, 'series'>>) => {
   const form = useForm({
     defaultValues,
     onSubmit: ({ value }) => onSubmit(value),
@@ -32,12 +28,7 @@ const TestStoryEditor = ({
 
   return (
     <>
-      <StoryEditor
-        form={form}
-        preview={preview}
-        series={series}
-        createdAt={createdAt}
-      />
+      <StoryEditor form={form} series={series} />
       <button type="button" onClick={() => form.handleSubmit()}>
         submit
       </button>
@@ -200,22 +191,5 @@ describe('StoryEditor', () => {
     const form = getTitle().closest('form') as HTMLFormElement;
     expect(fireEvent.submit(form)).toBe(false);
     expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it('preview면 폼 대신 입력한 내용과 넘긴 작성일로 미리보기를 보여준다', () => {
-    renderEditor({
-      preview: true,
-      createdAt: new Date('2026-03-15T03:00:00Z'),
-      defaultValues: { ...DEFAULT_VALUES, title: '미리 본 제목' },
-    });
-
-    expect(screen.queryByPlaceholderText('제목')).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 1, name: '미리 본 제목' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('time')).toHaveAttribute(
-      'datetime',
-      '2026-03-15T03:00:00.000Z',
-    );
   });
 });

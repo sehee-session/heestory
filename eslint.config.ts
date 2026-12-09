@@ -88,4 +88,41 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ['src/pages/*/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['~/shared/*/*'],
+              message:
+                'shared는 세그먼트 배럴(~/shared/lib 등)로만 import한다. 테스트의 vi.mock만 파일 경로를 쓴다.',
+            },
+            {
+              group: ['../../*'],
+              message: '페이지 슬라이스끼리 import하지 않는다.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/pages/*/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['../../*'],
+              message: '페이지 슬라이스끼리 import하지 않는다.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

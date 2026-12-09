@@ -12,7 +12,7 @@ import {
 import { supabaseMiddleware } from '~/server/supabase/middleware.server';
 import { authUserContext } from '~/server/auth/context.server';
 import type { Route } from './+types/root';
-import { StatusUI } from './pages';
+import { StatusUI } from './widgets/status-page';
 import { getColorMode } from '~/server/color-mode/cookie.server';
 import type { AuthRootData } from './entities/user';
 import { SITE_NAME, type ColorModeRootData } from './shared/constants';
