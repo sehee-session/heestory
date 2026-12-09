@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { RouterContextProvider } from 'react-router';
-import type { RepositoryConfig } from '~/shared/api';
+import type { RepositoryConfig } from './graphql.server';
 import { cloudflareContext } from '../cloudflare/context.server';
 
 type AdminEnv = Pick<Env, 'SUPABASE_URL' | 'SUPABASE_SECRET_KEY'>;
