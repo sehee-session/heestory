@@ -4,7 +4,6 @@ import { createRoutesStub, Outlet } from 'react-router';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Story } from '~/entities/story';
-import type { User } from '~/entities/user';
 import { fetcher } from '~/shared/api/fetcher';
 import {
   createQueryWrapper,
@@ -13,9 +12,7 @@ import {
 } from '~/shared/config/test-utils';
 import { toast } from '~/shared/lib/toast';
 
-import EditStoryPage from '../edit-story/ui/edit-story';
-import EditUserPage from '../edit-user/ui/edit-user';
-import WriteStoryPage from '../write-story/ui/write-story';
+import EditStoryPage from './edit-story';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
@@ -42,15 +39,6 @@ const story: Story = {
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
 
-const user: User = {
-  id: USER_ID,
-  username: 'hee',
-  avatarUrl: null,
-  intro: '안녕하세요',
-  createdAt: new Date('2026-01-01T00:00:00.000Z'),
-  updatedAt: new Date('2026-01-01T00:00:00.000Z'),
-};
-
 const renderPage = (entry: string) => {
   const { Wrapper } = createQueryWrapper();
   const Stub = createRoutesStub([
@@ -61,22 +49,11 @@ const renderPage = (entry: string) => {
       Component: () => <Outlet />,
       children: [
         {
-          path: 'stories/new',
-          Component: WriteStoryPage,
-          loader: () => ({ user: null, series: [] }),
-        },
-        {
           path: 'stories/:id/edit',
           Component: EditStoryPage,
           loader: () => ({ story, user: { id: USER_ID }, series: [] }),
         },
-        {
-          path: 'users/:username/edit',
-          Component: EditUserPage,
-          loader: () => ({ user }),
-        },
         { path: 'stories/:id', Component: () => <p>이동한 페이지</p> },
-        { path: 'users/:username', Component: () => <p>이동한 페이지</p> },
       ],
     },
   ]);
@@ -101,46 +78,24 @@ const expectStayed = async (request: ReturnType<typeof vi.fn>) => {
 
 beforeAll(
   warmUpFirstRender(
-    () => renderPage('/stories/new'),
+    () => renderPage(`/stories/${STORY_ID}/edit`),
     () => screen.getByPlaceholderText('제목'),
   ),
   WARM_UP_TIMEOUT,
 );
 
-describe('저장 실패', () => {
+describe('글 수정 저장 실패', () => {
   beforeEach(() => {
     vi.mocked(toast.success).mockReset();
-    vi.mocked(fetcher.post)
-      .mockReset()
-      .mockRejectedValue(new Error('저장 실패'));
     vi.mocked(fetcher.patch)
       .mockReset()
       .mockRejectedValue(new Error('저장 실패'));
   });
 
-  it('글쓰기: 이동하지 않고 다시 저장할 수 있다', async () => {
-    const user = renderPage('/stories/new');
-
-    await user.type(await screen.findByPlaceholderText('제목'), '새 글');
-    await user.type(screen.getByPlaceholderText('이야기를 들려주세요'), '본문');
-    await user.click(saveButton());
-
-    await expectStayed(vi.mocked(fetcher.post));
-  });
-
-  it('글 수정: 이동하지 않고 다시 저장할 수 있다', async () => {
+  it('이동하지 않고 다시 저장할 수 있다', async () => {
     const user = renderPage(`/stories/${STORY_ID}/edit`);
 
     await screen.findByDisplayValue('기존 제목');
-    await user.click(saveButton());
-
-    await expectStayed(vi.mocked(fetcher.patch));
-  });
-
-  it('프로필 수정: 이동하지 않고 다시 저장할 수 있다', async () => {
-    const user = renderPage('/users/hee/edit');
-
-    await screen.findByDisplayValue('안녕하세요');
     await user.click(saveButton());
 
     await expectStayed(vi.mocked(fetcher.patch));
