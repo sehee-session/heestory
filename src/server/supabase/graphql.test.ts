@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createRepository } from './graphql';
+import { createRepository } from './graphql.server';
 
 const { GraphQLClientMock, requestMock } = vi.hoisted(() => {
   const requestMock = vi.fn();

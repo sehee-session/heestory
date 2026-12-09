@@ -1,4 +1,4 @@
-import { createRepository } from '~/shared/api';
+import { createRepository } from '../supabase/graphql.server';
 import type { UserResponse } from '~/entities/user';
 import { FETCH_USER_GQL } from './gql/fetch-user';
 import { SYNC_USER_PROFILE_GQL } from './gql/sync-user-profile';

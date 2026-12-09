@@ -5,7 +5,7 @@ import {
   type SeriesStory,
   useReorderSeries,
 } from '~/entities/series';
-import { toast } from '~/shared/lib/toast';
+import { toast } from '~/shared/lib';
 import { Button, Icon } from '~/shared/ui';
 import { moveItem } from '../lib/move-item';
 import * as styles from './reorder-series-list.css';

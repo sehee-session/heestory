@@ -9,7 +9,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SeriesDetail } from '~/entities/series';
-import type { AuthUser } from '~/entities/auth';
+import type { AuthUser } from '~/entities/user';
 import { fetcher } from '~/shared/api/fetcher';
 import { createQueryWrapper } from '~/shared/config/test-utils';
 

@@ -1,4 +1,4 @@
-export type SeriesStoryResponse = {
+type SeriesStoryResponse = {
   id: string;
   title: string;
   summary: string;

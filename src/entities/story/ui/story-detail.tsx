@@ -1,5 +1,5 @@
 import { MarkdownViewer } from '~/shared/ui';
-import { formatDate } from '../lib/format-date';
+import { formatDate } from '~/shared/lib';
 import type { Story } from '../model/entity';
 import * as styles from './story-detail.css';
 import { StorySeriesNav } from './story-series-nav';

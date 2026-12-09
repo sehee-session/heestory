@@ -1,19 +1,15 @@
 import { createPageMeta } from '~/shared/lib';
-import { useForm } from '@tanstack/react-form';
-import { data, useLoaderData, useNavigate } from 'react-router';
+import { data, useLoaderData } from 'react-router';
+import { USER_ERROR, userResponseAdapter } from '~/entities/user';
 import {
   EditUserIntroForm,
-  useEditUserIntro,
-  USER_ERROR,
-  USER_TOAST_MESSAGE,
-  userResponseAdapter,
-} from '~/entities/user';
+  useEditUserIntroForm,
+} from '~/features/edit-user-intro';
 import { createUserRepository } from '~/server/user/repository.server';
 import { WithdrawalForm } from '~/features/withdrawal';
 import { requireAuth } from '~/server/auth/require-auth.server';
-import { COMMON_ERROR, PATHS } from '~/shared/constants';
+import { COMMON_ERROR } from '~/shared/constants';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { toast } from '~/shared/lib/toast';
 import { Button, Icon } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/edit-user';
@@ -61,22 +57,9 @@ export const loader = async ({
 const Page = ({ params }: Route.ComponentProps) => {
   const { user } = useLoaderData<typeof loader>();
 
-  const mutation = useEditUserIntro();
-  const navigate = useNavigate();
-  const form = useForm({
-    defaultValues: { intro: user?.intro ?? '' },
-    onSubmit: async ({ value }) => {
-      try {
-        const result = await mutation.mutateAsync({
-          id: user.id,
-          intro: value.intro,
-        });
-        toast.success(USER_TOAST_MESSAGE.EDIT_SUCCESS);
-        navigate(PATHS.USERS.DETAIL(result.username));
-      } catch {
-        // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-      }
-    },
+  const { form, isPending } = useEditUserIntroForm({
+    id: user.id,
+    intro: user?.intro ?? '',
   });
 
   return (
@@ -90,7 +73,7 @@ const Page = ({ params }: Route.ComponentProps) => {
             variant="icon"
             aria-label="저장"
             onClick={() => form.handleSubmit()}
-            disabled={mutation.isPending}
+            disabled={isPending}
           >
             <Icon icon="save" />
           </Button>,

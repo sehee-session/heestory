@@ -1,11 +1,11 @@
-export type StoryAuthor = {
+type StoryAuthor = {
   username: string;
   avatarUrl: string | null;
   id: string;
   intro?: string | null;
 };
 
-export type StorySeriesLink = {
+type StorySeriesLink = {
   id: string;
   title: string;
   number: number;

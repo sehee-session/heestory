@@ -1,9 +1,9 @@
 import { useRouteLoaderData } from 'react-router';
-import type { loader } from '~/root';
-import { PATHS } from '../constants';
+import { PATHS } from '~/shared/constants';
+import type { AuthRootData } from './auth-user';
 
 export const useAuth = () => {
-  const rootData = useRouteLoaderData<typeof loader>('root');
+  const rootData = useRouteLoaderData<AuthRootData>('root');
   const user = rootData?.user ?? null;
 
   return {

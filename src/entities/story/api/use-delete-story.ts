@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { fetcher } from '~/shared/api/fetcher';
+import { fetcher } from '~/shared/api';
 import { API_PATHS } from '~/shared/constants';
 
 export const useDeleteStory = () =>

@@ -1,4 +1,4 @@
-import { createRepository } from '~/shared/api';
+import { createRepository } from '../supabase/graphql.server';
 import type {
   CreateSeriesSchema,
   SeriesDetailResponse,

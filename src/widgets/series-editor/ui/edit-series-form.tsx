@@ -6,7 +6,7 @@ import {
   type SeriesFormValues,
   useEditSeries,
 } from '~/entities/series';
-import { toast } from '~/shared/lib/toast';
+import { toast } from '~/shared/lib';
 import { SeriesForm } from './series-form';
 
 type EditSeriesFormProps = {

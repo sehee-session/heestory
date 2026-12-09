@@ -1,23 +1,15 @@
 import { createPageMeta, isUuid } from '~/shared/lib';
-import { useForm } from '@tanstack/react-form';
 import { useIsMutating } from '@tanstack/react-query';
-import { data, useLoaderData, useNavigate } from 'react-router';
-import {
-  STORY_ERROR,
-  STORY_TOAST_MESSAGE,
-  type StoryFormValues,
-  storyResponseAdapter,
-  useEditStory,
-} from '~/entities/story';
+import { data, useLoaderData } from 'react-router';
+import { STORY_ERROR, storyResponseAdapter } from '~/entities/story';
+import { useEditStoryForm } from '~/features/edit-story';
 import { UPLOAD_IMAGE_MUTATION_KEY } from '~/features/upload-image';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
-import { PATHS } from '~/shared/constants/paths';
 import { useToggle } from '~/shared/hooks';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { toast } from '~/shared/lib/toast';
 import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import { StoryEditor } from '~/widgets/story-editor';
@@ -76,40 +68,9 @@ export const loader = async ({
 const Page = () => {
   const { story, user, series } = useLoaderData<typeof loader>();
   const [preview, onTogglePreview] = useToggle();
-  const mutation = useEditStory();
+  const { form, isPending } = useEditStoryForm({ story, userId: user.id });
   const isUploading =
     useIsMutating({ mutationKey: UPLOAD_IMAGE_MUTATION_KEY }) > 0;
-  const defaultValues: StoryFormValues = {
-    title: story?.title ?? '',
-    content: story?.content ?? '',
-    thumbnailUrl: story?.thumbnailUrl ?? null,
-    seriesId: story?.seriesId ?? null,
-  };
-
-  const navigate = useNavigate();
-  const form = useForm({
-    defaultValues,
-    onSubmit: async ({ value }) => {
-      try {
-        const result = await mutation.mutateAsync({
-          id: story.id,
-          title: value.title.trim(),
-          content: value.content.trim(),
-          ...(value.thumbnailUrl !== defaultValues.thumbnailUrl && {
-            thumbnailUrl: value.thumbnailUrl,
-          }),
-          ...(value.seriesId !== defaultValues.seriesId && {
-            seriesId: value.seriesId,
-          }),
-          userKey: user.id,
-        });
-        toast.success(STORY_TOAST_MESSAGE.EDIT_SUCCESS);
-        navigate(PATHS.STORY.DETAIL(result.storyId));
-      } catch {
-        return;
-      }
-    },
-  });
 
   return (
     <>
@@ -132,7 +93,7 @@ const Page = () => {
             variant="icon"
             aria-label="저장"
             onClick={() => form.handleSubmit()}
-            disabled={mutation.isPending || isUploading}
+            disabled={isPending || isUploading}
           >
             <Icon icon="save" />
           </Button>,

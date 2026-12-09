@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createSeriesRepository } from '~/server/series/repository.server';
-import type { AuthUser } from '~/entities/auth';
+import type { AuthUser } from '~/entities/user';
 import {
   catchRouteResult,
   createSupabaseMock,
