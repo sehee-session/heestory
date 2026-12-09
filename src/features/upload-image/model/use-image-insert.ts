@@ -42,7 +42,7 @@ export const useImageInsert = ({
     try {
       const { url } = await mutation.mutateAsync(file);
 
-      onChange(replacePlaceholder(textarea.value, url));
+      onChange(replacePlaceholder(textarea.value, url, file.name));
     } catch {
       onChange(replacePlaceholder(textarea.value, null));
     }

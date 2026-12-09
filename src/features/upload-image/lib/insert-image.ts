@@ -10,5 +10,11 @@ export const insertAtSelection = (
   cursor: selectionStart + text.length,
 });
 
-export const replacePlaceholder = (value: string, url: string | null) =>
-  value.replace(UPLOADING_PLACEHOLDER, () => (url ? `![](${url})` : ''));
+export const replacePlaceholder = (
+  value: string,
+  url: string | null,
+  alt = '',
+) =>
+  value.replace(UPLOADING_PLACEHOLDER, () =>
+    url ? `![${alt.replace(/[[\]\r\n]/g, '')}](${url})` : '',
+  );
