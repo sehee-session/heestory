@@ -1,5 +1,3 @@
-export * from './api/use-edit-user-intro';
-
 export * from './constants/auth-error';
 export * from './constants/user-error';
 export * from './constants/user-toast-message';
@@ -12,7 +10,6 @@ export * from './model/sign-in-schema';
 export * from './model/update-user-intro-schema';
 export * from './model/use-auth';
 
-export * from './ui/edit-user-intro-form';
 export * from './ui/user-author';
 export * from './ui/user-avatar';
 export * from './ui/user-info';
