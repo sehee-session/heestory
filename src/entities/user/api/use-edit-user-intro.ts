@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
+import type { UpdateUserIntroSchema } from '../model/update-user-intro-schema';
 import { fetcher } from '~/shared/api';
 import { API_PATHS } from '~/shared/constants';
-import type { UpdateUserIntroSchema } from '../model/update-user-intro-schema';
 
 export const useEditUserIntro = () =>
   useMutation({

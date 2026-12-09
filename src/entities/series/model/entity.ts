@@ -17,7 +17,7 @@ export type Series = {
   updatedAt: Date;
 };
 
-export type SeriesAuthor = {
+type SeriesAuthor = {
   id: string;
   username: string;
   avatarUrl: string | null;

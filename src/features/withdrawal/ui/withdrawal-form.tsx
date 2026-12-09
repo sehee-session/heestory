@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router';
-import { useWithdrawal } from '~/entities/auth';
+import { useAuth, useWithdrawal } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
-import { useAuth } from '~/entities/user';
 import { Button, Confirm } from '~/shared/ui';
 
 export const WithdrawalForm = () => {

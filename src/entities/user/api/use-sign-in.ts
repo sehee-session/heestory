@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
+import type { SignInSchema } from '../model/sign-in-schema';
 import { fetcher } from '~/shared/api';
 import { API_PATHS } from '~/shared/constants';
-import type { SignInSchema } from '../model/sign-in-schema';
 
 export const useSignIn = () =>
   useMutation<{ returnUrl: string }, Error, SignInSchema>({

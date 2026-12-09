@@ -1,17 +1,11 @@
-import { createPageMeta, toast } from '~/shared/lib';
-import { useForm } from '@tanstack/react-form';
+import { createPageMeta } from '~/shared/lib';
 import { useIsMutating } from '@tanstack/react-query';
-import { useLoaderData, useNavigate } from 'react-router';
-import {
-  STORY_TOAST_MESSAGE,
-  type StoryFormValues,
-  useWriteStory,
-} from '~/entities/story';
+import { useLoaderData } from 'react-router';
 import { UPLOAD_IMAGE_MUTATION_KEY } from '~/features/upload-image';
+import { useWriteStoryForm } from '~/features/write-story';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { PATHS } from '~/shared/constants';
 import { useToggle } from '~/shared/hooks';
 import { Button, Icon, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
@@ -37,31 +31,9 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
 const Page = () => {
   const { series } = useLoaderData<typeof loader>();
   const [preview, onTogglePreview] = useToggle();
-  const mutation = useWriteStory();
+  const { form, isPending } = useWriteStoryForm();
   const isUploading =
     useIsMutating({ mutationKey: UPLOAD_IMAGE_MUTATION_KEY }) > 0;
-  const defaultValues: StoryFormValues = {
-    title: '',
-    content: '',
-    thumbnailUrl: null,
-    seriesId: null,
-  };
-  const form = useForm({
-    defaultValues,
-    onSubmit: async ({ value }) => {
-      try {
-        const story = await mutation.mutateAsync({
-          title: value.title.trim(),
-          content: value.content.trim(),
-          thumbnailUrl: value.thumbnailUrl,
-          seriesId: value.seriesId,
-        });
-        toast.success(STORY_TOAST_MESSAGE.WRITE_SUCCESS);
-        navigate(PATHS.STORY.DETAIL(story.storyId));
-      } catch {}
-    },
-  });
-  const navigate = useNavigate();
 
   return (
     <>
@@ -84,7 +56,7 @@ const Page = () => {
             variant="icon"
             aria-label="저장"
             onClick={() => form.handleSubmit()}
-            disabled={mutation.isPending || isUploading}
+            disabled={isPending || isUploading}
           >
             <Icon icon="save" />
           </Button>,

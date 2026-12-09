@@ -1,4 +1,4 @@
-export type StoryAuthorResponse = {
+type StoryAuthorResponse = {
   id: string;
   username: string;
   avatar_url: string | null;
