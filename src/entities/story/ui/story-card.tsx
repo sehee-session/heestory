@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
-import { formatDate } from '../lib/format-date';
+import { formatDate } from '~/shared/lib';
 import type { Story } from '../model/entity';
 import * as styles from './story-card.css';
 import { StoryThumbnail } from './story-thumbnail';

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatDate } from './format-date';
 
 describe('formatDate', () => {
-  it('영문 축약 월 형식으로 포맷한다', () => {
+  it('YYYY. MM. DD. 형식으로 포맷한다', () => {
     expect(formatDate(new Date('2026-03-15T12:00:00+09:00'))).toBe(
       '2026. 03. 15.',
     );

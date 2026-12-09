@@ -5,7 +5,6 @@ export * from './api/use-write-story';
 export * from './constants/story-error';
 export * from './constants/story-toast-message';
 
-export * from './lib/format-date';
 export * from './lib/story-response-adapter';
 export * from './lib/story-meta';
 

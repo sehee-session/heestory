@@ -1,4 +1,5 @@
 export * from './enter-markdown';
+export * from './format-date';
 export * from './is-uuid';
 export * from './resize-image';
 export * from './safe-return-to';
