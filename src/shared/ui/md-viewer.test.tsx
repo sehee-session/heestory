@@ -29,6 +29,15 @@ describe('MarkdownViewer', () => {
     expect(headings.map((heading) => heading.id)).toEqual(['intro', 'intro-1']);
   });
 
+  it('본문 이미지는 loading=lazy로 그린다', () => {
+    render(<MarkdownViewer content="![photo.png](/images/u1/a.png)" />);
+
+    expect(screen.getByRole('img', { name: 'photo.png' })).toHaveAttribute(
+      'loading',
+      'lazy',
+    );
+  });
+
   it('GFM 문법(표, 취소선)을 렌더링한다', () => {
     render(
       <MarkdownViewer content={'| a | b |\n| - | - |\n| 1 | 2 |\n\n~~old~~'} />,
