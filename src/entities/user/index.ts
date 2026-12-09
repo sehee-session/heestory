@@ -1,5 +1,6 @@
 export * from './api/use-edit-user-intro';
 
+export * from './constants/auth-error';
 export * from './constants/user-error';
 export * from './constants/user-toast-message';
 
@@ -7,6 +8,7 @@ export * from './lib/user-response-adapter';
 
 export * from './model/auth-user';
 export * from './model/entity';
+export * from './model/sign-in-schema';
 export * from './model/update-user-intro-schema';
 export * from './model/use-auth';
 

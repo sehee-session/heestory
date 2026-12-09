@@ -1,7 +1,7 @@
 import { Form, useNavigate } from 'react-router';
-import { useSignOut } from '~/entities/auth';
 import { useAuth } from '~/entities/user';
 import { Button, Icon } from '~/shared/ui';
+import { useSignOut } from '../api/use-sign-out';
 
 export const SignOutForm = () => {
   const { isAuthenticated } = useAuth();
