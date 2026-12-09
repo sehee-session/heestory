@@ -39,7 +39,11 @@ export const useImageInsert = ({
 
     requestAnimationFrame(() => {
       textarea.focus({ preventScroll: true });
-      textarea.setSelectionRange(inserted.cursor, inserted.cursor);
+
+      if (textarea.value === inserted.value) {
+        textarea.setSelectionRange(inserted.cursor, inserted.cursor);
+      }
+
       isCaretRestored = true;
     });
 
@@ -55,7 +59,9 @@ export const useImageInsert = ({
       onChange(next.value);
 
       requestAnimationFrame(() => {
-        textarea.setSelectionRange(next.caret, next.caret);
+        if (textarea.value === next.value) {
+          textarea.setSelectionRange(next.caret, next.caret);
+        }
       });
     };
 

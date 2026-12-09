@@ -362,7 +362,8 @@ describe('StoryEditor', () => {
       renderEditor();
 
       await user.upload(getFileInput(), png());
-      await user.type(getContent(), '뒷글');
+      await user.click(getContent());
+      await user.paste('뒷글');
       await upload.finish();
 
       await waitFor(() =>
@@ -376,7 +377,8 @@ describe('StoryEditor', () => {
       renderEditor();
 
       await user.upload(getFileInput(), png());
-      await user.type(getContent(), '![[업로드 중… ffffffff]()');
+      await user.click(getContent());
+      await user.paste('![업로드 중… ffffffff]()');
       await upload.finish();
 
       await waitFor(() =>
@@ -386,6 +388,28 @@ describe('StoryEditor', () => {
       );
     });
 
+    it('복원 프레임이 오기 전에 사용자가 입력했으면 커서를 되돌리지 않는다', async () => {
+      const frames: FrameRequestCallback[] = [];
+      const spy = vi
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((callback) => frames.push(callback));
+      const user = userEvent.setup();
+      renderEditor();
+
+      await user.upload(getFileInput(), png());
+      fireEvent.change(getContent(), {
+        target: { value: `${getContent().value}뒷글` },
+      });
+      getContent().setSelectionRange(
+        getContent().value.length,
+        getContent().value.length,
+      );
+      frames.splice(0).forEach((callback) => callback(0));
+
+      expect(getContent().selectionStart).toBe(getContent().value.length);
+      spy.mockRestore();
+    });
+
     it('올리는 동안 자리 표시를 지우면 이미지는 어디에도 넣지 않는다', async () => {
       const upload = holdUpload();
       const user = userEvent.setup();
@@ -393,8 +417,7 @@ describe('StoryEditor', () => {
       getContent().setSelectionRange(1, 1);
 
       await user.upload(getFileInput(), png());
-      await user.clear(getContent());
-      await user.type(getContent(), '새 글');
+      fireEvent.change(getContent(), { target: { value: '새 글' } });
       await upload.finish();
 
       await waitFor(() =>
