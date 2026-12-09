@@ -51,7 +51,15 @@
 - **슬라이스 외부에서는 public API(`index.ts`)로만 import한다.** 슬라이스 내부 파일 경로로 직접 import하지 않는다.
   - O `import { StoryCard } from '~/entities/story';`
   - X `import { StoryCard } from '~/entities/story/ui/story-card';`
-- 슬라이스 안에서 새로 만든 것을 밖에서 써야 하면 그 슬라이스의 `index.ts`에 export를 추가한다.
+- **`shared`는 세그먼트 배럴(`~/shared/{세그먼트}`)로만 import한다.** `shared`는 슬라이스 없이 세그먼트(`ui`, `lib`, `api`, `constants`, `hooks`, `provider`, `styles`)로 나뉘므로, 세그먼트의 `index.ts`가 public API다. 파일 경로까지 적지 않는다.
+  - O `import { toast } from '~/shared/lib';`
+  - X `import { toast } from '~/shared/lib/toast';`
+  - 예외: 테스트의 `vi.mock`과 그 mock을 꺼내 쓰는 import는 파일 경로를 쓴다 (`vi.mock('~/shared/api/fetcher')`). 배럴 경로로 mock하면 배럴의 다른 export까지 전부 가짜가 된다. `~/shared/config/test-utils`도 배럴이 없어 파일 경로로 쓴다.
+  - `shared` 안의 파일끼리는 상대 경로(`../lib/toast`)를 써도 된다.
+- **한 파일에서 같은 모듈은 import 한 줄로 합친다.** import 경로를 바꾸고 나면 같은 배럴을 가져오는 줄이 두 개가 되지 않았는지 확인한다.
+  - O `import { createPageMeta, toast } from '~/shared/lib';`
+  - X `import { createPageMeta } from '~/shared/lib';` + `import { toast } from '~/shared/lib';`
+- 슬라이스·세그먼트 안에서 새로 만든 것을 밖에서 써야 하면 그 `index.ts`에 export를 추가한다. 안에서만 쓰는 것은 추가하지 않는다.
 - FSD 레이어 안에는 서버 전용 코드(repository, GraphQL 쿼리 등)를 두지 않는다. `src/server`에 둔다.
 - 세그먼트 구성은 기존 슬라이스를 따른다: `ui`, `model`, `api`, `lib`, `constants`.
 - 파일명은 kebab-case를 쓴다 (`story-card.tsx`, `story-card.css.ts`).
