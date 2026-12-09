@@ -17,7 +17,7 @@ import {
   type SeriesStoryOrder,
 } from '~/widgets/series-detail';
 import type { Route } from './+types/series';
-import { WriteStoryNavigationButton } from './write-story-navigation';
+import { WriteStoryButton } from '~/features/write-story';
 
 export const meta = ({ loaderData }: Route.MetaArgs) =>
   loaderData
@@ -107,7 +107,7 @@ const Page = () => {
       <Header
         text="series"
         actions={[
-          <WriteStoryNavigationButton key="write" />,
+          <WriteStoryButton key="write" />,
           <SignOutForm key="sign-out" />,
         ]}
       />

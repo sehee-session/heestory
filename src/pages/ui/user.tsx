@@ -18,7 +18,7 @@ import { Header } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
 import type { Route } from './+types/user';
 import * as styles from './user.css';
-import { WriteStoryNavigationButton } from './write-story-navigation';
+import { WriteStoryButton } from '~/features/write-story';
 
 export const meta = ({ params }: Route.MetaArgs) =>
   createPageMeta({
@@ -114,7 +114,7 @@ const Page = ({ params }: Route.ComponentProps) => {
       <Header
         text={`${params.username}`}
         actions={[
-          <WriteStoryNavigationButton key="write" />,
+          <WriteStoryButton key="write" />,
           <SignOutForm key="sign-out" />,
         ]}
       />

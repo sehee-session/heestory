@@ -2,7 +2,7 @@ import { PATHS } from '~/shared/constants';
 import { useAuth } from '~/entities/user';
 import { Button, Icon } from '~/shared/ui';
 
-export const EditStoryNavigationButton = ({ id }: { id: string }) => {
+export const EditStoryButton = ({ id }: { id: string }) => {
   const { isAuthenticated } = useAuth();
 
   return (

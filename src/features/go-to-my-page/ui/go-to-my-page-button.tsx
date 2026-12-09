@@ -2,7 +2,7 @@ import { UserAvatar, useAuth } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
 import { Button } from '~/shared/ui';
 
-export const UserDetailNavigationButton = () => {
+export const GoToMyPageButton = () => {
   const { isAuthenticated, user } = useAuth();
   const username = user?.user_metadata?.user_name;
 

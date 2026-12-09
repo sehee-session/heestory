@@ -2,7 +2,7 @@ import { createPageMeta } from '~/shared/lib';
 import { SignInForm } from '~/features/sign-in';
 import { requireGuest } from '~/server/auth/require-guest.server';
 import type { Route } from './+types/sign-in';
-import { StatusUI } from './status-page';
+import { StatusUI } from '~/widgets/status-page';
 
 export const meta = () =>
   createPageMeta({

@@ -3,8 +3,8 @@ import { SignOutForm } from '~/features/sign-out';
 import { Icon, Tabs, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
-import { UserDetailNavigationButton } from './user-detail-navigation';
-import { WriteStoryNavigationButton } from './write-story-navigation';
+import { GoToMyPageButton } from '~/features/go-to-my-page';
+import { WriteStoryButton } from '~/features/write-story';
 
 export const meta = () =>
   createPageMeta({
@@ -22,8 +22,8 @@ const Page = () => {
       <Header
         text="stories"
         actions={[
-          <WriteStoryNavigationButton key="write" />,
-          <UserDetailNavigationButton key="user-detail" />,
+          <WriteStoryButton key="write" />,
+          <GoToMyPageButton key="user-detail" />,
           <SignOutForm key="sign-out" />,
         ]}
       />

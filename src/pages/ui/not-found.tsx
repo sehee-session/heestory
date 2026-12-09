@@ -1,6 +1,6 @@
 import { createPageMeta } from '~/shared/lib';
 import { data } from 'react-router';
-import { StatusUI } from './status-page';
+import { StatusUI } from '~/widgets/status-page';
 
 export const meta = () =>
   createPageMeta({

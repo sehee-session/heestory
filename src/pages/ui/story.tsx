@@ -14,8 +14,8 @@ import { isUuid } from '~/shared/lib';
 import { MarkdownToc } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import type { Route } from './+types/story';
-import { EditStoryNavigationButton } from './edit-story-navigation';
-import { WriteStoryNavigationButton } from './write-story-navigation';
+import { EditStoryButton } from '~/features/edit-story';
+import { WriteStoryButton } from '~/features/write-story';
 
 export const meta = ({ loaderData }: Route.MetaArgs) =>
   loaderData ? createStoryMeta(loaderData) : [];
@@ -67,7 +67,7 @@ const Page = () => {
       <Header
         text="stories"
         actions={[
-          <WriteStoryNavigationButton key="write" />,
+          <WriteStoryButton key="write" />,
           <SignOutForm key="sign-out" />,
         ]}
       />
@@ -77,7 +77,7 @@ const Page = () => {
           actions={
             user?.id === story.userKey ? (
               <>
-                <EditStoryNavigationButton id={story.id} key="edit" />
+                <EditStoryButton id={story.id} key="edit" />
                 <DeleteStoryButton id={story.id} key="delete" />
               </>
             ) : undefined
