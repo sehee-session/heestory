@@ -5,6 +5,7 @@ import {
   replacePlaceholder,
   UPLOADING_PLACEHOLDER,
 } from '../lib/insert-image';
+import { pickImageFile } from '../lib/pick-image-file';
 
 type UseImageInsertParams = {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -47,5 +48,44 @@ export const useImageInsert = ({
     }
   };
 
-  return { insertImage, isPending: mutation.isPending };
+  const handlePaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const file = pickImageFile(event.clipboardData.files);
+
+    if (!file) {
+      return;
+    }
+
+    event.preventDefault();
+    insertImage(file);
+  };
+
+  const handleDragOver = (event: React.DragEvent<HTMLTextAreaElement>) => {
+    if (event.dataTransfer.types.includes('Files')) {
+      event.preventDefault();
+    }
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLTextAreaElement>) => {
+    if (!event.dataTransfer.types.includes('Files')) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const file = pickImageFile(event.dataTransfer.files);
+
+    if (file) {
+      insertImage(file);
+    }
+  };
+
+  return {
+    insertImage,
+    isPending: mutation.isPending,
+    textareaHandlers: {
+      onPaste: handlePaste,
+      onDragOver: handleDragOver,
+      onDrop: handleDrop,
+    },
+  };
 };
