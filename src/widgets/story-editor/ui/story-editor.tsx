@@ -1,7 +1,11 @@
 import React from 'react';
 import { type Series, SeriesSelect } from '~/entities/series';
 import type { StoryFormApi } from '~/entities/story';
-import { ThumbnailPicker } from '~/features/upload-image';
+import {
+  ImageButton,
+  ThumbnailPicker,
+  useImageInsert,
+} from '~/features/upload-image';
 import { handleMarkdownEnter } from '~/shared/lib';
 import { Input, MarkdownHelper, Textarea, VisuallyHidden } from '~/shared/ui';
 import * as styles from './story-editor.css';
@@ -16,6 +20,10 @@ const preventNativeSubmit = (event: React.FormEvent<HTMLFormElement>) =>
 
 export const StoryEditor = ({ form, series }: StoryEditorProps) => {
   const ref = React.useRef<HTMLTextAreaElement>(null);
+  const { insertImage, isPending } = useImageInsert({
+    textareaRef: ref,
+    onChange: (value) => form.setFieldValue('content', value),
+  });
 
   return (
     <form className={styles.form} onSubmit={preventNativeSubmit}>
@@ -54,10 +62,15 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
       <form.Field name="content">
         {(field) => (
           <div>
-            <MarkdownHelper
-              textareaRef={ref}
-              onChangeTextarea={field.handleChange}
-            />
+            <div className={styles.toolbar}>
+              <div className={styles.helper}>
+                <MarkdownHelper
+                  textareaRef={ref}
+                  onChangeTextarea={field.handleChange}
+                />
+              </div>
+              <ImageButton onSelect={insertImage} disabled={isPending} />
+            </div>
             <Textarea
               ref={ref}
               rows={15}
