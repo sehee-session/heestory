@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import routes from './routes';
@@ -27,7 +26,7 @@ describe('routes', () => {
     expect(pageFiles.length).toBeGreaterThan(0);
     pageFiles.forEach((file) => {
       expect(file).toMatch(/^pages\/[a-z-]+\/ui\/[a-z-]+\.tsx$/);
-      expect(existsSync(resolve(__dirname, file))).toBe(true);
+      expect(existsSync(new URL(file, import.meta.url))).toBe(true);
     });
   });
 });
