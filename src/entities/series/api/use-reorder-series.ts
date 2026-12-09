@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { ReorderSeriesSchema } from '~/entities/series';
+import type { ReorderSeriesSchema } from '../model/reorder-series-schema';
 import { fetcher } from '~/shared/api';
 import { API_PATHS } from '~/shared/constants';
 

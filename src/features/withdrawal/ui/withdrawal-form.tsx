@@ -1,8 +1,7 @@
 import { useNavigate } from 'react-router';
-import { useAuth } from '~/entities/user';
+import { useAuth, useWithdrawal } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
 import { Button, Confirm } from '~/shared/ui';
-import { useWithdrawal } from '../api/use-withdrawal';
 
 export const WithdrawalForm = () => {
   const { isAuthenticated } = useAuth();

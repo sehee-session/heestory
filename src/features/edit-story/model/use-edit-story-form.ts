@@ -4,10 +4,10 @@ import {
   STORY_TOAST_MESSAGE,
   type Story,
   type StoryFormValues,
+  useEditStory,
 } from '~/entities/story';
 import { PATHS } from '~/shared/constants';
 import { toast } from '~/shared/lib';
-import { useEditStory } from '../api/use-edit-story';
 
 type UseEditStoryFormParams = {
   story: Story;

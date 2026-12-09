@@ -1,9 +1,8 @@
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from 'react-router';
-import { USER_TOAST_MESSAGE } from '~/entities/user';
+import { USER_TOAST_MESSAGE, useEditUserIntro } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
 import { toast } from '~/shared/lib';
-import { useEditUserIntro } from '../api/use-edit-user-intro';
 
 type UseEditUserIntroFormParams = {
   id: string;
