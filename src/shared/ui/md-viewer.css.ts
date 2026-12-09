@@ -153,7 +153,7 @@ globalStyle(`${root} .hljs`, {});
 
 globalStyle(`${root} img`, {
   display: 'block',
-  maxWidth: '100%',
+  width: '100%',
   height: 'auto',
 });
 

@@ -13,6 +13,10 @@ type MarkdownViewerProps = {
   content: string;
 };
 
+type MarkdownImageProps = React.ComponentProps<'img'> & {
+  node?: unknown;
+};
+
 type MarkdownPreProps = React.ComponentProps<'pre'> & {
   node?: unknown;
 };
@@ -81,6 +85,10 @@ const MarkdownCodeBlock = ({
   );
 };
 
+const MarkdownImage = ({ node: _node, ...props }: MarkdownImageProps) => (
+  <img {...props} loading="lazy" />
+);
+
 const REMARK_REHYPE_OPTIONS: React.ComponentProps<
   typeof ReactMarkdown
 >['remarkRehypeOptions'] = {
@@ -110,6 +118,7 @@ export const MarkdownViewer = ({ content }: MarkdownViewerProps) => {
         remarkRehypeOptions={REMARK_REHYPE_OPTIONS}
         components={{
           pre: MarkdownCodeBlock,
+          img: MarkdownImage,
         }}
       >
         {content}
