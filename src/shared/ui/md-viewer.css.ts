@@ -137,6 +137,7 @@ globalStyle(`${root} pre`, {
   borderRadius: vars.radius.md,
   background: vars.color.text,
   color: vars.color.bg,
+  overflowX: 'auto',
 });
 globalStyle(`${root} pre > code`, {});
 globalStyle(`${root} :not(pre) > code`, {
@@ -157,9 +158,12 @@ globalStyle(`${root} img`, {
   height: 'auto',
 });
 
+export const tableWrapper = style({
+  overflowX: 'auto',
+});
+
 globalStyle(`${root} table`, {
   width: '100%',
-  overflowX: 'auto',
   borderCollapse: 'collapse',
 });
 

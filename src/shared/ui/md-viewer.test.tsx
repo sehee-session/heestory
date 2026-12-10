@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toast } from '../lib/toast';
 import { MarkdownViewer } from './md-viewer';
+import * as styles from './md-viewer.css';
 
 vi.mock('../lib/toast', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
@@ -45,6 +46,14 @@ describe('MarkdownViewer', () => {
 
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(screen.getByText('old').tagName).toBe('DEL');
+  });
+
+  it('표를 가로 스크롤 wrapper로 감싼다', () => {
+    render(<MarkdownViewer content={'| a | b |\n| - | - |\n| 1 | 2 |'} />);
+
+    expect(screen.getByRole('table').parentElement).toHaveClass(
+      styles.tableWrapper,
+    );
   });
 
   it('각주 영역 제목과 돌아가기 링크 설명을 한국어로 보여 준다', () => {
