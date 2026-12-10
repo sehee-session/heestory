@@ -21,7 +21,7 @@ export const LeaveConfirm = ({ when }: LeaveConfirmProps) => {
       onOpenChange={(open) => {
         if (!open) blocker.reset?.();
       }}
-      title="저장하지 않은 글"
+      title="저장하지 않은 내용"
       description="지금 나가면 변경한 내용이 사라져요."
       cancelText="계속 쓰기"
       confirmText="나가기"
