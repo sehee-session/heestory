@@ -7,7 +7,7 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { useToggle } from '~/shared/hooks';
-import { Button, Icon, VisuallyHidden } from '~/shared/ui';
+import { Button, Icon, LeaveConfirm, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import { StoryDetail } from '~/widgets/story-detail';
 import { StoryEditor } from '~/widgets/story-editor';
@@ -32,7 +32,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
 const Page = () => {
   const { series } = useLoaderData<typeof loader>();
   const [preview, onTogglePreview] = useToggle();
-  const { form, isPending } = useWriteStoryForm();
+  const { form, isPending, hasUnsavedChanges } = useWriteStoryForm();
   const isUploading =
     useIsMutating({ mutationKey: UPLOAD_IMAGE_MUTATION_KEY }) > 0;
 
@@ -79,6 +79,7 @@ const Page = () => {
           </>
         )}
       </main>
+      <LeaveConfirm when={hasUnsavedChanges} />
     </>
   );
 };

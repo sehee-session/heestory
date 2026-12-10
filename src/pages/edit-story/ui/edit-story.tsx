@@ -10,7 +10,7 @@ import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { useToggle } from '~/shared/hooks';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { Button, Icon, VisuallyHidden } from '~/shared/ui';
+import { Button, Icon, LeaveConfirm, VisuallyHidden } from '~/shared/ui';
 import { Header } from '~/widgets/header';
 import { StoryDetail } from '~/widgets/story-detail';
 import { StoryEditor } from '~/widgets/story-editor';
@@ -69,7 +69,10 @@ export const loader = async ({
 const Page = () => {
   const { story, user, series } = useLoaderData<typeof loader>();
   const [preview, onTogglePreview] = useToggle();
-  const { form, isPending } = useEditStoryForm({ story, userId: user.id });
+  const { form, isPending, hasUnsavedChanges } = useEditStoryForm({
+    story,
+    userId: user.id,
+  });
   const isUploading =
     useIsMutating({ mutationKey: UPLOAD_IMAGE_MUTATION_KEY }) > 0;
 
@@ -116,6 +119,7 @@ const Page = () => {
           </>
         )}
       </main>
+      <LeaveConfirm when={hasUnsavedChanges} />
     </>
   );
 };
