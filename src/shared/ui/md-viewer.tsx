@@ -21,6 +21,10 @@ type MarkdownPreProps = React.ComponentProps<'pre'> & {
   node?: unknown;
 };
 
+type MarkdownTableProps = React.ComponentProps<'table'> & {
+  node?: unknown;
+};
+
 const getTextContent = (node: React.ReactNode): string => {
   if (typeof node === 'string' || typeof node === 'number') {
     return String(node);
@@ -85,6 +89,16 @@ const MarkdownCodeBlock = ({
   );
 };
 
+const MarkdownTable = ({
+  children,
+  node: _node,
+  ...props
+}: MarkdownTableProps) => (
+  <div className={styles.tableWrapper}>
+    <table {...props}>{children}</table>
+  </div>
+);
+
 const MarkdownImage = ({ node: _node, ...props }: MarkdownImageProps) => (
   <img {...props} loading="lazy" />
 );
@@ -118,6 +132,7 @@ export const MarkdownViewer = ({ content }: MarkdownViewerProps) => {
         remarkRehypeOptions={REMARK_REHYPE_OPTIONS}
         components={{
           pre: MarkdownCodeBlock,
+          table: MarkdownTable,
           img: MarkdownImage,
         }}
       >
