@@ -1,6 +1,5 @@
 import { useRevalidator } from 'react-router';
-import { SERIES_TOAST_MESSAGE, useDeleteSeries } from '~/entities/series';
-import { toast } from '~/shared/lib';
+import { useDeleteSeries } from '~/entities/series';
 import { Button, Confirm } from '~/shared/ui';
 
 type DeleteSeriesButtonProps = {
@@ -14,7 +13,6 @@ export const DeleteSeriesButton = ({ id, title }: DeleteSeriesButtonProps) => {
 
   const handleDelete = async () => {
     await mutation.mutateAsync({ id });
-    toast.success(SERIES_TOAST_MESSAGE.DELETE_SUCCESS);
     await revalidator.revalidate();
   };
 

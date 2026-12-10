@@ -1,15 +1,43 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  MutationCache,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { toast } from '../lib/toast';
 
+declare module '@tanstack/react-query' {
+  interface Register {
+    mutationMeta: {
+      toast?: { loading: string; success: string };
+    };
+  }
+}
+
+const toastIds = new WeakMap<object, string>();
+
 const queryClient = new QueryClient({
-  defaultOptions: {
-    mutations: {
-      onError: (error) => {
-        toast.error(error.message || 'Internal Server Error');
-      },
+  mutationCache: new MutationCache({
+    onMutate: (_variables, mutation) => {
+      const message = mutation.meta?.toast?.loading;
+
+      if (message) {
+        toastIds.set(mutation, toast.loading(message));
+      }
     },
-  },
+    onSuccess: (_data, _variables, _onMutateResult, mutation) => {
+      const message = mutation.meta?.toast?.success;
+
+      if (message) {
+        toast.success(message, { id: toastIds.get(mutation) });
+      }
+    },
+    onError: (error, _variables, _onMutateResult, mutation) => {
+      toast.error(error.message || 'Internal Server Error', {
+        id: toastIds.get(mutation),
+      });
+    },
+  }),
 });
 
 export const ReactQueryProvider = ({

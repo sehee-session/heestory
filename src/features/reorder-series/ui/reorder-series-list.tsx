@@ -1,11 +1,6 @@
 import React from 'react';
 import { useRevalidator } from 'react-router';
-import {
-  SERIES_TOAST_MESSAGE,
-  type SeriesStory,
-  useReorderSeries,
-} from '~/entities/series';
-import { toast } from '~/shared/lib';
+import { type SeriesStory, useReorderSeries } from '~/entities/series';
 import { Button, Icon } from '~/shared/ui';
 import { moveItem } from '../lib/move-item';
 import * as styles from './reorder-series-list.css';
@@ -36,7 +31,6 @@ export const ReorderSeriesList = ({
         id: seriesId,
         storyIds: items.map((item) => item.id),
       });
-      toast.success(SERIES_TOAST_MESSAGE.REORDER_SUCCESS);
       await revalidator.revalidate();
       onDone();
     } catch {}

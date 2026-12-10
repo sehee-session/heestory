@@ -9,16 +9,11 @@ import {
   WARM_UP_TIMEOUT,
   warmUpFirstRender,
 } from '~/shared/config/test-utils';
-import { toast } from '~/shared/lib/toast';
 
 import { DeleteStoryButton } from './delete-story-button';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { delete: vi.fn() },
-}));
-
-vi.mock('~/shared/lib/toast', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 const renderButton = () => {
@@ -77,7 +72,7 @@ describe('DeleteStoryButton', () => {
     expect(fetcher.delete).not.toHaveBeenCalled();
   });
 
-  it('확인하면 삭제 후 토스트를 띄우고 홈으로 이동한다', async () => {
+  it('확인하면 삭제 후 홈으로 이동한다', async () => {
     vi.mocked(fetcher.delete).mockResolvedValue({ storyId: 's1' });
     const user = renderButton();
 
@@ -86,12 +81,10 @@ describe('DeleteStoryButton', () => {
 
     expect(await screen.findByText('홈')).toBeInTheDocument();
     expect(fetcher.delete).toHaveBeenCalledWith('/api/stories/s1');
-    expect(toast.success).toHaveBeenCalledWith('스토리가 삭제되었습니다.');
   });
 
   it('삭제에 실패하면 이동하지 않고 다이얼로그를 유지한다', async () => {
     vi.mocked(fetcher.delete).mockRejectedValue(new Error('삭제 실패'));
-    vi.mocked(toast.success).mockClear();
     const user = renderButton();
 
     await openDialog(user);
@@ -102,6 +95,5 @@ describe('DeleteStoryButton', () => {
     );
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
     expect(screen.queryByText('홈')).not.toBeInTheDocument();
-    expect(toast.success).not.toHaveBeenCalled();
   });
 });

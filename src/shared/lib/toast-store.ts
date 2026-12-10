@@ -55,6 +55,13 @@ export const addToast = (toast: ToastItem) => {
 };
 
 export const updateToast = (id: string, updates: Partial<ToastItem>) => {
+  const removalTimer = removalTimers.get(id);
+
+  if (removalTimer) {
+    clearTimeout(removalTimer);
+    removalTimers.delete(id);
+  }
+
   toasts = toasts.map((toast) =>
     toast.id === id ? { ...toast, ...updates, visible: true } : toast,
   );

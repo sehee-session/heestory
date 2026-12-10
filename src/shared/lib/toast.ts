@@ -1,5 +1,6 @@
 import {
   addToast,
+  getSnapshot,
   removeAllToasts,
   removeToast,
   updateToast,
@@ -33,7 +34,7 @@ const createToast = (
     visible: true,
   };
 
-  if (options.id) {
+  if (getSnapshot().some((toast) => toast.id === id)) {
     updateToast(id, item);
   } else {
     addToast(item);

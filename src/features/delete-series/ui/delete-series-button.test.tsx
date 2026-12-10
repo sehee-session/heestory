@@ -5,16 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { fetcher } from '~/shared/api/fetcher';
 import { createQueryWrapper } from '~/shared/config/test-utils';
-import { toast } from '~/shared/lib/toast';
 
 import { DeleteSeriesButton } from './delete-series-button';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { delete: vi.fn() },
-}));
-
-vi.mock('~/shared/lib/toast', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 const renderButton = () => {
@@ -46,7 +41,6 @@ const openDialog = async (user: ReturnType<typeof userEvent.setup>) => {
 describe('DeleteSeriesButton', () => {
   afterEach(() => {
     vi.mocked(fetcher.delete).mockReset();
-    vi.mocked(toast.success).mockClear();
   });
 
   it('확인 창에 시리즈 제목과 글은 남는다는 안내를 보여준다', async () => {
@@ -71,7 +65,7 @@ describe('DeleteSeriesButton', () => {
     expect(fetcher.delete).not.toHaveBeenCalled();
   });
 
-  it('확인하면 삭제하고 토스트를 띄운 뒤 목록을 다시 불러온다', async () => {
+  it('확인하면 삭제하고 목록을 다시 불러온다', async () => {
     vi.mocked(fetcher.delete).mockResolvedValue({ seriesId: 'se1' });
     const { loader, user } = renderButton();
 
@@ -83,7 +77,6 @@ describe('DeleteSeriesButton', () => {
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(),
     );
     expect(fetcher.delete).toHaveBeenCalledWith('/api/series/se1');
-    expect(toast.success).toHaveBeenCalledWith('시리즈가 삭제되었습니다.');
     expect(loader.mock.calls.length).toBeGreaterThan(loadsBefore);
   });
 
@@ -98,6 +91,5 @@ describe('DeleteSeriesButton', () => {
       expect(screen.getByRole('button', { name: '시리즈 삭제' })).toBeEnabled(),
     );
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
-    expect(toast.success).not.toHaveBeenCalled();
   });
 });
