@@ -163,6 +163,24 @@ describe('StoryEditor', () => {
     expect(getContent()).toHaveValue('- one\n- two');
   });
 
+  it('본문에서 글자를 선택하고 괄호를 누르면 감싼 값으로 제출한다', async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    renderEditor({
+      defaultValues: { ...DEFAULT_VALUES, content: 'it' },
+      onSubmit,
+    });
+    getContent().setSelectionRange(0, 2);
+
+    fireEvent.keyDown(getContent(), { key: '(' });
+    await user.click(screen.getByRole('button', { name: 'submit' }));
+
+    expect(getContent()).toHaveValue('(it)');
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ content: '(it)' }),
+    );
+  });
+
   describe('시리즈', () => {
     it('제목 다음, 본문 앞에 시리즈 고르기를 보여준다', () => {
       renderEditor({ series: SERIES });
