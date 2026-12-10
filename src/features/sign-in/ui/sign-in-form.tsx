@@ -16,14 +16,12 @@ export const SignInForm = () => {
         returnTo: searchParams.get('returnTo') ?? '',
       });
       navigateToUrl(result.returnUrl);
-    } catch {
-      // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
-    }
+    } catch {}
   };
 
   return (
     <Form onSubmit={onSubmit}>
-      <Button type="submit">
+      <Button type="submit" disabled={mutation.isPending}>
         GitHub로 계속하기 <Icon icon="next" />
       </Button>
     </Form>

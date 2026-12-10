@@ -1,8 +1,7 @@
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from 'react-router';
-import { USER_TOAST_MESSAGE, useEditUserIntro } from '~/entities/user';
+import { useEditUserIntro } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
-import { toast } from '~/shared/lib';
 
 type UseEditUserIntroFormParams = {
   id: string;
@@ -24,7 +23,6 @@ export const useEditUserIntroForm = ({
           id,
           intro: value.intro,
         });
-        toast.success(USER_TOAST_MESSAGE.EDIT_SUCCESS);
         navigate(PATHS.USERS.DETAIL(result.username));
       } catch {}
     },

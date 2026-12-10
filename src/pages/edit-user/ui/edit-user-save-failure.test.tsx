@@ -10,16 +10,11 @@ import {
   WARM_UP_TIMEOUT,
   warmUpFirstRender,
 } from '~/shared/config/test-utils';
-import { toast } from '~/shared/lib/toast';
 
 import EditUserPage from './edit-user';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
-}));
-
-vi.mock('~/shared/lib/toast', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 const USER_ID = '3f6c2a8e-5b1d-4c7a-9e2f-1a2b3c4d5e6f';
@@ -67,7 +62,6 @@ const expectStayed = async (request: ReturnType<typeof vi.fn>) => {
   await waitFor(() => expect(request).toHaveBeenCalled());
   await waitFor(() => expect(saveButton()).toBeEnabled());
   expect(screen.queryByText('이동한 페이지')).not.toBeInTheDocument();
-  expect(toast.success).not.toHaveBeenCalled();
 };
 
 beforeAll(
@@ -80,7 +74,6 @@ beforeAll(
 
 describe('프로필 수정 저장 실패', () => {
   beforeEach(() => {
-    vi.mocked(toast.success).mockReset();
     vi.mocked(fetcher.patch)
       .mockReset()
       .mockRejectedValue(new Error('저장 실패'));
