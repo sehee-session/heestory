@@ -120,4 +120,54 @@ describe('handleMarkdownWrap', () => {
       expect(textarea).toHaveValue('it');
     },
   );
+
+  describe('execCommand', () => {
+    const stubExecCommand = (implementation: Document['execCommand']) => {
+      const execCommand = vi.fn(implementation);
+      Object.defineProperty(document, 'execCommand', {
+        configurable: true,
+        value: execCommand,
+      });
+
+      return execCommand;
+    };
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, 'execCommand');
+    });
+
+    it('실행 취소가 되도록 insertText로 넣고 바로 다시 선택한다', () => {
+      const onChange = vi.fn();
+      render(
+        <textarea
+          aria-label="content"
+          defaultValue="it toBe ok"
+          onKeyDown={(event) => handleMarkdownWrap(event, onChange)}
+        />,
+      );
+      const textarea = screen.getByRole<HTMLTextAreaElement>('textbox');
+      const execCommand = stubExecCommand((_command, _showUI, text = '') => {
+        textarea.setRangeText(text);
+        return true;
+      });
+      textarea.setSelectionRange(3, 7);
+
+      expect(fireEvent.keyDown(textarea, { key: '(' })).toBe(false);
+
+      expect(execCommand).toHaveBeenCalledWith('insertText', false, '(toBe)');
+      expect(textarea).toHaveValue('it (toBe) ok');
+      expect([textarea.selectionStart, textarea.selectionEnd]).toEqual([4, 8]);
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('insertText가 실패하면 값을 직접 바꿔 감싼다', () => {
+      stubExecCommand(() => false);
+      const { textarea, press, selected } = setup('it', 0, 2);
+
+      press('(');
+
+      expect(textarea).toHaveValue('(it)');
+      expect(selected()).toBe('it');
+    });
+  });
 });
