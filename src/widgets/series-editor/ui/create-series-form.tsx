@@ -1,11 +1,6 @@
 import { useForm } from '@tanstack/react-form';
 import { useRevalidator } from 'react-router';
-import {
-  SERIES_TOAST_MESSAGE,
-  type SeriesFormValues,
-  useCreateSeries,
-} from '~/entities/series';
-import { toast } from '~/shared/lib';
+import { type SeriesFormValues, useCreateSeries } from '~/entities/series';
 import { SeriesForm } from './series-form';
 
 const defaultValues: SeriesFormValues = { title: '', thumbnailUrl: null };
@@ -22,7 +17,6 @@ export const CreateSeriesForm = () => {
           title: value.title.trim(),
           thumbnailUrl: value.thumbnailUrl,
         });
-        toast.success(SERIES_TOAST_MESSAGE.CREATE_SUCCESS);
         formApi.reset();
         await revalidator.revalidate();
       } catch {}

@@ -6,16 +6,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Series } from '~/entities/series';
 import { fetcher } from '~/shared/api/fetcher';
 import { createQueryWrapper } from '~/shared/config/test-utils';
-import { toast } from '~/shared/lib/toast';
 
 import ManageSeriesPage from './manage-series';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
-}));
-
-vi.mock('~/shared/lib/toast', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 const date = new Date('2026-01-01T00:00:00.000Z');
@@ -69,7 +64,6 @@ describe('시리즈 관리 화면', () => {
   beforeEach(() => {
     vi.mocked(fetcher.post).mockReset();
     vi.mocked(fetcher.patch).mockReset();
-    vi.mocked(toast.success).mockClear();
   });
 
   it('시리즈가 없으면 안내를 보여준다', async () => {
@@ -138,7 +132,6 @@ describe('시리즈 관리 화면', () => {
         thumbnailUrl: null,
       }),
     );
-    expect(toast.success).toHaveBeenCalledWith('시리즈가 수정되었습니다.');
   });
 
   it('한 번에 카드 하나만 열린다', async () => {
@@ -185,7 +178,6 @@ describe('시리즈 관리 화면', () => {
         thumbnailUrl: null,
       }),
     );
-    expect(toast.success).toHaveBeenCalledWith('시리즈가 추가되었습니다.');
     await waitFor(() => expect(title).toHaveValue(''));
     expect(loader.mock.calls.length).toBeGreaterThan(loadsBefore);
   });

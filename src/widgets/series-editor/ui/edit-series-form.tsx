@@ -1,12 +1,10 @@
 import { useForm } from '@tanstack/react-form';
 import { useRevalidator } from 'react-router';
 import {
-  SERIES_TOAST_MESSAGE,
   type Series,
   type SeriesFormValues,
   useEditSeries,
 } from '~/entities/series';
-import { toast } from '~/shared/lib';
 import { SeriesForm } from './series-form';
 
 type EditSeriesFormProps = {
@@ -32,7 +30,6 @@ export const EditSeriesForm = ({ series, onDone }: EditSeriesFormProps) => {
           title: value.title.trim(),
           thumbnailUrl: value.thumbnailUrl,
         });
-        toast.success(SERIES_TOAST_MESSAGE.EDIT_SUCCESS);
         await revalidator.revalidate();
         onDone();
       } catch {}
