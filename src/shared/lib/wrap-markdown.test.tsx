@@ -101,6 +101,16 @@ describe('handleMarkdownWrap', () => {
     },
   );
 
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    '한글 조합 중(%o)에는 감싸지 않는다',
+    (options) => {
+      const { textarea, press } = setup('it', 0, 2);
+
+      expect(press('(', options).prevented).toBe(false);
+      expect(textarea).toHaveValue('it');
+    },
+  );
+
   it.each(['metaKey', 'ctrlKey'])(
     '%s와 함께 누른 단축키는 가로채지 않는다',
     (modifier) => {
