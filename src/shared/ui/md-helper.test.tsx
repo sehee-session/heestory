@@ -60,6 +60,30 @@ describe('MarkdownHelper', () => {
     ).toBe('world');
   });
 
+  it('실행 취소가 되도록 insertText로 서식을 넣는다', async () => {
+    const { textarea, user } = setup('hello world', 6, 11);
+    const execCommand = vi.fn(
+      (_command: string, _showUI?: boolean, text = '') => {
+        textarea.setRangeText(text);
+        return true;
+      },
+    );
+    Object.defineProperty(document, 'execCommand', {
+      configurable: true,
+      value: execCommand,
+    });
+
+    await user.click(screen.getByRole('button', { name: '굵게' }));
+    flushAnimationFrame();
+
+    expect(execCommand).toHaveBeenCalledWith('insertText', false, '**world**');
+    expect(textarea).toHaveValue('hello **world**');
+    expect(
+      textarea.value.slice(textarea.selectionStart, textarea.selectionEnd),
+    ).toBe('world');
+    Reflect.deleteProperty(document, 'execCommand');
+  });
+
   it.each([
     ['기울임', '*text*'],
     ['취소선', '~~text~~'],

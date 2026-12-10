@@ -1,4 +1,5 @@
 import { HEADING_SELECT, MARKDOWN_STRATEGIES } from '../constants/md-helper';
+import { replaceTextareaValue } from '../lib/replace-textarea-value';
 import { Button } from './button';
 import { Icon } from './icon';
 import * as styles from './md-helper.css';
@@ -26,7 +27,9 @@ export const MarkdownHelper = ({
       selectionEnd: textarea.selectionEnd,
     });
 
-    onChangeTextarea(result.text);
+    if (!replaceTextareaValue(textarea, result.text)) {
+      onChangeTextarea(result.text);
+    }
 
     requestAnimationFrame(() => {
       textarea.focus({ preventScroll: true });
