@@ -49,5 +49,7 @@ export const useEditStoryForm = ({ story, userId }: UseEditStoryFormParams) => {
     },
   });
 
-  return { form, isPending: mutation.isPending };
+  const hasUnsavedChanges = () => !form.state.isDefaultValue;
+
+  return { form, isPending: mutation.isPending, hasUnsavedChanges };
 };

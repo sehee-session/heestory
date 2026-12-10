@@ -35,5 +35,7 @@ export const useWriteStoryForm = () => {
     },
   });
 
-  return { form, isPending: mutation.isPending };
+  const hasUnsavedChanges = () => !form.state.isDefaultValue;
+
+  return { form, isPending: mutation.isPending, hasUnsavedChanges };
 };
