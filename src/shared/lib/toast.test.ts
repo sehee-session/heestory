@@ -75,6 +75,19 @@ describe('toast', () => {
     });
   });
 
+  it('id의 토스트가 이미 없어졌으면 새로 띄운다', () => {
+    const id = toast.loading('saving...');
+    ['a', 'b', 'c'].forEach((message) => toast(message));
+
+    toast.success('saved', { id });
+
+    expect(getSnapshot()[0]).toMatchObject({
+      id,
+      type: 'success',
+      message: 'saved',
+    });
+  });
+
   it('dismiss(id)는 해당 토스트만 닫는다', () => {
     const first = toast('a');
     const second = toast('b');
