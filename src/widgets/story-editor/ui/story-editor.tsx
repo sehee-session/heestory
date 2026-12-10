@@ -6,7 +6,7 @@ import {
   ThumbnailPicker,
   useImageInsert,
 } from '~/features/upload-image';
-import { handleMarkdownEnter } from '~/shared/lib';
+import { handleMarkdownEnter, handleMarkdownWrap } from '~/shared/lib';
 import { Input, MarkdownHelper, Textarea, VisuallyHidden } from '~/shared/ui';
 import * as styles from './story-editor.css';
 
@@ -81,9 +81,10 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}
-              onKeyDown={(event) =>
-                handleMarkdownEnter(event, field.handleChange)
-              }
+              onKeyDown={(event) => {
+                handleMarkdownWrap(event, field.handleChange);
+                handleMarkdownEnter(event, field.handleChange);
+              }}
               {...textareaHandlers}
             />
           </div>
