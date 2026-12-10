@@ -1,4 +1,5 @@
 import { useForm } from '@tanstack/react-form';
+import React from 'react';
 import { useNavigate } from 'react-router';
 import {
   STORY_TOAST_MESSAGE,
@@ -17,6 +18,7 @@ type UseEditStoryFormParams = {
 export const useEditStoryForm = ({ story, userId }: UseEditStoryFormParams) => {
   const mutation = useEditStory();
   const navigate = useNavigate();
+  const savedRef = React.useRef(false);
 
   const defaultValues: StoryFormValues = {
     title: story?.title ?? '',
@@ -42,6 +44,7 @@ export const useEditStoryForm = ({ story, userId }: UseEditStoryFormParams) => {
           userKey: userId,
         });
         toast.success(STORY_TOAST_MESSAGE.EDIT_SUCCESS);
+        savedRef.current = true;
         navigate(PATHS.STORY.DETAIL(result.storyId));
       } catch {
         return;
@@ -49,7 +52,8 @@ export const useEditStoryForm = ({ story, userId }: UseEditStoryFormParams) => {
     },
   });
 
-  const hasUnsavedChanges = () => !form.state.isDefaultValue;
+  const hasUnsavedChanges = () =>
+    !savedRef.current && !form.state.isDefaultValue;
 
   return { form, isPending: mutation.isPending, hasUnsavedChanges };
 };

@@ -7,6 +7,7 @@ export * from './feedback';
 export * from './icon';
 export * from './infinite-scroll-trigger';
 export * from './input';
+export * from './leave-confirm';
 export * from './md-helper';
 export * from './md-toc';
 export * from './md-viewer';
