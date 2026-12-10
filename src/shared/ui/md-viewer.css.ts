@@ -135,11 +135,10 @@ globalStyle(`${root} blockquote p`, {
 globalStyle(`${root} pre`, {
   padding: vars.size.lg,
   borderRadius: vars.radius.md,
-  background: vars.color.text,
-  color: vars.color.bg,
+  background: vars.color.surface,
+  color: vars.color.text,
   overflowX: 'auto',
 });
-globalStyle(`${root} pre > code`, {});
 globalStyle(`${root} :not(pre) > code`, {
   backgroundColor: vars.color.text,
   color: vars.color.bg,
@@ -150,7 +149,27 @@ globalStyle(`${root} :not(pre) > code`, {
   fontSize: vars.fontSize.xs,
 });
 
-globalStyle(`${root} .hljs`, {});
+const syntaxColors = [
+  [['comment', 'quote'], vars.color.syntaxComment],
+  [
+    ['keyword', 'doctag', 'template-tag', 'selector-tag', 'deletion'],
+    vars.color.syntaxKeyword,
+  ],
+  [['string', 'regexp'], vars.color.syntaxString],
+  [
+    ['number', 'literal', 'attr', 'attribute', 'variable.constant_'],
+    vars.color.syntaxConstant,
+  ],
+  [['title', 'section'], vars.color.syntaxFunction],
+  [['type', 'built_in', 'title.class_'], vars.color.syntaxType],
+  [['name', 'selector-class', 'addition'], vars.color.syntaxTag],
+] as const;
+
+syntaxColors.forEach(([scopes, color]) => {
+  globalStyle(scopes.map((scope) => `${root} .hljs-${scope}`).join(', '), {
+    color,
+  });
+});
 
 globalStyle(`${root} img`, {
   display: 'block',
@@ -217,7 +236,6 @@ globalStyle(`${root} sup a`, {
   fontWeight: vars.fontWeight.semibold,
 });
 
-// ⌜ ⌟ 글자는 숫자 쪽에 약 0.14em의 빈 공간을 갖고 있어 음수 여백으로 숫자에 붙인다
 globalStyle(`${root} sup a::before`, {
   content: '"⌜"',
   fontSize: vars.fontSize.md,
