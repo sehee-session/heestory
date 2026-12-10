@@ -18,8 +18,10 @@ export const handleMarkdownWrap = (
   const close = WRAP_PAIRS[open];
   const textarea = event.currentTarget;
   const { value, selectionStart, selectionEnd } = textarea;
+  const isComposing =
+    event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
 
-  if (!close || event.metaKey || event.ctrlKey) return;
+  if (!close || event.metaKey || event.ctrlKey || isComposing) return;
   if (selectionStart === selectionEnd) return;
 
   event.preventDefault();
