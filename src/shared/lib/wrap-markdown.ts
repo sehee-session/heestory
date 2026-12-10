@@ -26,14 +26,15 @@ export const handleMarkdownWrap = (
 
   event.preventDefault();
 
-  const selected = value.slice(selectionStart, selectionEnd);
+  const wrapped = open + value.slice(selectionStart, selectionEnd) + close;
+
+  if (document.execCommand?.('insertText', false, wrapped)) {
+    textarea.setSelectionRange(selectionStart + 1, selectionEnd + 1);
+    return;
+  }
 
   onChange(
-    value.slice(0, selectionStart) +
-      open +
-      selected +
-      close +
-      value.slice(selectionEnd),
+    value.slice(0, selectionStart) + wrapped + value.slice(selectionEnd),
   );
 
   requestAnimationFrame(() => {
