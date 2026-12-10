@@ -88,6 +88,17 @@ describe('toast', () => {
     });
   });
 
+  it('닫히는 중인 토스트에 결과가 오면 지우지 않고 다시 보여준다', () => {
+    const id = toast.loading('saving...');
+    toast.dismiss(id);
+
+    toast.success('saved', { id });
+    vi.advanceTimersByTime(180);
+
+    expect(getSnapshot()).toHaveLength(1);
+    expect(getSnapshot()[0]).toMatchObject({ id, visible: true });
+  });
+
   it('dismiss(id)는 해당 토스트만 닫는다', () => {
     const first = toast('a');
     const second = toast('b');
