@@ -8,6 +8,13 @@ export const color = {
   textDim: '#636a75',
   error: '#c81e1e',
   success: '#16A34A',
+  syntaxComment: '#59636e',
+  syntaxKeyword: '#cf222e',
+  syntaxString: '#0a3069',
+  syntaxConstant: '#0550ae',
+  syntaxFunction: '#6f42c1',
+  syntaxType: '#953800',
+  syntaxTag: '#116329',
 };
 
 export const darkColor: typeof color = {
@@ -20,6 +27,13 @@ export const darkColor: typeof color = {
   textDim: '#848d97',
   error: '#f85149',
   success: '#16A34A',
+  syntaxComment: '#8b949e',
+  syntaxKeyword: '#ff7b72',
+  syntaxString: '#a5d6ff',
+  syntaxConstant: '#79c0ff',
+  syntaxFunction: '#d2a8ff',
+  syntaxType: '#ffa657',
+  syntaxTag: '#7ee787',
 };
 
 export const shadow = {

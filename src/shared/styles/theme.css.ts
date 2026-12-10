@@ -19,6 +19,14 @@ export const vars = createThemeContract({
     accent: null,
     success: null,
     error: null,
+
+    syntaxComment: null,
+    syntaxKeyword: null,
+    syntaxString: null,
+    syntaxConstant: null,
+    syntaxFunction: null,
+    syntaxType: null,
+    syntaxTag: null,
   },
   size: {
     xs: null,

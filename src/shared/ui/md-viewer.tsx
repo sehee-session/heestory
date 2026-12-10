@@ -25,6 +25,12 @@ type MarkdownTableProps = React.ComponentProps<'table'> & {
   node?: unknown;
 };
 
+type MarkdownLinkProps = React.ComponentProps<'a'> & {
+  node?: unknown;
+};
+
+const EXTERNAL_HREF_PATTERN = /^https?:\/\//i;
+
 const getTextContent = (node: React.ReactNode): string => {
   if (typeof node === 'string' || typeof node === 'number') {
     return String(node);
@@ -99,6 +105,26 @@ const MarkdownTable = ({
   </div>
 );
 
+const MarkdownLink = ({
+  children,
+  href,
+  node: _node,
+  ...props
+}: MarkdownLinkProps) => {
+  const isExternal = EXTERNAL_HREF_PATTERN.test(href ?? '');
+
+  return (
+    <a
+      {...props}
+      href={href}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+    >
+      {children}
+    </a>
+  );
+};
+
 const MarkdownImage = ({ node: _node, ...props }: MarkdownImageProps) => (
   <img {...props} loading="lazy" />
 );
@@ -134,6 +160,7 @@ export const MarkdownViewer = ({ content }: MarkdownViewerProps) => {
           pre: MarkdownCodeBlock,
           table: MarkdownTable,
           img: MarkdownImage,
+          a: MarkdownLink,
         }}
       >
         {content}

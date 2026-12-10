@@ -15,7 +15,6 @@ const writeText = vi.fn<(text: string) => Promise<void>>();
 describe('MarkdownViewer', () => {
   beforeEach(() => {
     writeText.mockReset();
-    // userEvent.setup()이 clipboard를 덮어쓰므로 그 뒤에 stub한다
     userEvent.setup();
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -54,6 +53,32 @@ describe('MarkdownViewer', () => {
     expect(screen.getByRole('table').parentElement).toHaveClass(
       styles.tableWrapper,
     );
+  });
+
+  it('http·https 링크는 새 탭으로 연다', () => {
+    render(
+      <MarkdownViewer
+        content={'[a](https://example.com) [b](HTTP://example.com)'}
+      />,
+    );
+
+    for (const link of screen.getAllByRole('link')) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+  });
+
+  it('각주·목차·상대 경로 링크는 같은 탭에서 연다', () => {
+    render(
+      <MarkdownViewer
+        content={'[목차](#intro) [글](/stories/1) 본문[^a]\n\n[^a]: 설명'}
+      />,
+    );
+
+    for (const link of screen.getAllByRole('link')) {
+      expect(link).not.toHaveAttribute('target');
+      expect(link).not.toHaveAttribute('rel');
+    }
   });
 
   it('각주 영역 제목과 돌아가기 링크 설명을 한국어로 보여 준다', () => {
