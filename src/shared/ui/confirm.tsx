@@ -3,8 +3,19 @@ import React from 'react';
 import { Button } from '~/shared/ui';
 import * as styles from './confirm.css';
 
-type ConfirmProps = {
-  trigger: React.ReactElement;
+type ConfirmOpenProps =
+  | {
+      trigger: React.ReactElement;
+      open?: undefined;
+      onOpenChange?: undefined;
+    }
+  | {
+      trigger?: undefined;
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+    };
+
+type ConfirmProps = ConfirmOpenProps & {
   title: string;
   description: string;
   confirmText?: string;
@@ -15,6 +26,8 @@ type ConfirmProps = {
 
 export const Confirm = ({
   trigger,
+  open,
+  onOpenChange,
   title,
   description,
   confirmText = '확인',
@@ -22,7 +35,7 @@ export const Confirm = ({
   confirmVariant = 'primary',
   onConfirm,
 }: ConfirmProps) => {
-  const [open, setOpen] = React.useState(false);
+  const [innerOpen, setInnerOpen] = React.useState(false);
   const [isPending, setIsPending] = React.useState(false);
 
   const handleConfirm = async () => {
@@ -32,17 +45,19 @@ export const Confirm = ({
 
     try {
       await onConfirm();
-      setOpen(false);
+      setInnerOpen(false);
     } catch {
-      // 실패 안내는 onConfirm 쪽에서 하고, 다이얼로그는 열어 둬서 다시 시도하게 한다
     } finally {
       setIsPending(false);
     }
   };
 
   return (
-    <AlertDialog.Root open={open} onOpenChange={setOpen}>
-      <AlertDialog.Trigger render={trigger} />
+    <AlertDialog.Root
+      open={open ?? innerOpen}
+      onOpenChange={onOpenChange ?? setInnerOpen}
+    >
+      {trigger && <AlertDialog.Trigger render={trigger} />}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className={styles.backdrop} />
         <AlertDialog.Viewport className={styles.viewport}>
