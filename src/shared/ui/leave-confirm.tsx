@@ -1,4 +1,4 @@
-import { useBlocker } from 'react-router';
+import { useBeforeUnload, useBlocker } from 'react-router';
 import { Confirm } from './confirm';
 
 type LeaveConfirmProps = {
@@ -10,6 +10,10 @@ export const LeaveConfirm = ({ when }: LeaveConfirmProps) => {
     ({ currentLocation, nextLocation }) =>
       currentLocation.pathname !== nextLocation.pathname && when(),
   );
+
+  useBeforeUnload((event) => {
+    if (when()) event.preventDefault();
+  });
 
   return (
     <Confirm
