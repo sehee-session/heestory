@@ -40,7 +40,9 @@ describe('ReactQueryProvider', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'run' }));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('저장 실패'));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('저장 실패', { id: undefined }),
+    );
   });
 
   it('에러 메시지가 비어 있으면 기본 메시지를 쓴다', async () => {
@@ -53,7 +55,9 @@ describe('ReactQueryProvider', () => {
     await userEvent.click(screen.getByRole('button', { name: 'run' }));
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Internal Server Error'),
+      expect(toast.error).toHaveBeenCalledWith('Internal Server Error', {
+        id: undefined,
+      }),
     );
   });
 });
