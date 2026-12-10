@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { color, darkColor } from './color';
 
-// WCAG 2 상대 밝기·대비 공식
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -17,7 +16,6 @@ const contrast = (a: string, b: string) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-// 일반 글자는 4.5:1 이상이어야 한다 (WCAG 1.4.3)
 const TEXT_MIN = 4.5;
 
 describe.each([
@@ -36,7 +34,20 @@ describe.each([
     },
   );
 
-  // 기본·경고 버튼은 accent·error 배경 위에 bg색 글자를 쓴다
+  it.each([
+    'syntaxComment',
+    'syntaxKeyword',
+    'syntaxString',
+    'syntaxConstant',
+    'syntaxFunction',
+    'syntaxType',
+    'syntaxTag',
+  ] as const)('%s 색은 코드 블록 배경 위에서 4.5:1 이상이다', (token) => {
+    expect(contrast(palette[token], palette.surface)).toBeGreaterThanOrEqual(
+      TEXT_MIN,
+    );
+  });
+
   it.each(['accent', 'error'] as const)(
     '%s 배경 버튼의 글자는 4.5:1 이상이다',
     (token) => {
