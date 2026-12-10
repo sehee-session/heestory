@@ -105,3 +105,25 @@ describe('Confirm', () => {
     expect(screen.getByRole('button', { name: '취소' })).toBeEnabled();
   });
 });
+
+describe('Confirm open 방식', () => {
+  it('확인해도 onOpenChange를 부르지 않아 여닫는 것은 밖에 맡긴다', async () => {
+    const onConfirm = vi.fn();
+    const onOpenChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <Confirm
+        open
+        onOpenChange={onOpenChange}
+        title="나갈까요?"
+        description="내용이 사라져요."
+        onConfirm={onConfirm}
+      />,
+    );
+
+    await user.click(await screen.findByRole('button', { name: '확인' }));
+
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
