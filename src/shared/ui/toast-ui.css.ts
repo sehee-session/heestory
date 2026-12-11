@@ -1,26 +1,23 @@
 import { globalStyle, keyframes, style } from '@vanilla-extract/css';
+import { TOAST_EXIT_MS } from '../lib/toast-store';
 import { vars } from '../styles';
 
-const fadeIn = keyframes({
+const slideIn = keyframes({
   from: {
     opacity: 0,
     transform: `translateY(calc(-100% - ${vars.spacing.md}))`,
-  },
-  to: {
-    opacity: 1,
-    transform: 'translateY(0)',
   },
 });
 
-const fadeOut = keyframes({
-  from: {
-    opacity: 1,
-    transform: 'translateY(0)',
-  },
+const slideOut = keyframes({
   to: {
     opacity: 0,
     transform: `translateY(calc(-100% - ${vars.spacing.md}))`,
   },
+});
+
+const iconIn = keyframes({
+  from: { opacity: 0, transform: 'scale(0.8)' },
 });
 
 const spin = keyframes({
@@ -34,11 +31,6 @@ export const viewport = style({
   transform: 'translateX(-50%)',
   zIndex: 9999,
 
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: 0,
-
   width: 'calc(100% - 2rem)',
   maxWidth: '24rem',
   padding: vars.spacing.sm,
@@ -46,43 +38,18 @@ export const viewport = style({
   pointerEvents: 'none',
 });
 
-globalStyle(`${viewport} > * + *`, {
-  marginTop: `calc(${vars.size['3xl']} * -1)`,
-});
-
-globalStyle(`${viewport}:hover > * + *`, {
-  marginTop: vars.spacing.sm,
-});
-
-globalStyle(`${viewport} > :nth-child(1)`, {
-  zIndex: 3,
-  transform: 'scale(1)',
-  width: '100%',
-});
-
-globalStyle(`${viewport} > :nth-child(2)`, {
-  zIndex: 2,
-  transform: 'scale(0.95)',
-  width: '95%',
-});
-
-globalStyle(`${viewport} > :nth-child(3)`, {
-  zIndex: 1,
-  transform: 'scale(0.9)',
-  width: '90%',
-});
-
-globalStyle(`${viewport}:hover > *`, {
-  transform: 'scale(1)',
-  width: '100%',
-});
+const peek = '0.6rem';
 
 export const toast = style({
+  position: 'absolute',
+  top: vars.spacing.sm,
+  left: vars.spacing.sm,
+  right: vars.spacing.sm,
+
   display: 'flex',
   alignItems: 'center',
   gap: vars.spacing.md,
 
-  width: '100%',
   padding: vars.spacing.md,
 
   borderRadius: vars.radius.lg,
@@ -91,15 +58,42 @@ export const toast = style({
 
   boxShadow: vars.shadow.md,
 
-  pointerEvents: 'auto',
-  animation: `${fadeIn} 500ms ease-out both`,
+  zIndex: 'calc(10 - var(--toast-index))',
+  transform: `translateX(var(--toast-swipe-x, 0px)) translateY(calc(var(--toast-index) * ${peek})) scale(calc(1 - var(--toast-index) * 0.05))`,
+  transformOrigin: 'bottom center',
 
-  transformOrigin: 'center',
-  transition: 'transform 500ms ease, margin-top 180ms ease',
+  pointerEvents: 'auto',
+  touchAction: 'pan-y',
+  animation: `${slideIn} ${TOAST_EXIT_MS}ms ease-out backwards`,
+  transition: `transform ${TOAST_EXIT_MS}ms ease, opacity ${TOAST_EXIT_MS}ms ease`,
 
   selectors: {
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      top: '100%',
+      height: vars.spacing.sm,
+    },
+
     '&[data-state="closing"]': {
-      animation: `${fadeOut} 500ms ease-in both`,
+      animation: `${slideOut} ${TOAST_EXIT_MS}ms ease-in both`,
+      pointerEvents: 'none',
+    },
+
+    '&[data-swiping]': {
+      transition: 'none',
+      userSelect: 'none',
+    },
+
+    '&[data-state="closing"][data-swiped]': {
+      animation: 'none',
+      opacity: 0,
+    },
+
+    '&[data-hidden]': {
+      opacity: 0,
       pointerEvents: 'none',
     },
   },
@@ -112,10 +106,15 @@ export const toast = style({
       selectors: {
         '&[data-state="closing"]': {
           animation: 'none',
+          opacity: 0,
         },
       },
     },
   },
+});
+
+globalStyle(`${viewport}:hover > ${toast}:not([data-hidden])`, {
+  transform: `translateX(var(--toast-swipe-x, 0px)) translateY(calc(var(--toast-offset) * 1px + var(--toast-index) * ${vars.spacing.sm})) scale(1)`,
 });
 
 globalStyle(`${toast} [data-type="success"]`, {
@@ -152,6 +151,17 @@ export const description = style({
 export const spinner = style({
   flexShrink: 0,
   animation: `${spin} 1s linear infinite`,
+
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+    },
+  },
+});
+
+export const iconEnter = style({
+  flexShrink: 0,
+  animation: `${iconIn} 300ms ease backwards`,
 
   '@media': {
     '(prefers-reduced-motion: reduce)': {
