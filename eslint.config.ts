@@ -28,11 +28,8 @@ const lowerLayerConfigs = Object.entries({
   entities: ['entities', 'features', 'widgets', 'pages'],
   features: ['features', 'widgets', 'pages'],
   widgets: ['widgets', 'pages'],
-}).map(([layer, forbidden]) => ({
-  files: [`src/${layer}/**/*.{ts,tsx}`],
-  ignores: ['**/*.test.{ts,tsx}'],
-  rules: restrictImports(
-    sharedBarrelOnly,
+}).flatMap(([layer, forbidden]) => {
+  const layerDirection = [
     {
       group: forbidden.flatMap((name) => [`~/${name}`, `~/${name}/*`]),
       message: `${layer}에서는 ${forbidden.join(', ')}를 import하지 않는다.`,
@@ -41,17 +38,32 @@ const lowerLayerConfigs = Object.entries({
       group: ['../../*'],
       message: '상대 경로로 슬라이스 밖을 import하지 않는다.',
     },
+  ];
+
+  return [
     {
-      group: ['~/root', '**/root'],
-      message: '아래 레이어는 앱 레이어(root)를 import하지 않는다.',
+      files: [`src/${layer}/**/*.{ts,tsx}`],
+      ignores: ['**/*.test.{ts,tsx}'],
+      rules: restrictImports(
+        sharedBarrelOnly,
+        ...layerDirection,
+        {
+          group: ['~/root', '**/root'],
+          message: '아래 레이어는 앱 레이어(root)를 import하지 않는다.',
+        },
+        {
+          group: ['~/server', '~/server/*', '**/*.server'],
+          message:
+            '서버 코드는 브라우저 번들에 실리므로 FSD 레이어에서 import하지 않는다.',
+        },
+      ),
     },
     {
-      group: ['~/server', '~/server/*', '**/*.server'],
-      message:
-        '서버 코드는 브라우저 번들에 실리므로 FSD 레이어에서 import하지 않는다.',
+      files: [`src/${layer}/**/*.test.{ts,tsx}`],
+      rules: restrictImports(...layerDirection),
     },
-  ),
-}));
+  ];
+});
 
 export default defineConfig([
   globalIgnores([
