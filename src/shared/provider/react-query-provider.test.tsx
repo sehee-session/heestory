@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ApiError } from '../api/api-error';
 import { toast } from '../lib/toast';
 import { ReactQueryProvider } from './react-query-provider';
 
@@ -130,6 +131,39 @@ describe('ReactQueryProvider', () => {
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Internal Server Error', {
+        id: undefined,
+      }),
+    );
+  });
+
+  it('401이면 처리 중 토스트를 새 탭 로그인 안내로 바꾼다', async () => {
+    await runMutation({
+      mutationFn: () =>
+        Promise.reject(new ApiError('인증 세션을 확인할 수 없습니다.', 401)),
+      meta: { toast: messages },
+    });
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+
+    const [message, options] = vi.mocked(toast.error).mock.calls[0];
+    expect(message).toBe('로그인이 필요합니다.');
+    expect(options).toMatchObject({ id: 'toast-1', duration: 10_000 });
+
+    render(<>{options?.description}</>);
+
+    const link = screen.getByRole('link', { name: '새 탭에서 로그인' });
+    expect(link).toHaveAttribute('href', '/sign-in');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('401이 아닌 API 에러는 서버 메시지를 그대로 보여준다', async () => {
+    await runMutation({
+      mutationFn: () =>
+        Promise.reject(new ApiError('접근 권한이 없습니다.', 403)),
+    });
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('접근 권한이 없습니다.', {
         id: undefined,
       }),
     );
