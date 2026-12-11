@@ -10,8 +10,7 @@ import { WithdrawalForm } from '~/features/withdrawal';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { Button, Icon } from '~/shared/ui';
-import { Header } from '~/widgets/header';
+import { Button, Icon, Header } from '~/shared/ui';
 import type { Route } from './+types/edit-user';
 import * as styles from './edit-user.css';
 

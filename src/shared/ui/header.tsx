@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { ColorModeToggle } from '~/shared/ui';
+import { ColorModeToggle } from './color-mode';
 import * as styles from './header.css';
 
 type HeaderProps = {

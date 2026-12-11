@@ -1,5 +1,4 @@
-import { Button } from '~/shared/ui';
-import { Header } from '~/widgets/header';
+import { Button, Header } from '~/shared/ui';
 import * as styles from './status-page.css';
 
 type ErrorPageProps = {
