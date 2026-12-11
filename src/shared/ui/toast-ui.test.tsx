@@ -79,7 +79,7 @@ describe('ToastProvider', () => {
     render(<ToastProvider />);
     add({ id: '1' });
 
-    // 닫힘 상태는 180ms 뒤 제거되므로, 비동기 userEvent 대신 동기 클릭으로 바로 확인한다
+    // 닫힘 상태는 퇴장 시간 뒤 제거되므로, 비동기 userEvent 대신 동기 클릭으로 바로 확인한다
     fireEvent.click(screen.getByRole('button', { name: '토스트 닫기' }));
 
     expect(screen.getByRole('status')).toHaveAttribute('data-state', 'closing');

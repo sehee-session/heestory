@@ -6,6 +6,7 @@ import {
   removeAllToasts,
   removeToast,
   subscribe,
+  TOAST_EXIT_MS,
   updateToast,
   type ToastItem,
 } from './toast-store';
@@ -29,10 +30,10 @@ describe('toast-store', () => {
     vi.useRealTimers();
   });
 
-  it('새 토스트를 맨 앞에 추가하고 최대 3개까지만 유지한다', () => {
+  it('새 토스트를 맨 앞에 추가하고 3개를 넘어도 지우지 않는다', () => {
     ['1', '2', '3', '4'].forEach((id) => addToast(createToast(id)));
 
-    expect(getSnapshot().map(({ id }) => id)).toEqual(['4', '3', '2']);
+    expect(getSnapshot().map(({ id }) => id)).toEqual(['4', '3', '2', '1']);
   });
 
   it('추가·수정·삭제 시 구독자에게 알린다', () => {
@@ -48,7 +49,7 @@ describe('toast-store', () => {
     expect(listener).toHaveBeenCalledTimes(2);
   });
 
-  it('기본 4초 후 숨기고, 180ms 뒤 목록에서 제거한다', () => {
+  it('기본 4초 후 숨기고, 퇴장 시간 뒤 목록에서 제거한다', () => {
     addToast(createToast('1'));
 
     vi.advanceTimersByTime(3999);
@@ -57,7 +58,7 @@ describe('toast-store', () => {
     vi.advanceTimersByTime(1);
     expect(getSnapshot()[0].visible).toBe(false);
 
-    vi.advanceTimersByTime(180);
+    vi.advanceTimersByTime(TOAST_EXIT_MS);
     expect(getSnapshot()).toEqual([]);
   });
 

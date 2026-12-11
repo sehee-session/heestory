@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toast } from './toast';
-import { getSnapshot, removeAllToasts } from './toast-store';
+import { getSnapshot, removeAllToasts, TOAST_EXIT_MS } from './toast-store';
 
 describe('toast', () => {
   beforeEach(() => {
@@ -75,14 +75,14 @@ describe('toast', () => {
     });
   });
 
-  it('id의 토스트가 이미 없어졌으면 새로 띄운다', () => {
+  it('다른 토스트가 3개 넘게 쌓여도 loading 토스트가 남아 결과로 바뀐다', () => {
     const id = toast.loading('saving...');
     ['a', 'b', 'c'].forEach((message) => toast(message));
 
     toast.success('saved', { id });
 
-    expect(getSnapshot()[0]).toMatchObject({
-      id,
+    expect(getSnapshot()).toHaveLength(4);
+    expect(getSnapshot().find((item) => item.id === id)).toMatchObject({
       type: 'success',
       message: 'saved',
     });
@@ -93,7 +93,7 @@ describe('toast', () => {
     toast.dismiss(id);
 
     toast.success('saved', { id });
-    vi.advanceTimersByTime(180);
+    vi.advanceTimersByTime(TOAST_EXIT_MS);
 
     expect(getSnapshot()).toHaveLength(1);
     expect(getSnapshot()[0]).toMatchObject({ id, visible: true });

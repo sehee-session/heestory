@@ -10,6 +10,8 @@ export type ToastItem = {
   visible: boolean;
 };
 
+export const TOAST_EXIT_MS = 300;
+
 let toasts: ToastItem[] = [];
 
 const listeners = new Set<() => void>();
@@ -49,7 +51,7 @@ const scheduleRemoval = (id: string, duration: number) => {
 };
 
 export const addToast = (toast: ToastItem) => {
-  toasts = [{ ...toast, visible: true }, ...toasts].slice(0, 3);
+  toasts = [{ ...toast, visible: true }, ...toasts];
   scheduleRemoval(toast.id, toast.duration ?? 4000);
   emit();
 };
@@ -97,7 +99,7 @@ export const removeToast = (id: string) => {
     toasts = toasts.filter((item) => item.id !== id);
     removalTimers.delete(id);
     emit();
-  }, 180);
+  }, TOAST_EXIT_MS);
 
   removalTimers.set(id, removalTimer);
 };
