@@ -202,7 +202,7 @@ const ToastItem = ({
       data-hidden={hidden || undefined}
       aria-hidden={hidden || undefined}
     >
-      <ToastIcon key={type} type={type} data-type={type} />
+      <ToastIcon type={type} data-type={type} />
 
       <div className={styles.content}>
         <div className={styles.message}>{message}</div>
