@@ -1,5 +1,9 @@
-import type { Story, StorySeries } from '../model/entity';
-import type { StoryResponse, StorySeriesResponse } from '../model/response';
+import type { Story, StoryListItem, StorySeries } from '../model/entity';
+import type {
+  StoryListItemResponse,
+  StoryResponse,
+  StorySeriesResponse,
+} from '../model/response';
 
 const storySeriesAdapter = (
   storyId: string,
@@ -29,15 +33,14 @@ const storySeriesAdapter = (
   };
 };
 
-export const storyResponseAdapter = (
-  storyResponse: StoryResponse | null,
-): Story => {
+export const storyListItemAdapter = (
+  storyResponse: StoryListItemResponse | null,
+): StoryListItem => {
   return {
     id: storyResponse?.id ?? '',
     thumbnailUrl: storyResponse?.thumbnail_url ?? null,
     title: storyResponse?.title ?? '',
     summary: storyResponse?.summary ?? '',
-    content: storyResponse?.content ?? '',
     seriesId: storyResponse?.series_id ?? null,
     series: storySeriesAdapter(storyResponse?.id ?? '', storyResponse?.series),
     userKey: storyResponse?.user_key ?? '',
@@ -57,3 +60,10 @@ export const storyResponseAdapter = (
       : new Date(),
   };
 };
+
+export const storyResponseAdapter = (
+  storyResponse: StoryResponse | null,
+): Story => ({
+  ...storyListItemAdapter(storyResponse),
+  content: storyResponse?.content ?? '',
+});

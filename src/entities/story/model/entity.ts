@@ -37,3 +37,5 @@ export type Story = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+export type StoryListItem = Omit<Story, 'content'>;
