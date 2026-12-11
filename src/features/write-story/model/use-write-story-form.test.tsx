@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fetcher } from '~/shared/api/fetcher';
 import { createQueryWrapper } from '~/shared/config/test-utils';
-import { toast } from '~/shared/lib/toast';
 
 import { useWriteStoryForm } from './use-write-story-form';
 
@@ -18,18 +17,13 @@ vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { post: vi.fn() },
 }));
 
-vi.mock('~/shared/lib/toast', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
-}));
-
 describe('useWriteStoryForm', () => {
   beforeEach(() => {
     navigate.mockReset();
     vi.mocked(fetcher.post).mockReset();
-    vi.mocked(toast.success).mockReset();
   });
 
-  it('제목·본문을 다듬어 저장하고, 성공하면 토스트를 띄운 뒤 새 글로 이동한다', async () => {
+  it('제목·본문을 다듬어 저장하고, 성공하면 새 글로 이동한다', async () => {
     vi.mocked(fetcher.post).mockResolvedValue({ storyId: 's1' });
     const { Wrapper } = createQueryWrapper();
     const { result } = renderHook(() => useWriteStoryForm(), {
@@ -49,6 +43,5 @@ describe('useWriteStoryForm', () => {
       seriesId: null,
     });
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/stories/s1'));
-    expect(toast.success).toHaveBeenCalledWith('스토리가 저장되었습니다.');
   });
 });

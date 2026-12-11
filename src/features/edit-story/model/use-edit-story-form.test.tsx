@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Story } from '~/entities/story';
 import { fetcher } from '~/shared/api/fetcher';
 import { createQueryWrapper } from '~/shared/config/test-utils';
-import { toast } from '~/shared/lib/toast';
 
 import { useEditStoryForm } from './use-edit-story-form';
 
@@ -17,10 +16,6 @@ vi.mock('react-router', async (importOriginal) => ({
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { patch: vi.fn() },
-}));
-
-vi.mock('~/shared/lib/toast', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 const story = {
@@ -44,10 +39,9 @@ describe('useEditStoryForm', () => {
     navigate.mockReset();
     vi.mocked(fetcher.patch).mockReset();
     vi.mocked(fetcher.patch).mockResolvedValue({ storyId: 's1' });
-    vi.mocked(toast.success).mockReset();
   });
 
-  it('다듬은 값과 userKey로 저장하고, 성공하면 토스트를 띄운 뒤 글로 이동한다', async () => {
+  it('다듬은 값과 userKey로 저장하고, 성공하면 글로 이동한다', async () => {
     const { result } = renderForm();
 
     act(() => {
@@ -62,7 +56,6 @@ describe('useEditStoryForm', () => {
       userKey: 'u1',
     });
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/stories/s1'));
-    expect(toast.success).toHaveBeenCalledWith('스토리가 수정되었습니다.');
   });
 
   it('썸네일·시리즈를 바꿨을 때만 보낸다', async () => {

@@ -13,7 +13,6 @@ vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { post: vi.fn() },
 }));
 
-// jsdom은 실제 페이지 이동을 못 하고, vmThreads에서는 window.location을 바꿔 끼울 수도 없다
 vi.mock('../lib/navigate-to-url', () => ({
   navigateToUrl: vi.fn(),
 }));
@@ -82,6 +81,20 @@ describe('SignInForm', () => {
 
     await waitFor(() => expect(fetcher.post).toHaveBeenCalled());
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('요청 중에는 버튼을 비활성화해 두 번 요청하지 않는다', async () => {
+    vi.mocked(fetcher.post).mockReturnValue(new Promise(() => {}));
+    renderSignIn('/sign-in');
+
+    const button = await screen.findByRole('button', {
+      name: 'GitHub로 계속하기',
+    });
+    await userEvent.click(button);
+
+    await waitFor(() => expect(button).toBeDisabled());
+    await userEvent.click(button);
+    expect(fetcher.post).toHaveBeenCalledTimes(1);
   });
 
   it('버튼 이름은 화면에 보이는 글자와 같다', async () => {

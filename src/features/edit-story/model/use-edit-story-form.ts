@@ -2,13 +2,11 @@ import { useForm } from '@tanstack/react-form';
 import React from 'react';
 import { useNavigate } from 'react-router';
 import {
-  STORY_TOAST_MESSAGE,
   type Story,
   type StoryFormValues,
   useEditStory,
 } from '~/entities/story';
 import { PATHS } from '~/shared/constants';
-import { toast } from '~/shared/lib';
 
 type UseEditStoryFormParams = {
   story: Story;
@@ -43,7 +41,6 @@ export const useEditStoryForm = ({ story, userId }: UseEditStoryFormParams) => {
           }),
           userKey: userId,
         });
-        toast.success(STORY_TOAST_MESSAGE.EDIT_SUCCESS);
         savedRef.current = true;
         navigate(PATHS.STORY.DETAIL(result.storyId));
       } catch {

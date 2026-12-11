@@ -5,16 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { fetcher } from '~/shared/api/fetcher';
 import { createQueryWrapper } from '~/shared/config/test-utils';
-import { toast } from '~/shared/lib/toast';
 
 import { ReorderSeriesList } from './reorder-series-list';
 
 vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { patch: vi.fn() },
-}));
-
-vi.mock('~/shared/lib/toast', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 const stories = [
@@ -56,7 +51,6 @@ const button = (name: string) => screen.getByRole('button', { name });
 describe('ReorderSeriesList', () => {
   afterEach(() => {
     vi.mocked(fetcher.patch).mockReset();
-    vi.mocked(toast.success).mockClear();
   });
 
   it('번호와 함께 지금 순서대로 보여준다', async () => {
@@ -98,7 +92,7 @@ describe('ReorderSeriesList', () => {
     expect(button('순서 저장')).toBeDisabled();
   });
 
-  it('저장하면 새 순서의 글 id로 PATCH하고 토스트·목록 새로고침 뒤 닫는다', async () => {
+  it('저장하면 새 순서의 글 id로 PATCH하고 목록 새로고침 뒤 닫는다', async () => {
     vi.mocked(fetcher.patch).mockResolvedValue({ seriesId: 'se1' });
     const { onDone, loader, user } = renderList();
 
@@ -111,7 +105,6 @@ describe('ReorderSeriesList', () => {
     expect(fetcher.patch).toHaveBeenCalledWith('/api/series/se1/order', {
       storyIds: ['s3', 's1', 's2'],
     });
-    expect(toast.success).toHaveBeenCalledWith('시리즈 순서가 저장되었습니다.');
     expect(loader.mock.calls.length).toBeGreaterThan(loadsBefore);
   });
 
@@ -125,7 +118,6 @@ describe('ReorderSeriesList', () => {
     await waitFor(() => expect(button('순서 저장')).toBeEnabled());
     expect(titles()).toEqual(['11편', '23편', '32편']);
     expect(onDone).not.toHaveBeenCalled();
-    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('[취소]를 누르면 저장하지 않고 닫는다', async () => {
