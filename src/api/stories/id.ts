@@ -4,18 +4,14 @@ import { createStoryRepository } from '~/server/story/repository.server';
 import { getOwnedStory } from '~/server/story/service.server';
 import { checkSeriesForStory } from '~/server/series/require-owned-series.server';
 import { getSeriesSaveError } from '~/server/series/series-save-error.server';
-import { requireAuth } from '~/server/auth/require-auth.server';
+import { requireApiAuth } from '~/server/auth/require-api-auth.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import { isUuid } from '~/shared/lib';
 import { errorResponse } from '~/server/http/error-response.server';
 import { methodHandlers } from '~/server/http/method-handlers.server';
 import type { Route } from './+types/id';
 
-const requireOwnedStory = async ({
-  request,
-  context,
-  params,
-}: Route.ActionArgs) => {
+const requireOwnedStory = async ({ context, params }: Route.ActionArgs) => {
   const { id } = params;
 
   if (!id) {
@@ -25,7 +21,7 @@ const requireOwnedStory = async ({
     } as const;
   }
 
-  const authUser = requireAuth(request, context);
+  const authUser = requireApiAuth(context);
 
   if (!isUuid(id)) {
     return {

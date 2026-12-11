@@ -1,6 +1,6 @@
 import type { RouterContextProvider } from 'react-router';
 import { SERIES_ERROR } from '~/entities/series';
-import { requireAuth } from '~/server/auth/require-auth.server';
+import { requireApiAuth } from '~/server/auth/require-api-auth.server';
 import { errorResponse } from '~/server/http/error-response.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import { isUuid } from '~/shared/lib';
@@ -8,13 +8,11 @@ import { createSeriesRepository } from './repository.server';
 import { getOwnedSeries } from './service.server';
 
 type RequireOwnedSeriesArgs = {
-  request: Request;
   context: Readonly<RouterContextProvider>;
   params: { id?: string };
 };
 
 export const requireOwnedSeries = async ({
-  request,
   context,
   params,
 }: RequireOwnedSeriesArgs) => {
@@ -27,7 +25,7 @@ export const requireOwnedSeries = async ({
     } as const;
   }
 
-  const authUser = requireAuth(request, context);
+  const authUser = requireApiAuth(context);
 
   if (!isUuid(id)) {
     return {

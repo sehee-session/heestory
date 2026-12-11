@@ -1,6 +1,6 @@
 import { data } from 'react-router';
 import { IMAGE_ERROR, IMAGE_UPLOAD } from '~/shared/constants';
-import { requireAuth } from '~/server/auth/require-auth.server';
+import { requireApiAuth } from '~/server/auth/require-api-auth.server';
 import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { uploadImage } from '~/server/image/upload.server';
 import { errorResponse } from '~/server/http/error-response.server';
@@ -9,7 +9,7 @@ import type { Route } from './+types/upload';
 
 export const action = methodHandlers({
   POST: async ({ request, context }: Route.ActionArgs) => {
-    const user = requireAuth(request, context);
+    const user = requireApiAuth(context);
 
     const contentLength = Number(request.headers.get('content-length') ?? 0);
 
