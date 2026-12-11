@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   getSnapshot,
+  MAX_VISIBLE_TOASTS,
   pauseToasts,
   removeToast,
   resumeToasts,
@@ -23,7 +24,6 @@ type ToastItemProps = {
   onHeightChange: (id: string, height: number | null) => void;
 };
 
-const MAX_VISIBLE_TOASTS = 3;
 const SWIPE_THRESHOLD = 80;
 
 export const ToastProvider = () => {
@@ -202,7 +202,7 @@ const ToastItem = ({
       data-hidden={hidden || undefined}
       aria-hidden={hidden || undefined}
     >
-      <ToastIcon type={type} data-type={type} />
+      <ToastIcon key={type} type={type} data-type={type} />
 
       <div className={styles.content}>
         <div className={styles.message}>{message}</div>
@@ -234,16 +234,44 @@ const ToastIcon = ({
 
   switch (type) {
     case 'info':
-      return <Icon icon="toast_info" {...iconProps} {...props} />;
+      return (
+        <Icon
+          icon="toast_info"
+          {...iconProps}
+          {...props}
+          className={styles.iconEnter}
+        />
+      );
 
     case 'success':
-      return <Icon icon="toast_success" {...iconProps} {...props} />;
+      return (
+        <Icon
+          icon="toast_success"
+          {...iconProps}
+          {...props}
+          className={styles.iconEnter}
+        />
+      );
 
     case 'error':
-      return <Icon icon="toast_error" {...iconProps} {...props} />;
+      return (
+        <Icon
+          icon="toast_error"
+          {...iconProps}
+          {...props}
+          className={styles.iconEnter}
+        />
+      );
 
     case 'warning':
-      return <Icon icon="toast_warning" {...iconProps} {...props} />;
+      return (
+        <Icon
+          icon="toast_warning"
+          {...iconProps}
+          {...props}
+          className={styles.iconEnter}
+        />
+      );
 
     case 'loading':
       return (

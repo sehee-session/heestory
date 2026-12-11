@@ -11,6 +11,7 @@ export type ToastItem = {
 };
 
 export const TOAST_EXIT_MS = 300;
+export const MAX_VISIBLE_TOASTS = 3;
 
 let toasts: ToastItem[] = [];
 
@@ -112,9 +113,18 @@ export const updateToast = (id: string, updates: Partial<ToastItem>) => {
     removalTimers.delete(id);
   }
 
+  const position = toasts.findIndex((toast) => toast.id === id);
+  const visibleBefore = toasts
+    .slice(0, position)
+    .filter((toast) => toast.visible).length;
+
   toasts = toasts.map((toast) =>
     toast.id === id ? { ...toast, ...updates, visible: true } : toast,
   );
+
+  if (position > 0 && visibleBefore >= MAX_VISIBLE_TOASTS) {
+    toasts = [toasts[position], ...toasts.filter((_, i) => i !== position)];
+  }
 
   const updated = toasts.find((toast) => toast.id === id);
 

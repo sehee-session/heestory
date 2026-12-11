@@ -16,6 +16,10 @@ const slideOut = keyframes({
   },
 });
 
+const iconIn = keyframes({
+  from: { opacity: 0, transform: 'scale(0.8)' },
+});
+
 const spin = keyframes({
   to: { transform: 'rotate(360deg)' },
 });
@@ -147,6 +151,17 @@ export const description = style({
 export const spinner = style({
   flexShrink: 0,
   animation: `${spin} 1s linear infinite`,
+
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+    },
+  },
+});
+
+export const iconEnter = style({
+  flexShrink: 0,
+  animation: `${iconIn} 300ms ease backwards`,
 
   '@media': {
     '(prefers-reduced-motion: reduce)': {
