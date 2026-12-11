@@ -200,7 +200,7 @@ const ToastItem = ({
       data-type={type}
       data-state={toast.visible ? 'open' : 'closing'}
       data-hidden={hidden || undefined}
-      aria-hidden={hidden || undefined}
+      inert={hidden || undefined}
     >
       <ToastIcon type={type} data-type={type} />
 

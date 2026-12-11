@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -103,12 +104,24 @@ describe('ToastProvider', () => {
       expect(getToast('4')).not.toHaveAttribute('data-hidden');
       expect(getToast('2')).not.toHaveAttribute('data-hidden');
       expect(getToast('1')).toHaveAttribute('data-hidden');
-      expect(getToast('1')).toHaveAttribute('aria-hidden', 'true');
+      expect(getToast('1')).toHaveAttribute('inert');
 
       act(() => removeToast('4'));
 
       expect(getToast('1')).not.toHaveAttribute('data-hidden');
-      expect(getToast('1')).not.toHaveAttribute('aria-hidden');
+      expect(getToast('1')).not.toHaveAttribute('inert');
+    });
+
+    it('숨은 토스트의 닫기 버튼은 키보드 포커스 순서에서 빠지도록 inert 영역 안에 있다', () => {
+      render(<ToastProvider />);
+      ['1', '2', '3', '4'].forEach((id) => add({ id }));
+
+      const [visible, hidden] = [getToast('2'), getToast('1')];
+      const closeIn = (toast: HTMLElement) =>
+        within(toast).getByRole('button', { name: '토스트 닫기' });
+
+      expect(closeIn(hidden).closest('[inert]')).toBe(hidden);
+      expect(closeIn(visible).closest('[inert]')).toBeNull();
     });
 
     it('닫히는 중인 토스트는 순서를 차지하지 않는다', () => {
