@@ -1,7 +1,9 @@
 import React from 'react';
 import {
   getSnapshot,
+  pauseToasts,
   removeToast,
+  resumeToasts,
   subscribe,
   type ToastItem as ToastItemType,
   type ToastType,
@@ -22,6 +24,7 @@ type ToastItemProps = {
 };
 
 const MAX_VISIBLE_TOASTS = 3;
+const SWIPE_THRESHOLD = 80;
 
 export const ToastProvider = () => {
   const toasts = React.useSyncExternalStore(
@@ -47,11 +50,43 @@ export const ToastProvider = () => {
     [],
   );
 
+  const pauseReasons = React.useRef({ hovered: false, focused: false });
+
+  const syncPause = () => {
+    const { hovered, focused } = pauseReasons.current;
+
+    if (hovered || focused) {
+      pauseToasts();
+    } else {
+      resumeToasts();
+    }
+  };
+
   let index = 0;
   let offset = 0;
 
   return (
-    <div className={styles.viewport}>
+    <div
+      className={styles.viewport}
+      onPointerEnter={() => {
+        pauseReasons.current.hovered = true;
+        syncPause();
+      }}
+      onPointerLeave={() => {
+        pauseReasons.current.hovered = false;
+        syncPause();
+      }}
+      onFocus={() => {
+        pauseReasons.current.focused = true;
+        syncPause();
+      }}
+      onBlur={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+
+        pauseReasons.current.focused = false;
+        syncPause();
+      }}
+    >
       {toasts.map((toast) => {
         const item = (
           <ToastItem
@@ -83,6 +118,49 @@ const ToastItem = ({
   const { id, type, message, description } = toast;
   const hidden = index >= MAX_VISIBLE_TOASTS;
   const ref = React.useRef<HTMLDivElement>(null);
+  const startX = React.useRef<number | null>(null);
+  const [drag, setDrag] = React.useState<number | null>(null);
+  const [swiped, setSwiped] = React.useState<'left' | 'right' | null>(null);
+
+  if (toast.visible && swiped) {
+    setSwiped(null);
+  }
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (hidden || !toast.visible) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if ((event.target as HTMLElement).closest('button')) return;
+
+    startX.current = event.clientX;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setDrag(0);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (startX.current === null) return;
+
+    setDrag(event.clientX - startX.current);
+  };
+
+  const handlePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (startX.current === null) return;
+
+    const distance = event.clientX - startX.current;
+
+    startX.current = null;
+    setDrag(null);
+
+    if (event.type === 'pointerup' && Math.abs(distance) >= SWIPE_THRESHOLD) {
+      setSwiped(distance < 0 ? 'left' : 'right');
+      removeToast(id);
+    }
+  };
+
+  const swipeX = swiped
+    ? swiped === 'left'
+      ? '-120%'
+      : '120%'
+    : `${drag ?? 0}px`;
 
   React.useEffect(() => {
     const element = ref.current;
@@ -110,8 +188,15 @@ const ToastItem = ({
         {
           '--toast-index': Math.min(index, MAX_VISIBLE_TOASTS),
           '--toast-offset': offset,
+          '--toast-swipe-x': swipeX,
         } as React.CSSProperties
       }
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      data-swiping={drag !== null || undefined}
+      data-swiped={swiped ?? undefined}
       data-type={type}
       data-state={toast.visible ? 'open' : 'closing'}
       data-hidden={hidden || undefined}

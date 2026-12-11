@@ -55,10 +55,11 @@ export const toast = style({
   boxShadow: vars.shadow.md,
 
   zIndex: 'calc(10 - var(--toast-index))',
-  transform: `translateY(calc(var(--toast-index) * ${peek})) scale(calc(1 - var(--toast-index) * 0.05))`,
+  transform: `translateX(var(--toast-swipe-x, 0px)) translateY(calc(var(--toast-index) * ${peek})) scale(calc(1 - var(--toast-index) * 0.05))`,
   transformOrigin: 'bottom center',
 
   pointerEvents: 'auto',
+  touchAction: 'pan-y',
   animation: `${slideIn} ${TOAST_EXIT_MS}ms ease-out backwards`,
   transition: `transform ${TOAST_EXIT_MS}ms ease, opacity ${TOAST_EXIT_MS}ms ease`,
 
@@ -75,6 +76,16 @@ export const toast = style({
     '&[data-state="closing"]': {
       animation: `${slideOut} ${TOAST_EXIT_MS}ms ease-in both`,
       pointerEvents: 'none',
+    },
+
+    '&[data-swiping]': {
+      transition: 'none',
+      userSelect: 'none',
+    },
+
+    '&[data-state="closing"][data-swiped]': {
+      animation: 'none',
+      opacity: 0,
     },
 
     '&[data-hidden]': {
@@ -99,7 +110,7 @@ export const toast = style({
 });
 
 globalStyle(`${viewport}:hover > ${toast}:not([data-hidden])`, {
-  transform: `translateY(calc(var(--toast-offset) * 1px + var(--toast-index) * ${vars.spacing.sm})) scale(1)`,
+  transform: `translateX(var(--toast-swipe-x, 0px)) translateY(calc(var(--toast-offset) * 1px + var(--toast-index) * ${vars.spacing.sm})) scale(1)`,
 });
 
 globalStyle(`${toast} [data-type="success"]`, {

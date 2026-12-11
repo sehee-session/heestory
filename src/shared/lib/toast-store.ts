@@ -17,6 +17,9 @@ let toasts: ToastItem[] = [];
 const listeners = new Set<() => void>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const removalTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const deadlines = new Map<string, number>();
+const remaining = new Map<string, number>();
+let paused = false;
 
 export const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -32,22 +35,67 @@ const emit = () => {
   listeners.forEach((listener) => listener());
 };
 
-const scheduleRemoval = (id: string, duration: number) => {
-  const previousTimer = timers.get(id);
+const startTimer = (id: string, duration: number) => {
+  deadlines.set(id, Date.now() + duration);
 
-  if (previousTimer) {
-    clearTimeout(previousTimer);
-    timers.delete(id);
+  timers.set(
+    id,
+    setTimeout(() => {
+      timers.delete(id);
+      deadlines.delete(id);
+      removeToast(id);
+    }, duration),
+  );
+};
+
+const clearTimer = (id: string) => {
+  const timer = timers.get(id);
+
+  if (timer) {
+    clearTimeout(timer);
   }
+
+  timers.delete(id);
+  deadlines.delete(id);
+  remaining.delete(id);
+};
+
+const scheduleRemoval = (id: string, duration: number) => {
+  clearTimer(id);
 
   if (duration === Infinity) return;
 
-  const timer = setTimeout(() => {
-    timers.delete(id);
-    removeToast(id);
-  }, duration);
+  if (paused) {
+    remaining.set(id, duration);
+    return;
+  }
 
-  timers.set(id, timer);
+  startTimer(id, duration);
+};
+
+export const pauseToasts = () => {
+  if (paused) return;
+
+  paused = true;
+
+  timers.forEach((timer, id) => {
+    clearTimeout(timer);
+    remaining.set(id, Math.max(0, (deadlines.get(id) ?? 0) - Date.now()));
+  });
+
+  timers.clear();
+  deadlines.clear();
+};
+
+export const resumeToasts = () => {
+  if (!paused) return;
+
+  paused = false;
+
+  const pending = [...remaining];
+
+  remaining.clear();
+  pending.forEach(([id, duration]) => startTimer(id, duration));
 };
 
 export const addToast = (toast: ToastItem) => {
@@ -82,12 +130,7 @@ export const removeToast = (id: string) => {
 
   if (!toast || !toast.visible) return;
 
-  const timer = timers.get(id);
-
-  if (timer) {
-    clearTimeout(timer);
-    timers.delete(id);
-  }
+  clearTimer(id);
 
   toasts = toasts.map((item) =>
     item.id === id ? { ...item, visible: false } : item,
@@ -98,6 +141,11 @@ export const removeToast = (id: string) => {
   const removalTimer = setTimeout(() => {
     toasts = toasts.filter((item) => item.id !== id);
     removalTimers.delete(id);
+
+    if (toasts.length === 0) {
+      resumeToasts();
+    }
+
     emit();
   }, TOAST_EXIT_MS);
 
@@ -110,6 +158,9 @@ export const removeAllToasts = () => {
 
   timers.clear();
   removalTimers.clear();
+  deadlines.clear();
+  remaining.clear();
+  paused = false;
 
   toasts = [];
   emit();
