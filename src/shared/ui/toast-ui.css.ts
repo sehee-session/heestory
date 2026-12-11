@@ -148,6 +148,11 @@ export const description = style({
   wordBreak: 'break-word',
 });
 
+globalStyle(`${description} a`, {
+  textDecoration: 'underline',
+  fontWeight: vars.fontWeight.medium,
+});
+
 export const spinner = style({
   flexShrink: 0,
   animation: `${spin} 1s linear infinite`,
