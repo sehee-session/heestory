@@ -22,6 +22,7 @@ const IMAGE_URL_IN_TEXT = new RegExp(
 export const IMAGE_CLEANUP = {
   MIN_AGE_MS: DAY_MS,
   DELETE_BATCH_SIZE: 1000,
+  MAX_SAFE_DELETE_RATIO: 0.5,
   LOG_PREFIX: '[image-cleanup]',
 } as const;
 
@@ -107,6 +108,9 @@ export const collectUsedImageKeys = async ({
   return keys;
 };
 
+const isSuspiciousDeletion = (unusedCount: number, staleCount: number) =>
+  unusedCount > staleCount * IMAGE_CLEANUP.MAX_SAFE_DELETE_RATIO;
+
 export const cleanUpUnusedImages = async ({
   bucket,
   storyRepository,
@@ -129,6 +133,21 @@ export const cleanUpUnusedImages = async ({
 
   if (dryRun) {
     console.log(IMAGE_CLEANUP.LOG_PREFIX, 'dry run', {
+      stale: staleKeys.length,
+      unused: unusedKeys.length,
+      keys: unusedKeys,
+    });
+
+    return {
+      dryRun,
+      staleCount: staleKeys.length,
+      unusedKeys,
+      deletedCount: 0,
+    };
+  }
+
+  if (isSuspiciousDeletion(unusedKeys.length, staleKeys.length)) {
+    console.error(IMAGE_CLEANUP.LOG_PREFIX, 'aborted: too many to delete', {
       stale: staleKeys.length,
       unused: unusedKeys.length,
       keys: unusedKeys,
