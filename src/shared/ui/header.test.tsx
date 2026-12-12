@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { Header } from './header';
 import * as styles from './header.css';
 
-// ColorModeToggle이 useFetcher를 쓰므로 data router 안에서 렌더링한다
 const renderHeader = (props: React.ComponentProps<typeof Header>) => {
   const Stub = createRoutesStub([
     { path: '/stories', Component: () => <Header {...props} /> },
