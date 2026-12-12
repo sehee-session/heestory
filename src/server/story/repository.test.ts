@@ -165,6 +165,10 @@ describe('createStoryRepository', () => {
       expect(authorFields(FETCH_STORY_LIST_GQL)).toContain('intro');
     });
 
+    it('목록 쿼리는 본문(content)을 가져오지 않는다', () => {
+      expect(FETCH_STORY_LIST_GQL).not.toMatch(/\bcontent\b/);
+    });
+
     it('userKey가 있으면 작성자로 필터링한다', async () => {
       requestMock.mockResolvedValue(listResponse);
 

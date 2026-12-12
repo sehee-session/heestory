@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { StoryResponse } from '../model/response';
-import { storyResponseAdapter } from './story-response-adapter';
+import {
+  storyListItemAdapter,
+  storyResponseAdapter,
+} from './story-response-adapter';
 
 const storyResponse: StoryResponse = {
   id: 'story-1',
@@ -44,6 +47,10 @@ describe('storyResponseAdapter', () => {
       createdAt: new Date('2026-01-02T03:04:05.000Z'),
       updatedAt: new Date('2026-02-03T04:05:06.000Z'),
     });
+  });
+
+  it('목록용 어댑터는 응답에 본문이 있어도 content를 만들지 않는다', () => {
+    expect(storyListItemAdapter(storyResponse)).not.toHaveProperty('content');
   });
 
   it('상세 응답의 series_id를 seriesId로 바꾼다', () => {

@@ -1,6 +1,7 @@
 import { createRepository } from '../supabase/graphql.server';
 import type {
   CreateStorySchema,
+  StoryListItemResponse,
   StoryResponse,
   UpdateStorySchema,
 } from '~/entities/story';
@@ -40,7 +41,7 @@ export const createStoryRepository = createRepository((request) => ({
   }) => {
     const result = await request<{
       storiesCollection: {
-        edges: { node: StoryResponse }[];
+        edges: { node: StoryListItemResponse }[];
         pageInfo: { endCursor: string | null; hasNextPage: boolean };
       };
     }>(FETCH_STORY_LIST_GQL, {
