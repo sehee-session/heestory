@@ -32,10 +32,4 @@ describe('ImageButton', () => {
     expect(onSelect).toHaveBeenCalledWith(file);
     expect(getFileInput().value).toBe('');
   });
-
-  it('disabled면 누를 수 없다', () => {
-    render(<ImageButton onSelect={vi.fn()} disabled />);
-
-    expect(screen.getByRole('button', { name: '이미지 삽입' })).toBeDisabled();
-  });
 });

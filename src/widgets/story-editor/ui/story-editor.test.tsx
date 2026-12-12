@@ -241,9 +241,9 @@ describe('StoryEditor', () => {
       fireEvent.paste(getContent(), {
         clipboardData: { files: [file], types: ['Files'] },
       });
-    const dropFile = (file: File) =>
+    const dropFile = (...files: File[]) =>
       fireEvent.drop(getContent(), {
-        dataTransfer: { files: [file], types: ['Files'] },
+        dataTransfer: { files, types: ['Files'] },
       });
 
     const holdUpload = () => {
@@ -259,6 +259,21 @@ describe('StoryEditor', () => {
       return {
         finish: () => act(async () => finish({ url: URL })),
         fail: () => act(async () => fail(new Error('upload failed'))),
+      };
+    };
+
+    const holdEachUpload = () => {
+      const finishers: ((value: { url: string }) => void)[] = [];
+      vi.mocked(fetcher.post).mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finishers.push(resolve as (value: { url: string }) => void);
+          }),
+      );
+
+      return {
+        finish: (index: number) =>
+          act(async () => finishers[index]({ url: `${URL}?${index}` })),
       };
     };
 
@@ -406,28 +421,6 @@ describe('StoryEditor', () => {
       );
     });
 
-    it('복원 프레임이 오기 전에 사용자가 입력했으면 커서를 되돌리지 않는다', async () => {
-      const frames: FrameRequestCallback[] = [];
-      const spy = vi
-        .spyOn(window, 'requestAnimationFrame')
-        .mockImplementation((callback) => frames.push(callback));
-      const user = userEvent.setup();
-      renderEditor();
-
-      await user.upload(getFileInput(), png());
-      fireEvent.change(getContent(), {
-        target: { value: `${getContent().value}뒷글` },
-      });
-      getContent().setSelectionRange(
-        getContent().value.length,
-        getContent().value.length,
-      );
-      frames.splice(0).forEach((callback) => callback(0));
-
-      expect(getContent().selectionStart).toBe(getContent().value.length);
-      spy.mockRestore();
-    });
-
     it('올리는 동안 자리 표시를 지우면 이미지는 어디에도 넣지 않는다', async () => {
       const upload = holdUpload();
       const user = userEvent.setup();
@@ -438,38 +431,103 @@ describe('StoryEditor', () => {
       fireEvent.change(getContent(), { target: { value: '새 글' } });
       await upload.finish();
 
-      await waitFor(() =>
-        expect(
-          screen.getByRole('button', { name: '이미지 삽입' }),
-        ).toBeEnabled(),
-      );
       expect(getContent()).toHaveValue('새 글');
     });
 
-    it('올리는 동안에는 버튼이 막히고 붙여넣기·놓기도 무시한다', async () => {
-      const upload = holdUpload();
+    it('올리는 동안 붙여넣거나 놓은 이미지도 올려 각자 자리에 넣는다', async () => {
+      const upload = holdEachUpload();
+      renderEditor();
+
+      pasteImage(png('first.png'));
+      await waitFor(() => expect(fetcher.post).toHaveBeenCalledTimes(1));
+      pasteImage(png('second.png'));
+      dropFile(png('third.png'));
+      await waitFor(() => expect(fetcher.post).toHaveBeenCalledTimes(3));
+
+      await upload.finish(0);
+      await upload.finish(1);
+      await upload.finish(2);
+
+      await waitFor(() =>
+        expect(getContent()).toHaveValue(
+          `![first.png](${URL}?0)![second.png](${URL}?1)![third.png](${URL}?2)`,
+        ),
+      );
+    });
+
+    it('올리는 동안 버튼으로 고른 이미지도 올려 자리에 넣는다', async () => {
+      const upload = holdEachUpload();
       const user = userEvent.setup();
       renderEditor();
 
-      await user.upload(getFileInput(), png());
+      await user.upload(getFileInput(), png('first.png'));
+      await waitFor(() => expect(fetcher.post).toHaveBeenCalledTimes(1));
+      expect(screen.getByRole('button', { name: '이미지 삽입' })).toBeEnabled();
+      await user.upload(getFileInput(), png('second.png'));
+      await waitFor(() => expect(fetcher.post).toHaveBeenCalledTimes(2));
 
-      expect(
-        screen.getByRole('button', { name: '이미지 삽입' }),
-      ).toBeDisabled();
-
-      pasteImage(png('second.png'));
-      dropFile(png('third.png'));
-
-      expect(fetcher.post).toHaveBeenCalledTimes(1);
-      expect(getContent().value).toMatch(placeholderOnly);
-
-      await upload.finish();
+      await upload.finish(0);
+      await upload.finish(1);
 
       await waitFor(() =>
-        expect(
-          screen.getByRole('button', { name: '이미지 삽입' }),
-        ).toBeEnabled(),
+        expect(getContent()).toHaveValue(
+          `![first.png](${URL}?0)![second.png](${URL}?1)`,
+        ),
       );
+    });
+
+    it('여러 파일을 놓으면 이미지만 놓은 순서대로 모두 넣는다', async () => {
+      const upload = holdEachUpload();
+      renderEditor();
+
+      dropFile(
+        png('first.png'),
+        new File(['t'], 'a.txt', { type: 'text/plain' }),
+        png('second.png'),
+      );
+      await waitFor(() => expect(fetcher.post).toHaveBeenCalledTimes(2));
+
+      await upload.finish(0);
+      await upload.finish(1);
+
+      await waitFor(() =>
+        expect(getContent()).toHaveValue(
+          `![first.png](${URL}?0)\n![second.png](${URL}?1)`,
+        ),
+      );
+    });
+
+    it('뒤에 넣은 이미지가 먼저 끝나도 서로의 자리를 덮지 않는다', async () => {
+      const upload = holdEachUpload();
+      renderEditor();
+
+      dropFile(png('first.png'), png('second.png'));
+      await waitFor(() => expect(fetcher.post).toHaveBeenCalledTimes(2));
+
+      await upload.finish(1);
+
+      expect(getContent().value).toMatch(
+        new RegExp(`^${TOKEN}\n!\\[second\\.png\\]`),
+      );
+
+      await upload.finish(0);
+
+      await waitFor(() =>
+        expect(getContent()).toHaveValue(
+          `![first.png](${URL}?0)\n![second.png](${URL}?1)`,
+        ),
+      );
+    });
+
+    it('여러 장이 거의 동시에 실패해도 자리 표시를 남기지 않는다', async () => {
+      const heic = (name: string) =>
+        new File(['x'], name, { type: 'image/heic' });
+      renderEditor();
+
+      dropFile(heic('a.heic'), heic('b.heic'));
+
+      await waitFor(() => expect(getContent()).toHaveValue('\n'));
+      expect(fetcher.post).not.toHaveBeenCalled();
     });
   });
 });

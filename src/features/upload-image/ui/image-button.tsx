@@ -7,10 +7,9 @@ const ACCEPT = Object.keys(IMAGE_UPLOAD.TYPES).join(',');
 
 type ImageButtonProps = {
   onSelect: (file: File) => void;
-  disabled?: boolean;
 };
 
-export const ImageButton = ({ onSelect, disabled }: ImageButtonProps) => {
+export const ImageButton = ({ onSelect }: ImageButtonProps) => {
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -39,7 +38,6 @@ export const ImageButton = ({ onSelect, disabled }: ImageButtonProps) => {
         type="button"
         aria-label="이미지 삽입"
         title="이미지 삽입"
-        disabled={disabled}
         onClick={() => inputRef.current?.click()}
       >
         <Icon icon="image" />

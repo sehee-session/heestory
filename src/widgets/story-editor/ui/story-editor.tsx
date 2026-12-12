@@ -20,7 +20,7 @@ const preventNativeSubmit = (event: React.FormEvent<HTMLFormElement>) =>
 
 export const StoryEditor = ({ form, series }: StoryEditorProps) => {
   const ref = React.useRef<HTMLTextAreaElement>(null);
-  const { insertImage, isPending, textareaHandlers } = useImageInsert({
+  const { insertImages, textareaHandlers } = useImageInsert({
     textareaRef: ref,
     onChange: (value) => form.setFieldValue('content', value),
   });
@@ -69,7 +69,7 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
                   onChangeTextarea={field.handleChange}
                 />
               </div>
-              <ImageButton onSelect={insertImage} disabled={isPending} />
+              <ImageButton onSelect={(file) => insertImages([file])} />
             </div>
             <Textarea
               ref={ref}
