@@ -72,15 +72,15 @@ describe('POST /api/images', () => {
     expect(result.headers.get('Allow')).toBe('POST');
   });
 
-  it('비로그인이면 저장하지 않고 로그인 페이지로 보낸다', async () => {
+  it('비로그인이면 저장하지 않고 401', async () => {
     const result = await catchRouteResult(() =>
       run(uploadRequest(pngFile()), null),
     );
 
-    expect(result.status).toBe(302);
-    expect(result.headers.get('Location')).toBe(
-      '/sign-in?returnTo=%2Fapi%2Fimages',
-    );
+    expect(result).toMatchObject({
+      status: 401,
+      body: { error: '로그인이 필요합니다.' },
+    });
     expect(put).not.toHaveBeenCalled();
   });
 

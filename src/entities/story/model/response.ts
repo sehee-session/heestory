@@ -30,3 +30,5 @@ export type StoryResponse = {
   created_at: string;
   updated_at: string;
 };
+
+export type StoryListItemResponse = Omit<StoryResponse, 'content'>;

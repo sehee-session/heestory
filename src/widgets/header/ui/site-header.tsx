@@ -1,7 +1,7 @@
 import { GoToMyPageButton } from '~/features/go-to-my-page';
 import { SignOutForm } from '~/features/sign-out';
 import { WriteStoryButton } from '~/features/write-story';
-import { Header } from './header';
+import { Header } from '~/shared/ui';
 
 type SiteHeaderProps = {
   text: string;

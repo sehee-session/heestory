@@ -4,6 +4,7 @@ export * from './card';
 export * from './color-mode';
 export * from './confirm';
 export * from './feedback';
+export * from './header';
 export * from './icon';
 export * from './infinite-scroll-trigger';
 export * from './input';

@@ -1,11 +1,12 @@
 import React from 'react';
+import { flushSync } from 'react-dom';
 import { useUploadImage } from '../api/use-upload-image';
 import {
   createPlaceholder,
   insertAtSelection,
   replacePlaceholderKeepingCaret,
 } from '../lib/insert-image';
-import { pickImageFile } from '../lib/pick-image-file';
+import { pickImageFiles } from '../lib/pick-image-files';
 
 type UseImageInsertParams = {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -18,51 +19,22 @@ export const useImageInsert = ({
 }: UseImageInsertParams) => {
   const mutation = useUploadImage();
 
-  const insertImage = async (file: File) => {
-    const textarea = textareaRef.current;
-
-    if (!textarea || mutation.isPending) {
-      return;
-    }
-
-    const placeholder = createPlaceholder();
-    const inserted = insertAtSelection(
-      textarea.value,
-      textarea.selectionStart,
-      textarea.selectionEnd,
-      placeholder,
-    );
-
-    let isCaretRestored = false;
-
-    onChange(inserted.value);
-
-    requestAnimationFrame(() => {
-      textarea.focus({ preventScroll: true });
-
-      if (textarea.value === inserted.value) {
-        textarea.setSelectionRange(inserted.cursor, inserted.cursor);
-      }
-
-      isCaretRestored = true;
-    });
-
+  const uploadInto = async (
+    textarea: HTMLTextAreaElement,
+    file: File,
+    placeholder: string,
+  ) => {
     const settle = (url: string | null) => {
       const next = replacePlaceholderKeepingCaret(
         textarea.value,
         placeholder,
-        isCaretRestored ? textarea.selectionStart : inserted.cursor,
+        textarea.selectionStart,
         url,
         file.name,
       );
 
-      onChange(next.value);
-
-      requestAnimationFrame(() => {
-        if (textarea.value === next.value) {
-          textarea.setSelectionRange(next.caret, next.caret);
-        }
-      });
+      flushSync(() => onChange(next.value));
+      textarea.setSelectionRange(next.caret, next.caret);
     };
 
     try {
@@ -74,15 +46,42 @@ export const useImageInsert = ({
     }
   };
 
-  const handlePaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    const file = pickImageFile(event.clipboardData.files);
+  const insertImages = (files: File[]) => {
+    const textarea = textareaRef.current;
 
-    if (!file) {
+    if (!textarea || files.length === 0) {
+      return;
+    }
+
+    const uploads = files.map((file) => ({
+      file,
+      placeholder: createPlaceholder(),
+    }));
+    const inserted = insertAtSelection(
+      textarea.value,
+      textarea.selectionStart,
+      textarea.selectionEnd,
+      uploads.map(({ placeholder }) => placeholder).join('\n'),
+    );
+
+    flushSync(() => onChange(inserted.value));
+    textarea.focus({ preventScroll: true });
+    textarea.setSelectionRange(inserted.cursor, inserted.cursor);
+
+    uploads.forEach(({ file, placeholder }) =>
+      uploadInto(textarea, file, placeholder),
+    );
+  };
+
+  const handlePaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const files = pickImageFiles(event.clipboardData.files);
+
+    if (files.length === 0) {
       return;
     }
 
     event.preventDefault();
-    insertImage(file);
+    insertImages(files);
   };
 
   const handleDragOver = (event: React.DragEvent<HTMLTextAreaElement>) => {
@@ -97,17 +96,11 @@ export const useImageInsert = ({
     }
 
     event.preventDefault();
-
-    const file = pickImageFile(event.dataTransfer.files);
-
-    if (file) {
-      insertImage(file);
-    }
+    insertImages(pickImageFiles(event.dataTransfer.files));
   };
 
   return {
-    insertImage,
-    isPending: mutation.isPending,
+    insertImages,
     textareaHandlers: {
       onPaste: handlePaste,
       onDragOver: handleDragOver,

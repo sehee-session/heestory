@@ -14,7 +14,6 @@ export const FETCH_STORY_LIST_GQL = gql`
           id
           title
           summary
-          content
           thumbnail_url
           user_key
 

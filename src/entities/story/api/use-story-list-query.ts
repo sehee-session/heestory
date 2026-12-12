@@ -1,9 +1,9 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { fetcher } from '~/shared/api';
 import { API_PATHS } from '~/shared/constants';
-import { storyResponseAdapter } from '../lib/story-response-adapter';
+import { storyListItemAdapter } from '../lib/story-response-adapter';
 import { storyQueryKeys } from '../model/query-keys';
-import type { StoryResponse } from '../model/response';
+import type { StoryListItemResponse } from '../model/response';
 
 const PAGE_SIZE = 10;
 
@@ -24,7 +24,7 @@ export const useStoryListQuery = ({ userKey }: { userKey?: string }) =>
       }
 
       return fetcher.get<{
-        stories: StoryResponse[];
+        stories: StoryListItemResponse[];
         nextCursor: string | null;
         hasNextPage: boolean;
       }>(API_PATHS.STORY.LIST(), params);
@@ -37,7 +37,7 @@ export const useStoryListQuery = ({ userKey }: { userKey?: string }) =>
     select: (data) => ({
       pages: data.pages.map((page) => ({
         ...page,
-        stories: page.stories.map(storyResponseAdapter),
+        stories: page.stories.map(storyListItemAdapter),
       })),
       pageParams: data.pageParams,
     }),

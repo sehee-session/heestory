@@ -76,12 +76,15 @@ describe('PATCH /api/users/:id', () => {
     expect(result.headers.get('Allow')).toBe('PATCH');
   });
 
-  it('비로그인이면 로그인 페이지로 보낸다', async () => {
+  it('비로그인이면 401', async () => {
     const result = await catchRouteResult(() =>
       run(jsonRequest(ENDPOINT, 'PATCH', { intro: 'x' }), { user: null }),
     );
 
-    expect(result.status).toBe(302);
+    expect(result).toMatchObject({
+      status: 401,
+      body: { error: '로그인이 필요합니다.' },
+    });
   });
 
   it('supabase context가 없으면 500', async () => {

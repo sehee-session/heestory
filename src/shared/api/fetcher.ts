@@ -1,5 +1,7 @@
+import { ApiError } from './api-error';
+
 type ApiErrorResponse = {
-  error?: string;
+  error: string;
 };
 
 const request = async <T>(url: string, init?: RequestInit): Promise<T> => {
@@ -19,7 +21,7 @@ const request = async <T>(url: string, init?: RequestInit): Promise<T> => {
         ? (result as ApiErrorResponse).error
         : 'Request failed';
 
-    throw new Error(errorMessage);
+    throw new ApiError(errorMessage, response.status);
   }
 
   return (await response.json()) as T;

@@ -7,8 +7,13 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { useToggle } from '~/shared/hooks';
-import { Button, Icon, LeaveConfirm, VisuallyHidden } from '~/shared/ui';
-import { Header } from '~/widgets/header';
+import {
+  Button,
+  Icon,
+  LeaveConfirm,
+  VisuallyHidden,
+  Header,
+} from '~/shared/ui';
 import { StoryDetail } from '~/widgets/story-detail';
 import { StoryEditor } from '~/widgets/story-editor';
 import type { Route } from './+types/write-story';

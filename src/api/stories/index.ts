@@ -3,7 +3,7 @@ import { createStorySchema, STORY_ERROR } from '~/entities/story';
 import { createStoryRepository } from '~/server/story/repository.server';
 import { checkSeriesForStory } from '~/server/series/require-owned-series.server';
 import { getSeriesSaveError } from '~/server/series/series-save-error.server';
-import { requireAuth } from '~/server/auth/require-auth.server';
+import { requireApiAuth } from '~/server/auth/require-api-auth.server';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import { errorResponse } from '~/server/http/error-response.server';
 import { methodHandlers } from '~/server/http/method-handlers.server';
@@ -11,7 +11,7 @@ import type { Route } from './+types/index';
 
 export const action = methodHandlers({
   POST: async ({ request, context }: Route.ActionArgs) => {
-    const authUser = requireAuth(request, context);
+    const authUser = requireApiAuth(context);
 
     const storyRepository = await createSessionRepository(
       context,
