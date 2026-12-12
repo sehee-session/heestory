@@ -129,7 +129,7 @@ const ToastItem = ({
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (hidden || !toast.visible) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if ((event.target as HTMLElement).closest('button')) return;
+    if ((event.target as HTMLElement).closest('a, button')) return;
 
     startX.current = event.clientX;
     event.currentTarget.setPointerCapture?.(event.pointerId);

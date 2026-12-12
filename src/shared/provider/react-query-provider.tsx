@@ -4,6 +4,8 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { ApiError } from '../api/api-error';
+import { COMMON_ERROR, PATHS } from '../constants';
 import { toast } from '../lib/toast';
 
 declare module '@tanstack/react-query' {
@@ -15,6 +17,19 @@ declare module '@tanstack/react-query' {
 }
 
 const toastIds = new WeakMap<object, string>();
+
+const SIGN_IN_TOAST_MS = 10_000;
+
+const showSignInToast = (id?: string) =>
+  toast.error(COMMON_ERROR.UNAUTHORIZED.message, {
+    id,
+    duration: SIGN_IN_TOAST_MS,
+    description: (
+      <a href={PATHS.AUTH.SIGN_IN} target="_blank" rel="noreferrer">
+        새 탭에서 로그인
+      </a>
+    ),
+  });
 
 const queryClient = new QueryClient({
   mutationCache: new MutationCache({
@@ -33,9 +48,14 @@ const queryClient = new QueryClient({
       }
     },
     onError: (error, _variables, _onMutateResult, mutation) => {
-      toast.error(error.message || 'Internal Server Error', {
-        id: toastIds.get(mutation),
-      });
+      const id = toastIds.get(mutation);
+
+      if (error instanceof ApiError && error.status === 401) {
+        showSignInToast(id);
+        return;
+      }
+
+      toast.error(error.message || 'Internal Server Error', { id });
     },
   }),
 });

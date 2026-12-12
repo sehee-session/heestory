@@ -1,6 +1,6 @@
 import { data } from 'react-router';
 import { createSeriesSchema, SERIES_ERROR } from '~/entities/series';
-import { requireAuth } from '~/server/auth/require-auth.server';
+import { requireApiAuth } from '~/server/auth/require-api-auth.server';
 import { errorResponse } from '~/server/http/error-response.server';
 import { methodHandlers } from '~/server/http/method-handlers.server';
 import { createSeriesRepository } from '~/server/series/repository.server';
@@ -10,7 +10,7 @@ import type { Route } from './+types/index';
 
 export const action = methodHandlers({
   POST: async ({ request, context }: Route.ActionArgs) => {
-    requireAuth(request, context);
+    requireApiAuth(context);
 
     const seriesRepository = await createSessionRepository(
       context,

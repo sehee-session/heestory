@@ -99,12 +99,15 @@ describe('/api/stories/:id', () => {
       expect(result.headers.get('Allow')).toBe('PATCH, DELETE');
     });
 
-    it('비로그인이면 로그인 페이지로 보낸다', async () => {
+    it('비로그인이면 401', async () => {
       const result = await catchRouteResult(() =>
         run(jsonRequest(ENDPOINT, 'DELETE'), { user: null }),
       );
 
-      expect(result.status).toBe(302);
+      expect(result).toMatchObject({
+        status: 401,
+        body: { error: '로그인이 필요합니다.' },
+      });
       expect(deleteStory).not.toHaveBeenCalled();
     });
 
@@ -149,12 +152,15 @@ describe('/api/stories/:id', () => {
       },
     );
 
-    it('비로그인이면 id가 이상해도 404보다 먼저 로그인 페이지로 보낸다', async () => {
+    it('비로그인이면 id가 이상해도 404보다 먼저 401', async () => {
       const result = await catchRouteResult(() =>
         run(jsonRequest(ENDPOINT, 'DELETE'), { id: 'abc', user: null }),
       );
 
-      expect(result.status).toBe(302);
+      expect(result).toMatchObject({
+        status: 401,
+        body: { error: '로그인이 필요합니다.' },
+      });
     });
 
     it.each(['PATCH', 'DELETE'])('%s: 글이 없으면 404', async (method) => {

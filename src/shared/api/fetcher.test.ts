@@ -116,6 +116,19 @@ describe('fetcher', () => {
     await expect(fetcher.get('/api/stories')).rejects.toThrow('권한 없음');
   });
 
+  it.each([401, 403, 500])(
+    '실패 응답의 상태 코드 %i를 에러에 담는다',
+    async (status) => {
+      fetchMock.mockImplementation(async () => json({ error: '실패' }, status));
+
+      await expect(fetcher.delete('/api/stories/1')).rejects.toMatchObject({
+        name: 'ApiError',
+        message: '실패',
+        status,
+      });
+    },
+  );
+
   it('error 메시지가 없으면 Request failed로 던진다', async () => {
     fetchMock.mockImplementation(async () => json({ message: 'x' }, 500));
 

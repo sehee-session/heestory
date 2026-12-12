@@ -82,7 +82,6 @@ describe('ToastProvider', () => {
     render(<ToastProvider />);
     add({ id: '1' });
 
-    // 닫힘 상태는 퇴장 시간 뒤 제거되므로, 비동기 userEvent 대신 동기 클릭으로 바로 확인한다
     fireEvent.click(screen.getByRole('button', { name: '토스트 닫기' }));
 
     expect(screen.getByRole('status')).toHaveAttribute('data-state', 'closing');
@@ -246,6 +245,19 @@ describe('ToastProvider', () => {
       expect(toast).not.toHaveAttribute('data-swiped');
       expect(toast).not.toHaveAttribute('data-swiping');
       expect(toast.style.getPropertyValue('--toast-swipe-x')).toBe('0px');
+    });
+
+    it('설명의 링크에서 시작한 드래그는 무시한다', () => {
+      render(<ToastProvider />);
+      add({ id: '1', description: <a href="/sign-in">로그인</a> });
+      const toast = screen.getByRole('status');
+
+      fireEvent.pointerDown(screen.getByRole('link', { name: '로그인' }), {
+        clientX: 200,
+        pointerId: 1,
+      });
+
+      expect(toast).not.toHaveAttribute('data-swiping');
     });
 
     it('닫기 버튼에서 시작한 드래그는 무시한다', () => {

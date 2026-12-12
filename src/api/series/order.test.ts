@@ -92,14 +92,17 @@ describe('PATCH /api/series/:id/order', () => {
     expect(result.headers.get('Allow')).toBe('PATCH');
   });
 
-  it('비로그인이면 로그인 페이지로 보낸다', async () => {
+  it('비로그인이면 401', async () => {
     const result = await catchRouteResult(() =>
       run(jsonRequest(ENDPOINT, 'PATCH', { storyIds: [STORY_1] }), {
         user: null,
       }),
     );
 
-    expect(result.status).toBe(302);
+    expect(result).toMatchObject({
+      status: 401,
+      body: { error: '로그인이 필요합니다.' },
+    });
     expect(reorderSeriesStories).not.toHaveBeenCalled();
   });
 
@@ -131,7 +134,7 @@ describe('PATCH /api/series/:id/order', () => {
     expect(reorderSeriesStories).not.toHaveBeenCalled();
   });
 
-  it('비로그인이면 id가 이상해도 404보다 먼저 로그인 페이지로 보낸다', async () => {
+  it('비로그인이면 id가 이상해도 404보다 먼저 401', async () => {
     const result = await catchRouteResult(() =>
       run(jsonRequest(ENDPOINT, 'PATCH', { storyIds: [STORY_1] }), {
         id: 'abc',
@@ -139,7 +142,10 @@ describe('PATCH /api/series/:id/order', () => {
       }),
     );
 
-    expect(result.status).toBe(302);
+    expect(result).toMatchObject({
+      status: 401,
+      body: { error: '로그인이 필요합니다.' },
+    });
   });
 
   it('시리즈가 없으면 404', async () => {

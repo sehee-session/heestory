@@ -1,7 +1,7 @@
 import { data } from 'react-router';
 import { updateUserIntroSchema, USER_ERROR } from '~/entities/user';
 import { createUserRepository } from '~/server/user/repository.server';
-import { requireAuth } from '~/server/auth/require-auth.server';
+import { requireApiAuth } from '~/server/auth/require-api-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createSessionRepository } from '~/server/supabase/repository.server';
 import { errorResponse } from '~/server/http/error-response.server';
@@ -10,7 +10,7 @@ import type { Route } from './+types/id';
 
 export const action = methodHandlers({
   PATCH: async ({ params, request, context }: Route.ActionArgs) => {
-    const authUser = requireAuth(request, context);
+    const authUser = requireApiAuth(context);
 
     const userRepository = await createSessionRepository(
       context,

@@ -79,15 +79,15 @@ describe('POST /api/series', () => {
     expect(result.headers.get('Allow')).toBe('POST');
   });
 
-  it('비로그인이면 로그인 페이지로 보낸다', async () => {
+  it('비로그인이면 401', async () => {
     const result = await catchRouteResult(() =>
       run(jsonRequest(ENDPOINT, 'POST', { title: 't' }), null),
     );
 
-    expect(result.status).toBe(302);
-    expect(result.headers.get('Location')).toBe(
-      '/sign-in?returnTo=%2Fapi%2Fseries',
-    );
+    expect(result).toMatchObject({
+      status: 401,
+      body: { error: '로그인이 필요합니다.' },
+    });
     expect(createSeries).not.toHaveBeenCalled();
   });
 
