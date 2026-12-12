@@ -11,7 +11,10 @@ import type { ComponentProps } from 'react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { StoryFormValues as Values } from '~/entities/story';
+import {
+  STORY_TITLE_MAX_LENGTH,
+  type StoryFormValues as Values,
+} from '~/entities/story';
 import { fetcher } from '~/shared/api/fetcher';
 import { createQueryWrapper } from '~/shared/config/test-utils';
 import { StoryEditor } from './story-editor';
@@ -131,6 +134,15 @@ describe('StoryEditor', () => {
     renderEditor();
 
     expect(screen.getByRole('textbox', { name: '제목' })).toBe(getTitle());
+  });
+
+  it('제목은 최대 길이까지만 입력된다', () => {
+    renderEditor();
+
+    expect(getTitle()).toHaveAttribute(
+      'maxlength',
+      String(STORY_TITLE_MAX_LENGTH),
+    );
   });
 
   it('본문 입력칸 이름은 "본문"이고 서식 도구 글자가 섞이지 않는다', () => {

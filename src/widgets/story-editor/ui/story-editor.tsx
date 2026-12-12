@@ -1,6 +1,6 @@
 import React from 'react';
 import { type Series, SeriesSelect } from '~/entities/series';
-import type { StoryFormApi } from '~/entities/story';
+import { STORY_TITLE_MAX_LENGTH, type StoryFormApi } from '~/entities/story';
 import {
   ImageButton,
   ThumbnailPicker,
@@ -43,6 +43,7 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
               placeholder="제목"
               id={field.name}
               name={field.name}
+              maxLength={STORY_TITLE_MAX_LENGTH}
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}

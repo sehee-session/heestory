@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { USER_INTRO_MAX_LENGTH } from '~/entities/user';
+
 import { EditUserIntroForm } from './edit-user-intro-form';
 
 const TestForm = ({
@@ -34,6 +36,15 @@ describe('EditUserIntroForm', () => {
 
     expect(screen.getByRole('textbox', { name: '자기소개' })).toBe(
       screen.getByPlaceholderText('자기소개를 입력해 주세요'),
+    );
+  });
+
+  it('자기소개는 최대 길이까지만 입력된다', () => {
+    render(<TestForm intro="" onSubmit={vi.fn()} />);
+
+    expect(screen.getByRole('textbox', { name: '자기소개' })).toHaveAttribute(
+      'maxlength',
+      String(USER_INTRO_MAX_LENGTH),
     );
   });
 

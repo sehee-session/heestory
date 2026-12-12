@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { createStorySchema } from './create-story-schema';
+import {
+  STORY_CONTENT_MAX_LENGTH,
+  STORY_TITLE_MAX_LENGTH,
+  createStorySchema,
+} from './create-story-schema';
 import { storyQueryKeys } from './query-keys';
 import { updateStorySchema } from './update-story-schema';
 
@@ -45,6 +49,30 @@ describe('updateStorySchema', () => {
     expect(updateStorySchema.safeParse({ ...valid, title: '' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('제목과 본문의 최대 길이', () => {
+  const create = { title: 't', content: 'c' };
+  const update = { id: uuid, title: 't', content: 'c', userKey: otherUuid };
+
+  it.each([
+    ['생성', createStorySchema, create],
+    ['수정', updateStorySchema, update],
+  ] as const)('%s: 최대 길이까지만 통과한다', (_, schema, base) => {
+    const longest = {
+      ...base,
+      title: 'a'.repeat(STORY_TITLE_MAX_LENGTH),
+      content: 'a'.repeat(STORY_CONTENT_MAX_LENGTH),
+    };
+
+    expect(schema.safeParse(longest).success).toBe(true);
+    expect(
+      schema.safeParse({ ...longest, title: `${longest.title}a` }).success,
+    ).toBe(false);
+    expect(
+      schema.safeParse({ ...longest, content: `${longest.content}a` }).success,
+    ).toBe(false);
   });
 });
 
