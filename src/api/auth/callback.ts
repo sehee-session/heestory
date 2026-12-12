@@ -1,55 +1,62 @@
 import { redirect } from 'react-router';
+import { SIGN_IN_ERROR } from '~/entities/user';
 import { createUserRepository } from '~/server/user/repository.server';
 import { PATHS } from '~/shared/constants';
-import { cloudflareContext } from '~/server/cloudflare/context.server';
 import { getSafeReturnTo } from '~/shared/lib';
 import { supabaseContext } from '~/server/supabase/context.server';
+import { createSessionRepository } from '~/server/supabase/repository.server';
+import { handleApiError } from '~/server/http/handle-api-error.server';
 import type { Route } from './+types/callback';
 
-const getSignInUrl = (returnTo: string | null) => {
-  if (!returnTo) {
-    return PATHS.AUTH.SIGN_IN;
+const getSignInUrl = (returnTo: string | null, error?: string) => {
+  const params = new URLSearchParams();
+
+  if (returnTo) {
+    params.set('returnTo', returnTo);
   }
 
-  const params = new URLSearchParams({ returnTo });
+  if (error) {
+    params.set(SIGN_IN_ERROR.PARAM, error);
+  }
 
-  return `${PATHS.AUTH.SIGN_IN}?${params.toString()}`;
+  const query = params.toString();
+
+  return query ? `${PATHS.AUTH.SIGN_IN}?${query}` : PATHS.AUTH.SIGN_IN;
 };
 
-export const loader = async ({ request, context }: Route.LoaderArgs) => {
-  const supabase = context.get(supabaseContext);
+export const loader = handleApiError(
+  async ({ request, context }: Route.LoaderArgs) => {
+    const supabase = context.get(supabaseContext);
 
-  const url = new URL(request.url);
-  const code = url.searchParams.get('code');
-  const returnTo = getSafeReturnTo(url.searchParams.get('returnTo'));
+    const url = new URL(request.url);
+    const code = url.searchParams.get('code');
+    const returnTo = getSafeReturnTo(url.searchParams.get('returnTo'));
 
-  if (!supabase || !code) {
-    return redirect(getSignInUrl(returnTo));
-  }
+    if (!supabase || !code) {
+      return redirect(getSignInUrl(returnTo));
+    }
 
-  const { data: authData, error } =
-    await supabase.auth.exchangeCodeForSession(code);
+    const { data: authData, error } =
+      await supabase.auth.exchangeCodeForSession(code);
 
-  if (error || !authData.user || !authData.session) {
-    return redirect(getSignInUrl(returnTo));
-  }
+    if (error || !authData.user || !authData.session) {
+      return redirect(getSignInUrl(returnTo));
+    }
 
-  const { env } = context.get(cloudflareContext);
+    try {
+      const userRepository = await createSessionRepository(
+        context,
+        createUserRepository,
+      );
 
-  const userRepository = createUserRepository({
-    url: env.SUPABASE_URL,
-    apiKey: env.SUPABASE_PUBLISHABLE_KEY,
-    accessToken: authData.session.access_token,
-  });
+      await userRepository.syncUserProfile();
+    } catch (error) {
+      console.error('Failed to sync user profile:', error);
+      await supabase.auth.signOut({ scope: 'local' });
 
-  try {
-    await userRepository.syncUserProfile({
-      username: authData.user.user_metadata.user_name ?? null,
-      avatarUrl: authData.user.user_metadata.avatar_url ?? null,
-    });
-  } catch (error) {
-    console.error('Failed to sync user profile:', error);
-  }
+      return redirect(getSignInUrl(returnTo, SIGN_IN_ERROR.PROFILE));
+    }
 
-  return redirect(returnTo ?? PATHS.HOME);
-};
+    return redirect(returnTo ?? PATHS.HOME);
+  },
+);

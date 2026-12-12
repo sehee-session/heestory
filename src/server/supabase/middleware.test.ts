@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { createServerClient } from '@supabase/ssr';
 import type { RouterContextProvider } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authUserContext } from '~/server/auth/context.server';
 import { createTestContext, TEST_USER } from '~/server/route-test-utils';
 
+import { supabaseContext } from './context.server';
 import { supabaseMiddleware } from './middleware.server';
 
 vi.mock('@supabase/ssr', async (importOriginal) => ({
@@ -109,5 +110,68 @@ describe('supabaseMiddleware', () => {
 
     expect(result.headers.get('Set-Cookie')).toContain('sb-token=new');
     expect(result.headers.get('Cache-Control')).toBe('private, no-store');
+  });
+});
+
+describe('supabaseMiddleware: 한 요청 안의 로그인과 로그아웃', () => {
+  const base64 = (value: string) => Buffer.from(value).toString('base64url');
+  const accessToken = [
+    base64(JSON.stringify({ alg: 'HS256', typ: 'JWT' })),
+    base64(JSON.stringify({ sub: TEST_USER.id, exp: 4_000_000_000 })),
+    'signature',
+  ].join('.');
+
+  beforeEach(async () => {
+    const actual =
+      await vi.importActual<typeof import('@supabase/ssr')>('@supabase/ssr');
+
+    vi.mocked(createServerClient).mockImplementation(actual.createServerClient);
+    vi.stubGlobal('fetch', async (url: RequestInfo | URL) =>
+      String(url).includes('/token')
+        ? Response.json({
+            access_token: accessToken,
+            refresh_token: 'refresh',
+            token_type: 'bearer',
+            expires_in: 3600,
+            user: { id: TEST_USER.id },
+          })
+        : new Response(null, { status: 204 }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('방금 만든 세션을 로그아웃하면 세션 쿠키를 지운다', async () => {
+    const context = createTestContext();
+    const next = vi.fn(async () => {
+      const supabase = context.get(supabaseContext)!;
+
+      await supabase.auth.exchangeCodeForSession('code');
+      await supabase.auth.signOut({ scope: 'local' });
+
+      return new Response('ok');
+    });
+
+    const result = (await supabaseMiddleware(
+      {
+        request: new Request('https://heestory.test/api/auth/callback', {
+          headers: {
+            Cookie: `sb-project-auth-token-code-verifier=base64-${base64('"verifier"')}`,
+          },
+        }),
+        context: context as unknown as Readonly<RouterContextProvider>,
+        params: {},
+        unstable_pattern: '',
+      } as unknown as Parameters<typeof supabaseMiddleware>[0],
+      next,
+    )) as Response;
+
+    const sessionCookies = result.headers
+      .getSetCookie()
+      .filter((cookie) => cookie.startsWith('sb-project-auth-token='));
+
+    expect(sessionCookies.at(-1)).toContain('Max-Age=0');
   });
 });
