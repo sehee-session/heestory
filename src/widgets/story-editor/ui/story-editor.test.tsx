@@ -455,6 +455,27 @@ describe('StoryEditor', () => {
       );
     });
 
+    it('올리는 동안 버튼으로 고른 이미지도 올려 자리에 넣는다', async () => {
+      const upload = holdEachUpload();
+      const user = userEvent.setup();
+      renderEditor();
+
+      await user.upload(getFileInput(), png('first.png'));
+      await waitFor(() => expect(fetcher.post).toHaveBeenCalledTimes(1));
+      expect(screen.getByRole('button', { name: '이미지 삽입' })).toBeEnabled();
+      await user.upload(getFileInput(), png('second.png'));
+      await waitFor(() => expect(fetcher.post).toHaveBeenCalledTimes(2));
+
+      await upload.finish(0);
+      await upload.finish(1);
+
+      await waitFor(() =>
+        expect(getContent()).toHaveValue(
+          `![first.png](${URL}?0)![second.png](${URL}?1)`,
+        ),
+      );
+    });
+
     it('여러 파일을 놓으면 이미지만 놓은 순서대로 모두 넣는다', async () => {
       const upload = holdEachUpload();
       renderEditor();
