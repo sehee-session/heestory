@@ -34,7 +34,17 @@ export const supabaseMiddleware: MiddlewareFunction<Response> = async (
       },
       cookies: {
         getAll() {
-          return parseCookieHeader(request.headers.get('Cookie') ?? '');
+          const cookies = new Map(
+            [
+              ...parseCookieHeader(request.headers.get('Cookie') ?? ''),
+              ...pendingCookies,
+            ].map(({ name, value }) => [name, value]),
+          );
+
+          return Array.from(cookies, ([name, value]) => ({
+            name,
+            value,
+          })).filter(({ value }) => value);
         },
         setAll(cookiesToSet, headers) {
           pendingCookies.push(...cookiesToSet);
