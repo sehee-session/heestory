@@ -5,10 +5,7 @@ import { SYNC_USER_PROFILE_GQL } from './gql/sync-user-profile';
 import { UPDATE_USER_INTRO_GQL } from './gql/update-user-intro';
 
 export const createUserRepository = createRepository((request) => ({
-  syncUserProfile: async (params: {
-    username: string | null;
-    avatarUrl: string | null;
-  }) => {
+  syncUserProfile: async () => {
     await request<{
       sync_user_profile: {
         id: string;
@@ -16,7 +13,7 @@ export const createUserRepository = createRepository((request) => ({
         avatar_url: string | null;
         updated_at: string;
       };
-    }>(SYNC_USER_PROFILE_GQL, params);
+    }>(SYNC_USER_PROFILE_GQL);
   },
   fetchUser: async (username: string) => {
     const result = await request<{

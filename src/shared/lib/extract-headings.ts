@@ -38,6 +38,10 @@ const createSlug = (text: string): string => {
   );
 };
 
+export const getHeadingText = (node: Heading): string => {
+  return node.children.map(getNodeText).join('').trim();
+};
+
 export const extractHeadings = (content: string): MarkdownHeading[] => {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(content) as Root;
 
@@ -45,7 +49,7 @@ export const extractHeadings = (content: string): MarkdownHeading[] => {
   const slugCounts = new Map<string, number>();
 
   visit(tree, 'heading', (node: Heading) => {
-    const text = node.children.map(getNodeText).join('').trim();
+    const text = getHeadingText(node);
     if (!text) return;
 
     const slug = createSlug(text);
