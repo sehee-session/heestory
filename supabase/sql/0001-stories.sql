@@ -1,6 +1,6 @@
 -- stories: 운영 DB에 이미 있는 구조를 기록한 파일 (2026-12-05, pg_catalog에서 확인)
 -- 운영에서 다시 실행하지 않는다. 빈 DB에 같은 구조를 만들 때만 쓴다.
--- user_profiles 테이블이 먼저 있어야 한다 (아직 파일로 남기지 않음).
+-- 0000-user-profiles.sql을 먼저 실행해야 한다.
 
 -- updated_at 자동 갱신 (다른 테이블도 같이 쓴다)
 create or replace function public.set_updated_at()
