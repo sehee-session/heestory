@@ -349,11 +349,17 @@ describe('cleanUpUnusedImages', () => {
   it(`${IMAGE_CLEANUP.DELETE_BATCH_SIZE}개씩 나눠서 지운다`, async () => {
     const count = IMAGE_CLEANUP.DELETE_BATCH_SIZE + 1;
     const keys = Array.from({ length: count }, (_, n) => key(n));
+    const usedKeys = Array.from({ length: count }, (_, n) => key(count + n));
     const { bucket, delete: bucketDelete } = createBucket(
-      r2Page(keys.map((objectKey) => r2Object(objectKey))),
+      r2Page([...keys, ...usedKeys].map((objectKey) => r2Object(objectKey))),
     );
     const { storyRepository, seriesRepository } = createRepository(
-      storyPage([]),
+      storyPage([
+        {
+          thumbnail_url: null,
+          content: usedKeys.map((usedKey) => `/images/${usedKey}`).join('\n'),
+        },
+      ]),
     );
 
     await cleanUpUnusedImages({
@@ -373,9 +379,66 @@ describe('cleanUpUnusedImages', () => {
   });
 });
 
+describe('cleanUpUnusedImages: 삭제 안전장치', () => {
+  const { LOG_PREFIX } = IMAGE_CLEANUP;
+
+  const run = async ({ unused, used }: { unused: number; used: number }) => {
+    const keys = Array.from({ length: unused + used }, (_, n) => key(n));
+    const { bucket, delete: bucketDelete } = createBucket(
+      r2Page(keys.map((objectKey) => r2Object(objectKey))),
+    );
+    const { storyRepository, seriesRepository } = createRepository(
+      storyPage([
+        {
+          thumbnail_url: null,
+          content: keys
+            .slice(unused)
+            .map((usedKey) => `/images/${usedKey}`)
+            .join('\n'),
+        },
+      ]),
+    );
+
+    const result = await cleanUpUnusedImages({
+      bucket,
+      storyRepository,
+      seriesRepository,
+      now: NOW,
+      dryRun: false,
+    });
+
+    return { result, bucketDelete };
+  };
+
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('삭제 대상이 절반을 넘으면 지우지 않고 에러를 남긴다', async () => {
+    const { result, bucketDelete } = await run({ unused: 2, used: 1 });
+
+    expect(bucketDelete).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ deletedCount: 0 });
+    expect(console.error).toHaveBeenCalledWith(
+      LOG_PREFIX,
+      'aborted: too many to delete',
+      { stale: 3, unused: 2, keys: [key(0), key(1)] },
+    );
+  });
+
+  it('삭제 대상이 딱 절반이면 지운다', async () => {
+    const { result, bucketDelete } = await run({ unused: 2, used: 2 });
+
+    expect(bucketDelete).toHaveBeenCalledTimes(1);
+    expect(result.deletedCount).toBe(2);
+  });
+});
+
 describe('runImageCleanup', () => {
-  const env = (dryRun?: string) => {
-    const r2 = createBucket(r2Page([r2Object(key(1))]));
+  const env = (dryRun?: string, keys = [key(1)]) => {
+    const r2 = createBucket(
+      r2Page(keys.map((objectKey) => r2Object(objectKey))),
+    );
 
     return {
       ...r2,
@@ -433,7 +496,20 @@ describe('runImageCleanup', () => {
   );
 
   it('IMAGE_CLEANUP_DRY_RUN이 "false"일 때만 지운다', async () => {
-    const { env: cleanupEnv, delete: bucketDelete } = env('false');
+    const { env: cleanupEnv, delete: bucketDelete } = env('false', [
+      key(1),
+      key(2),
+    ]);
+    requestMock.mockResolvedValue({
+      storiesCollection: {
+        edges: [{ node: { thumbnail_url: `/images/${key(2)}`, content: '' } }],
+        pageInfo: { endCursor: null, hasNextPage: false },
+      },
+      seriesCollection: {
+        edges: [],
+        pageInfo: { endCursor: null, hasNextPage: false },
+      },
+    });
 
     await runImageCleanup(cleanupEnv, NOW);
 
