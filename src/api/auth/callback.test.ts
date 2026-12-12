@@ -34,7 +34,7 @@ const location = async (query: string) =>
 
 const sessionResponse = {
   data: {
-    user: { user_metadata: { user_name: 'hee', avatar_url: 'https://a' } },
+    user: { id: 'user-1' },
     session: { access_token: 'access-token' },
   },
   error: null,
@@ -63,37 +63,31 @@ describe('GET /api/auth/callback', () => {
       apiKey: TEST_ENV.SUPABASE_PUBLISHABLE_KEY,
       accessToken: 'access-token',
     });
-    expect(syncUserProfile).toHaveBeenCalledWith({
-      username: 'hee',
-      avatarUrl: 'https://a',
-    });
+    expect(syncUserProfile).toHaveBeenCalledWith();
+    expect(supabase!.auth.signOut).not.toHaveBeenCalled();
   });
 
   it('returnTo가 없으면 홈으로 보낸다', async () => {
     expect(await location('?code=abc')).toBe('/');
   });
 
-  it('프로필 정보가 없으면 null로 동기화한다', async () => {
-    supabase!.auth.exchangeCodeForSession.mockResolvedValue({
-      ...sessionResponse,
-      data: { ...sessionResponse.data, user: { user_metadata: {} } },
-    });
-
-    await run('?code=abc');
-
-    expect(syncUserProfile).toHaveBeenCalledWith({
-      username: null,
-      avatarUrl: null,
-    });
-  });
-
-  it('프로필 동기화에 실패해도 로그인은 이어간다', async () => {
+  it('프로필 동기화에 실패하면 로그아웃하고 로그인 페이지에서 알린다', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     syncUserProfile.mockRejectedValue(new Error('graphql down'));
 
     expect(await location('?code=abc&returnTo=%2Fusers%2Fhee')).toBe(
-      '/users/hee',
+      '/sign-in?returnTo=%2Fusers%2Fhee&error=profile',
     );
+    expect(supabase!.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('예상하지 못한 에러는 500으로 응답한다', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    supabase!.auth.exchangeCodeForSession.mockRejectedValue(new Error('x'));
+
+    const result = await toRouteResult(await run('?code=abc'));
+
+    expect(result.status).toBe(500);
   });
 
   it.each([

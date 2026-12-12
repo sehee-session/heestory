@@ -23,16 +23,11 @@ describe('createUserRepository', () => {
     requestMock.mockReset();
   });
 
-  it('syncUserProfile은 username과 avatarUrl을 보낸다', async () => {
+  it('syncUserProfile은 이름과 사진을 보내지 않는다', async () => {
     requestMock.mockResolvedValue({ sync_user_profile: {} });
 
-    await expect(
-      repository().syncUserProfile({ username: 'hee', avatarUrl: null }),
-    ).resolves.toBeUndefined();
-    expect(requestMock).toHaveBeenCalledWith(SYNC_USER_PROFILE_GQL, {
-      username: 'hee',
-      avatarUrl: null,
-    });
+    await expect(repository().syncUserProfile()).resolves.toBeUndefined();
+    expect(requestMock.mock.calls).toEqual([[SYNC_USER_PROFILE_GQL]]);
   });
 
   describe('fetchUser', () => {
