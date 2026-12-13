@@ -6,7 +6,6 @@
   "scripts": {
     "build": "react-router build",
     "dev": "react-router dev",
-    "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -21,8 +20,6 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@react-router/node": "^8.4.0",
-    "@react-router/serve": "^8.4.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "@tanstack/react-form": "^1.33.5",
