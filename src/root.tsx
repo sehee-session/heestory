@@ -78,13 +78,15 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export default function App() {
+const App = () => {
   return (
     <ReactQueryProvider>
       <Outlet />
     </ReactQueryProvider>
   );
-}
+};
+
+export default App;
 
 export const ErrorBoundary = () => {
   const error = useRouteError();
