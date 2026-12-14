@@ -144,18 +144,22 @@ feat: init get image #17
 fix: update user intro api #17
 ```
 
-| Head               | 설명               |
-| ------------------ | ------------------ |
-| `feat`             | 기능 추가          |
-| `fix`              | 버그 수정          |
-| `design`           | 디자인             |
-| `!breaking change` | 큰 API 변경        |
-| `!hotfix`          | 급한 버그          |
-| `style`            | 코드 포맷 변경     |
-| `refactor`         | 리팩토링           |
-| `comment`          | 주석 추가          |
-| `docs`             | 문서 작성          |
-| `test`             | 테스트             |
-| `chore`            | 패키지 매니저 설정 |
-| `rename`           | 파일명 수정        |
-| `remove`           | 파일 삭제          |
+| Head               | 설명                                         |
+| ------------------ | -------------------------------------------- |
+| `feat`             | 기능 추가                                    |
+| `fix`              | 버그 수정                                    |
+| `design`           | 디자인                                       |
+| `!breaking change` | 큰 API 변경                                  |
+| `!hotfix`          | 급한 버그                                    |
+| `perf`             | 성능 개선                                    |
+| `style`            | 코드 포맷 변경                               |
+| `refactor`         | 리팩토링                                     |
+| `comment`          | 주석 추가                                    |
+| `docs`             | 문서 작성                                    |
+| `test`             | 테스트                                       |
+| `build`            | 빌드 설정, 외부 의존성 변경                  |
+| `ci`               | CI 설정 변경                                 |
+| `chore`            | 그 외 잡일 (소스·테스트에 영향 없는 설정 등) |
+| `revert`           | 이전 커밋 되돌리기                           |
+| `rename`           | 파일명 수정                                  |
+| `remove`           | 파일 삭제                                    |
