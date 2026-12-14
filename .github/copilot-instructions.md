@@ -40,6 +40,6 @@ Layers, from top to bottom: `pages` → `widgets` → `features` → `entities` 
 
 Format: `<prefix>: <description> #<issue-number>`, with a short English description.
 
-Prefixes: `feat`, `fix`, `design`, `!breaking change`, `!hotfix`, `style`, `refactor`, `comment`, `docs`, `test`, `chore`, `rename`, `remove`.
+Prefixes: `feat`, `fix`, `design`, `!breaking change`, `!hotfix`, `perf`, `style`, `refactor`, `comment`, `docs`, `test`, `build`, `ci`, `chore`, `revert`, `rename`, `remove`.
 
 Never invent an issue number.
