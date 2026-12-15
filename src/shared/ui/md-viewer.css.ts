@@ -261,6 +261,10 @@ globalStyle(`${root} section[data-footnotes] a`, {
   textDecoration: 'none',
 });
 
+globalStyle(`${root} section[data-footnotes] li`, {
+  overflowWrap: 'anywhere',
+});
+
 globalStyle(`${root} section[data-footnotes] ol > li::before`, {
   content: '"[" counter(list-counter) "]"',
   position: 'absolute',

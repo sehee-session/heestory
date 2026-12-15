@@ -11,6 +11,7 @@ export default defineConfig({
     // vmThreads는 worker마다 환경을 한 번 만들고, 파일끼리는 VM context로 계속 분리한다.
     pool: 'vmThreads',
     include: ['src/**/*.test.{ts,tsx}'],
+    css: { include: /md-viewer\.css\.ts\.vanilla\.css/ },
     setupFiles: ['./src/shared/config/vitest-setup.ts'],
     restoreMocks: true,
     // CPU 부하가 큰 pre-commit에서는 한 테스트가 3~4초까지 걸려서 기본값(5초)보다 여유를 둔다
