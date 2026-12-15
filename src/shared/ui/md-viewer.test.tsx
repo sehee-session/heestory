@@ -101,6 +101,20 @@ describe('MarkdownViewer', () => {
     ]);
   });
 
+  it('각주 항목은 긴 링크도 줄바꿈되도록 overflow-wrap을 준다', () => {
+    render(
+      <MarkdownViewer
+        content={
+          '본문[^1]\n\n[^1]: https://example.com/aaaaaaaaaaaaaaaaaaaaaaaa'
+        }
+      />,
+    );
+
+    const item = document.querySelector('section[data-footnotes] li');
+
+    expect(item).toHaveStyle({ overflowWrap: 'anywhere' });
+  });
+
   it('코드 블록 복사 버튼을 누르면 코드를 복사하고 성공 토스트를 띄운다', async () => {
     writeText.mockResolvedValue();
     render(<MarkdownViewer content={'```js\nconst a = 1;\n```'} />);
