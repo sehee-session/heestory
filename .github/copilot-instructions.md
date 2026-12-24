@@ -1,6 +1,6 @@
 # Project Rules
 
-`CLAUDE.md` is the source of truth. This file is a short summary for Copilot; update both together.
+`AGENTS.md` is the source of truth. This file is a short summary for Copilot; update both together.
 
 ## Feature-Sliced Design
 
