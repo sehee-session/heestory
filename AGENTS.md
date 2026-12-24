@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 ## 아키텍처: FSD (Feature-Sliced Design)
 
