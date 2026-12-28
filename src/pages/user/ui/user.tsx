@@ -1,7 +1,9 @@
+import { Tabs, VisuallyHidden, buttonClassName } from '@sehee-design/react';
 import { createPageMeta } from '~/shared/lib';
 import {
   data,
   type ShouldRevalidateFunctionArgs,
+  Link,
   useLoaderData,
   useRouteLoaderData,
   useSearchParams,
@@ -12,7 +14,8 @@ import { createSeriesRepository } from '~/server/series/repository.server';
 import { createUserRepository } from '~/server/user/repository.server';
 import { PATHS } from '~/shared/constants';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { Button, Icon, Tabs, VisuallyHidden } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import { SiteHeader } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
 import type { Route } from './+types/user';
@@ -119,20 +122,20 @@ const Page = ({ params }: Route.ComponentProps) => {
           actions={
             me?.id === user.id ? (
               <>
-                <Button
-                  variant="icon"
+                <Link
+                  className={buttonClassName({ variant: 'icon' })}
                   aria-label="시리즈 관리"
                   to={PATHS.USERS.SERIES(user.username)}
                 >
-                  <Icon icon="series" />
-                </Button>
-                <Button
-                  variant="icon"
+                  <Icon icon="series" size={16} />
+                </Link>
+                <Link
+                  className={buttonClassName({ variant: 'icon' })}
                   aria-label="프로필 수정"
                   to={PATHS.USERS.EDIT(user.username)}
                 >
-                  <Icon key="settings" icon="settings" />
-                </Button>
+                  <Icon key="settings" icon="settings" size={16} />
+                </Link>
               </>
             ) : undefined
           }
@@ -141,13 +144,12 @@ const Page = ({ params }: Route.ComponentProps) => {
           value={tab}
           onValueChange={(value) => changeTab(toTab(value))}
         >
-          <Tabs.List>
+          <Tabs.List className={styles.tabs}>
             {tabs.map(({ label, value, icon }) => (
-              <Tabs.Tab key={value} value={value}>
+              <Tabs.Tab key={value} value={value} className={styles.tab}>
                 <Icon icon={icon} size={16} /> {label}
               </Tabs.Tab>
             ))}
-            <Tabs.Indicator />
           </Tabs.List>
           <Tabs.Panel value={TAB.STORIES}>
             <div className={styles.list}>
@@ -159,6 +161,7 @@ const Page = ({ params }: Route.ComponentProps) => {
           </Tabs.Panel>
         </Tabs.Root>
       </main>
+      <SiteFooter />
     </>
   );
 };

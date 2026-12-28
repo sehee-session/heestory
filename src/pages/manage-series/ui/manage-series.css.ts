@@ -2,9 +2,6 @@ import { style } from '@vanilla-extract/css';
 import { vars } from '~/shared/styles';
 
 export const main = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.lg,
   padding: vars.spacing.md,
 });
 
@@ -24,9 +21,6 @@ export const empty = style({
 });
 
 export const section = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.md,
   paddingBottom: vars.spacing.lg,
   borderBottom: `1px solid ${vars.color.border}`,
 });

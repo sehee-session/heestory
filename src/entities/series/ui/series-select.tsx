@@ -1,4 +1,4 @@
-import { Select, VisuallyHidden } from '~/shared/ui';
+import { Select, VisuallyHidden } from '@sehee-design/react';
 import type { Series } from '../model/entity';
 import * as styles from './series-select.css';
 
@@ -31,8 +31,11 @@ export const SeriesSelect = ({
         onValueChange={(next) => onChange(next)}
         disabled={disabled || isEmpty}
       >
-        <Select.Label render={<VisuallyHidden />}>시리즈</Select.Label>
+        <VisuallyHidden>
+          <Select.Label>시리즈</Select.Label>
+        </VisuallyHidden>
         <Select.Trigger
+          variant="underline"
           placeholder={isEmpty ? EMPTY_PLACEHOLDER : PLACEHOLDER}
         />
         <Select.Popup>

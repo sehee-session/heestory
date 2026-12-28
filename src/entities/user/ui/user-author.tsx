@@ -1,3 +1,4 @@
+import { Avatar } from '@sehee-design/react';
 import { Link } from 'react-router';
 import type { User } from '../model/entity';
 import { PATHS } from '~/shared/constants';
@@ -7,13 +8,7 @@ type UserAuthorProps = Pick<User, 'username' | 'avatarUrl'>;
 
 export const UserAuthor = ({ username, avatarUrl }: UserAuthorProps) => (
   <Link to={PATHS.USERS.DETAIL(username)} className={styles.author}>
-    {avatarUrl ? (
-      <img className={styles.avatar} src={avatarUrl} alt="" />
-    ) : (
-      <span className={styles.avatarFallback} aria-hidden="true">
-        {username?.charAt(0).toUpperCase()}
-      </span>
-    )}
+    <Avatar name={username} src={avatarUrl} size="sm" aria-hidden />
     <span className={styles.username}>{username}</span>
   </Link>
 );

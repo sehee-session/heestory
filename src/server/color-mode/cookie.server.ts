@@ -1,5 +1,5 @@
 import { createCookie } from 'react-router';
-import type { ColorMode } from '~/shared/constants';
+import type { SavedColorMode } from '~/shared/constants';
 
 export const colorModeCookie = createCookie('color-mode', {
   path: '/',
@@ -10,8 +10,10 @@ export const colorModeCookie = createCookie('color-mode', {
 
 export const getColorMode = async (
   request: Request,
-): Promise<ColorMode | null> => {
+): Promise<SavedColorMode | null> => {
   const cookie = await colorModeCookie.parse(request.headers.get('Cookie'));
 
-  return cookie === 'dark' || cookie === 'white' ? cookie : null;
+  if (cookie === 'white') return 'light';
+
+  return cookie === 'dark' || cookie === 'light' ? cookie : null;
 };

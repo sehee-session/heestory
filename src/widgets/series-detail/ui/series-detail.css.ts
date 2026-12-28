@@ -8,9 +8,6 @@ export const root = style({
 });
 
 export const header = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.sm,
   padding: vars.spacing.md,
 });
 
@@ -19,23 +16,6 @@ export const thumbnail = style({
   width: '100%',
   aspectRatio: '16 / 9',
   objectFit: 'cover',
-});
-
-export const titleRow = style({
-  display: 'flex',
-  alignItems: 'start',
-  justifyContent: 'space-between',
-  gap: vars.spacing.sm,
-});
-
-export const title = style({
-  margin: 0,
-});
-
-export const info = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: vars.spacing.sm,
 });
 
 export const order = style({
@@ -49,8 +29,6 @@ export const count = style({
 });
 
 export const list = style({
-  display: 'flex',
-  flexDirection: 'column',
   padding: vars.spacing.md,
 });
 

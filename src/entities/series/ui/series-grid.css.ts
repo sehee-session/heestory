@@ -11,10 +11,7 @@ export const grid = style({
 });
 
 export const card = style({
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-  overflow: 'hidden',
+  display: 'block',
   color: 'inherit',
   textDecoration: 'none',
 
@@ -24,36 +21,4 @@ export const card = style({
       outlineOffset: '3px',
     },
   },
-});
-
-export const thumbnail = style({
-  display: 'block',
-  width: '100%',
-  aspectRatio: '16 / 9',
-  objectFit: 'cover',
-  overflow: 'hidden',
-});
-
-export const content = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.xs,
-  padding: `${vars.spacing.sm} 0`,
-});
-
-export const title = style({
-  display: '-webkit-box',
-  margin: 0,
-  overflow: 'hidden',
-  color: vars.color.text,
-  fontSize: vars.fontSize.lg,
-  fontWeight: vars.fontWeight.bold,
-  lineHeight: 1.4,
-  WebkitLineClamp: 1,
-  WebkitBoxOrient: 'vertical',
-});
-
-export const count = style({
-  color: vars.color.textDim,
-  fontSize: vars.fontSize.xs,
 });

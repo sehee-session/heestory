@@ -1,7 +1,10 @@
+import { Tabs, VisuallyHidden } from '@sehee-design/react';
 import { createPageMeta } from '~/shared/lib';
-import { Icon, Tabs, VisuallyHidden } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import { SiteHeader } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
+import * as styles from './stories.css';
 
 export const meta = () =>
   createPageMeta({
@@ -21,20 +24,20 @@ const Page = () => {
         <h1>
           <VisuallyHidden>글 목록</VisuallyHidden>
         </h1>
-        <Tabs.Root defaultValue={TAB.LATEST}>
+        <Tabs.Root defaultValue={TAB.LATEST} className={styles.tabs}>
           <Tabs.List>
             {tabs.map(({ label, value, icon }) => (
-              <Tabs.Tab key={value} value={value}>
+              <Tabs.Tab key={value} value={value} className={styles.tab}>
                 {<Icon icon={icon} size={16} />} {label}
               </Tabs.Tab>
             ))}
-            <Tabs.Indicator />
           </Tabs.List>
           <Tabs.Panel value={TAB.LATEST}>
             <InfiniteStoryList showAuthor />
           </Tabs.Panel>
         </Tabs.Root>
       </main>
+      <SiteFooter />
     </>
   );
 };

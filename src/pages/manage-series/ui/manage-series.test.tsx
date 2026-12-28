@@ -181,4 +181,19 @@ describe('시리즈 관리 화면', () => {
     await waitFor(() => expect(title).toHaveValue(''));
     expect(loader.mock.calls.length).toBeGreaterThan(loadsBefore);
   });
+
+  it('구분선은 두 번째 시리즈부터 위에 넣는다', async () => {
+    renderPage([series('se1', '회고록'), series('se2', '공부')]);
+
+    await screen.findByRole('region', { name: '회고록' });
+
+    expect(document.querySelectorAll('hr')).toHaveLength(1);
+    expect(card('공부').previousElementSibling?.tagName).toBe('HR');
+  });
+
+  it('화면 아래에 footer를 보여준다', async () => {
+    renderPage([]);
+
+    expect(await screen.findByRole('contentinfo')).toBeInTheDocument();
+  });
 });

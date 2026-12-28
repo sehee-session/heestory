@@ -1,7 +1,8 @@
+import { Button, Divider, HStack, VStack } from '@sehee-design/react';
 import React from 'react';
 import { useRevalidator } from 'react-router';
 import { type SeriesStory, useReorderSeries } from '~/entities/series';
-import { Button, Icon } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 import { moveItem } from '../lib/move-item';
 import * as styles from './reorder-series-list.css';
 
@@ -37,36 +38,39 @@ export const ReorderSeriesList = ({
   };
 
   return (
-    <div className={styles.root}>
+    <VStack gap="sm" className={styles.root}>
       <ol className={styles.list} aria-label="글 순서">
         {items.map((item, index) => (
-          <li key={item.id} className={styles.item}>
-            <span className={styles.order}>{index + 1}</span>
-            <span className={styles.title}>{item.title}</span>
-            <span className={styles.moves}>
-              <Button
-                type="button"
-                variant="icon"
-                aria-label={`${item.title} 위로`}
-                disabled={index === 0}
-                onClick={() => move(index, -1)}
-              >
-                <Icon icon="up" />
-              </Button>
-              <Button
-                type="button"
-                variant="icon"
-                aria-label={`${item.title} 아래로`}
-                disabled={index === items.length - 1}
-                onClick={() => move(index, 1)}
-              >
-                <Icon icon="down" />
-              </Button>
-            </span>
+          <li key={item.id}>
+            {index > 0 && <Divider decorative />}
+            <div className={styles.item}>
+              <span className={styles.order}>{index + 1}</span>
+              <span className={styles.title}>{item.title}</span>
+              <span className={styles.moves}>
+                <Button
+                  type="button"
+                  variant="icon"
+                  aria-label={`${item.title} 위로`}
+                  disabled={index === 0}
+                  onClick={() => move(index, -1)}
+                >
+                  <Icon icon="up" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="icon"
+                  aria-label={`${item.title} 아래로`}
+                  disabled={index === items.length - 1}
+                  onClick={() => move(index, 1)}
+                >
+                  <Icon icon="down" />
+                </Button>
+              </span>
+            </div>
           </li>
         ))}
       </ol>
-      <div className={styles.actions}>
+      <HStack gap="sm" align="stretch" justify="end">
         <Button type="button" variant="ghost" onClick={onDone}>
           취소
         </Button>
@@ -77,7 +81,7 @@ export const ReorderSeriesList = ({
         >
           순서 저장
         </Button>
-      </div>
-    </div>
+      </HStack>
+    </VStack>
   );
 };

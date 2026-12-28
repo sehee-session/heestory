@@ -27,7 +27,7 @@ const run = (mode?: string) => {
 };
 
 describe('PATCH /color-mode', () => {
-  it.each(['dark', 'white'])('%s 모드를 쿠키에 저장한다', async (mode) => {
+  it.each(['dark', 'light'])('%s 모드를 쿠키에 저장한다', async (mode) => {
     const result = await toRouteResult(await run(mode));
 
     expect(result).toMatchObject({
@@ -39,6 +39,16 @@ describe('PATCH /color-mode', () => {
     expect(await colorModeCookie.parse(setCookie.split(';')[0])).toBe(mode);
     expect(setCookie).toMatch(/HttpOnly/i);
     expect(setCookie).toMatch(/SameSite=Lax/i);
+  });
+
+  it('system이면 저장한 쿠키를 만료시킨다', async () => {
+    const result = await toRouteResult(await run('system'));
+
+    expect(result).toMatchObject({
+      status: 200,
+      body: { success: true, mode: 'system' },
+    });
+    expect(result.headers.get('Set-Cookie')).toMatch(/Max-Age=0/i);
   });
 
   it.each([undefined, 'blue', ''])(

@@ -55,13 +55,13 @@
   - X `import { StoryCard } from '~/entities/story/ui/story-card';`
   - 예외: `pages`는 맨 위 레이어라 아무도 import하지 않으므로 슬라이스에 `index.ts`를 두지 않는다. `routes.ts`가 슬라이스 안 라우트 파일 경로(`pages/story/ui/story.tsx`)를 직접 가리킨다.
 - **`shared`는 세그먼트 배럴(`~/shared/{세그먼트}`)로만 import한다.** `shared`는 슬라이스 없이 세그먼트(`ui`, `lib`, `api`, `constants`, `hooks`, `provider`, `styles`)로 나뉘므로, 세그먼트의 `index.ts`가 public API다. 파일 경로까지 적지 않는다.
-  - O `import { toast } from '~/shared/lib';`
-  - X `import { toast } from '~/shared/lib/toast';`
+  - O `import { formatDate } from '~/shared/lib';`
+  - X `import { formatDate } from '~/shared/lib/format-date';`
   - 예외: 테스트의 `vi.mock`과 그 mock을 꺼내 쓰는 import는 파일 경로를 쓴다 (`vi.mock('~/shared/api/fetcher')`). 배럴 경로로 mock하면 배럴의 다른 export까지 전부 가짜가 된다. `~/shared/config/test-utils`도 배럴이 없어 파일 경로로 쓴다.
-  - `shared` 안의 파일끼리는 상대 경로(`../lib/toast`)를 써도 된다.
+  - `shared` 안의 파일끼리는 상대 경로(`../lib/extract-headings`)를 써도 된다.
 - **한 파일에서 같은 모듈은 import 한 줄로 합친다.** import 경로를 바꾸고 나면 같은 배럴을 가져오는 줄이 두 개가 되지 않았는지 확인한다.
-  - O `import { createPageMeta, toast } from '~/shared/lib';`
-  - X `import { createPageMeta } from '~/shared/lib';` + `import { toast } from '~/shared/lib';`
+  - O `import { createPageMeta, formatDate } from '~/shared/lib';`
+  - X `import { createPageMeta } from '~/shared/lib';` + `import { formatDate } from '~/shared/lib';`
 - **요청만 보내는 얇은 훅은 `entities/{도메인}/api`에 둔다.** `useMutation`에 `fetcher` 호출 하나뿐인 훅이 대상이다. features에는 그 훅을 쓰는 UI, 폼 훅(검증·토스트·이동·캐시 처리), 요청 앞뒤 가공 로직만 둔다. 요청 전에 이미지 변환 같은 가공이 끼면 features에 둘 수 있다.
   - O `entities/series/api/use-delete-series.ts`를 `features/delete-series/ui`에서 `import { useDeleteSeries } from '~/entities/series';`로 쓴다.
   - X `features/delete-series/api/use-delete-series.ts`에 요청 훅만 둔다.
@@ -69,6 +69,13 @@
 - FSD 레이어 안에는 서버 전용 코드(repository, GraphQL 쿼리 등)를 두지 않는다. `src/server`에 둔다.
 - 세그먼트 구성은 기존 슬라이스를 따른다: `ui`, `model`, `api`, `lib`, `constants`.
 - 파일명은 kebab-case를 쓴다 (`story-card.tsx`, `story-card.css.ts`).
+
+## 디자인 시스템
+
+버튼, 입력, 셀렉트, 탭, 카드, 토스트, 확인 창 같은 공용 UI는 `@sehee-design/react`를 쓴다. `shared/ui`에는 디자인 시스템에 없는 것(헤더, 마크다운, 상태 표시 등 앱 전용 조합)만 둔다.
+
+- 버튼 모양의 링크는 `<Link className={buttonClassName({ variant: 'icon' })}>`로 만든다.
+- `src/root.tsx`의 `import './shared/styles';`는 첫 줄에 둔다. 라이브러리 CSS가 앱 CSS보다 먼저 불려야 앱의 덮어쓰기가 적용된다.
 
 ## 코드 스타일
 

@@ -1,3 +1,10 @@
+import {
+  Button,
+  Input,
+  VisuallyHidden,
+  HStack,
+  VStack,
+} from '@sehee-design/react';
 import { useIsMutating } from '@tanstack/react-query';
 import React from 'react';
 import {
@@ -10,7 +17,6 @@ import {
   ThumbnailPicker,
   UPLOAD_IMAGE_MUTATION_KEY,
 } from '~/features/upload-image';
-import { Button, Input, VisuallyHidden } from '~/shared/ui';
 import * as styles from './series-form.css';
 
 type SeriesFormProps = {
@@ -47,7 +53,7 @@ export const SeriesForm = ({
           />
         )}
       </form.Field>
-      <div className={styles.fields}>
+      <VStack gap="sm">
         <form.Field
           name="title"
           validators={{
@@ -62,6 +68,7 @@ export const SeriesForm = ({
               <label htmlFor={titleId}>
                 <VisuallyHidden>시리즈 제목</VisuallyHidden>
                 <Input
+                  variant="underline"
                   placeholder="시리즈 제목"
                   id={titleId}
                   name={field.name}
@@ -80,7 +87,7 @@ export const SeriesForm = ({
             </>
           )}
         </form.Field>
-        <div className={styles.actions}>
+        <HStack gap="sm" align="stretch" justify="end">
           {onCancel && (
             <Button type="button" variant="ghost" onClick={onCancel}>
               취소
@@ -89,8 +96,8 @@ export const SeriesForm = ({
           <Button type="submit" disabled={pending || isUploading}>
             {submitLabel}
           </Button>
-        </div>
-      </div>
+        </HStack>
+      </VStack>
     </form>
   );
 };

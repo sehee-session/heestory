@@ -1,8 +1,7 @@
+import { Input, VisuallyHidden, VStack } from '@sehee-design/react';
 import type React from 'react';
 import { USER_INTRO_MAX_LENGTH } from '~/entities/user';
-import { Input, VisuallyHidden } from '~/shared/ui';
 import type { UserIntroFormApi } from '../model/user-intro-form';
-import * as styles from './edit-user-intro-form.css';
 
 export const EditUserIntroForm = ({
   form,
@@ -11,12 +10,13 @@ export const EditUserIntroForm = ({
   form: UserIntroFormApi;
 } & React.FormHTMLAttributes<HTMLFormElement>) => {
   return (
-    <form {...props} className={styles.form}>
+    <VStack as="form" {...props}>
       <form.Field name="intro">
         {(field) => (
           <label htmlFor={field.name}>
             <VisuallyHidden>자기소개</VisuallyHidden>
             <Input
+              variant="underline"
               placeholder="자기소개를 입력해 주세요"
               id={field.name}
               name={field.name}
@@ -28,6 +28,6 @@ export const EditUserIntroForm = ({
           </label>
         )}
       </form.Field>
-    </form>
+    </VStack>
   );
 };

@@ -1,4 +1,6 @@
-import { Button, Header } from '~/shared/ui';
+import { Link } from 'react-router';
+import { buttonClassName, HStack, VStack } from '@sehee-design/react';
+import { Header } from '~/shared/ui';
 import * as styles from './status-page.css';
 
 type ErrorPageProps = {
@@ -17,22 +19,30 @@ export const StatusUI = ({
   <div className={styles.root}>
     <Header text={code} />
 
-    <main className={styles.content}>
-      <section className={styles.message}>
+    <VStack as="main" gap="md" className={styles.content}>
+      <VStack as="section" gap="md" className={styles.message}>
         <span className={styles.code}>{code}</span>
         <h1 className={styles.heading}>{title}</h1>
         <p className={styles.description}>{description}</p>
 
-        <div className={styles.actions}>
-          <Button to="/">홈으로</Button>
+        <HStack justify="center" wrap>
+          <Link to="/" className={buttonClassName()}>
+            홈으로
+          </Link>
           {actions}
-        </div>
-      </section>
-    </main>
+        </HStack>
+      </VStack>
+    </VStack>
 
-    <footer className={styles.footer}>
+    <HStack
+      as="footer"
+      gap="sm"
+      align="stretch"
+      justify="between"
+      className={styles.footer}
+    >
       <span>{code.replaceAll(' ', '_').toUpperCase()}</span>
       <span>KEEP BUILDING. KEEP SHARING.</span>
-    </footer>
+    </HStack>
   </div>
 );

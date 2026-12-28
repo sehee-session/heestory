@@ -1,3 +1,4 @@
+import { Typography, HStack } from '@sehee-design/react';
 import { type Story, StorySeriesNav, StoryThumbnail } from '~/entities/story';
 import { DeleteStoryButton } from '~/features/delete-story';
 import { EditStoryButton } from '~/features/edit-story';
@@ -24,15 +25,15 @@ export const StoryDetail = ({
   return (
     <div className={styles.root}>
       <StoryThumbnail thumbnailUrl={thumbnailUrl ?? ''} />
-      <div className={styles.header}>
-        <h1>{title}</h1>
+      <HStack gap="sm" align="start" justify="between">
+        <Typography variant="h1">{title}</Typography>
         {isOwner && id && (
-          <div className={styles.actions}>
+          <HStack gap="sm">
             <EditStoryButton id={id} />
             <DeleteStoryButton id={id} />
-          </div>
+          </HStack>
         )}
-      </div>
+      </HStack>
       <time dateTime={createdAt?.toISOString()} className={styles.date}>
         {formatDate(createdAt)}
       </time>

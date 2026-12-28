@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { SeriesCard } from './series-card';
+import * as styles from './series-card.css';
 
 const getImage = () => screen.getByRole<HTMLImageElement>('presentation');
 
@@ -51,5 +52,17 @@ describe('SeriesCard', () => {
     );
 
     expect(screen.getByRole('button', { name: '수정' })).toBeInTheDocument();
+  });
+
+  it('children 영역은 버튼 줄의 작은 글자 스타일을 덮어쓴다', () => {
+    render(
+      <SeriesCard title="회고록" thumbnailUrl={null} storyCount={0}>
+        <span>순서 목록</span>
+      </SeriesCard>,
+    );
+
+    expect(screen.getByText('순서 목록').parentElement).toHaveClass(
+      styles.actions,
+    );
   });
 });

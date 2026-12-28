@@ -2,15 +2,19 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toast } from '../lib/toast';
+import { Icon, type IconName, toast } from '@sehee-design/react';
 import { MarkdownViewer } from './md-viewer';
 import * as styles from './md-viewer.css';
 
-vi.mock('../lib/toast', () => ({
+vi.mock('@sehee-design/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@sehee-design/react')>()),
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 const writeText = vi.fn<(text: string) => Promise<void>>();
+
+const glyphOf = (icon: IconName) =>
+  render(<Icon icon={icon} />).container.querySelector('svg')!.innerHTML;
 
 describe('MarkdownViewer', () => {
   beforeEach(() => {
@@ -120,7 +124,7 @@ describe('MarkdownViewer', () => {
     render(<MarkdownViewer content={'```js\nconst a = 1;\n```'} />);
 
     const button = screen.getByRole('button');
-    expect(button.querySelector('svg')).toHaveClass('lucide-clipboard');
+    expect(button.querySelector('svg')?.innerHTML).toBe(glyphOf('copy'));
 
     button.click();
 
@@ -128,7 +132,7 @@ describe('MarkdownViewer', () => {
       expect(toast.success).toHaveBeenCalledWith('성공적으로 복사되었습니다.'),
     );
     expect(writeText).toHaveBeenCalledWith('const a = 1;\n');
-    expect(button.querySelector('svg')).toHaveClass('lucide-clipboard-check');
+    expect(button.querySelector('svg')?.innerHTML).toBe(glyphOf('copySuccess'));
   });
 
   it('복사에 실패하면 에러 토스트를 띄운다', async () => {
@@ -141,6 +145,6 @@ describe('MarkdownViewer', () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('복사에 실패했습니다.'),
     );
-    expect(button.querySelector('svg')).toHaveClass('lucide-clipboard');
+    expect(button.querySelector('svg')?.innerHTML).toBe(glyphOf('copy'));
   });
 });

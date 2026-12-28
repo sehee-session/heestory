@@ -6,7 +6,7 @@ import {
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { ApiError } from '../api/api-error';
 import { COMMON_ERROR, PATHS } from '../constants';
-import { toast } from '../lib/toast';
+import { toast } from '@sehee-design/react';
 
 declare module '@tanstack/react-query' {
   interface Register {

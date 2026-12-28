@@ -11,18 +11,12 @@ export const root = style({
 
 export const content = style({
   width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.md,
   flex: 1,
   padding: vars.spacing.md,
 });
 
 export const message = style({
   textAlign: 'center',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.md,
 });
 
 export const code = style({
@@ -49,18 +43,7 @@ export const description = style({
   lineHeight: 1.7,
 });
 
-export const actions = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexWrap: 'wrap',
-  gap: vars.spacing.md,
-});
-
 export const footer = style({
-  display: 'flex',
-  justifyContent: 'space-between',
-  gap: vars.spacing.sm,
   padding: vars.spacing.md,
   borderTop: `1px solid ${vars.color.border}`,
   color: vars.color.textDim,

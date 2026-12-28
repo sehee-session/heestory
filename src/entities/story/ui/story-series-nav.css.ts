@@ -18,9 +18,6 @@ const box = style({
 });
 
 export const root = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.sm,
   marginTop: vars.spacing.xl,
 });
 

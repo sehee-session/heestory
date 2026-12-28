@@ -1,3 +1,10 @@
+import {
+  Input,
+  Textarea,
+  VisuallyHidden,
+  HStack,
+  VStack,
+} from '@sehee-design/react';
 import React from 'react';
 import { type Series, SeriesSelect } from '~/entities/series';
 import { STORY_TITLE_MAX_LENGTH, type StoryFormApi } from '~/entities/story';
@@ -7,7 +14,7 @@ import {
   useImageInsert,
 } from '~/features/upload-image';
 import { handleMarkdownEnter, handleMarkdownWrap } from '~/shared/lib';
-import { Input, MarkdownHelper, Textarea, VisuallyHidden } from '~/shared/ui';
+import { MarkdownHelper } from '~/shared/ui';
 import * as styles from './story-editor.css';
 
 type StoryEditorProps = {
@@ -26,7 +33,12 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
   });
 
   return (
-    <form className={styles.form} onSubmit={preventNativeSubmit}>
+    <VStack
+      as="form"
+      gap="md"
+      className={styles.form}
+      onSubmit={preventNativeSubmit}
+    >
       <form.Field name="thumbnailUrl">
         {(field) => (
           <ThumbnailPicker
@@ -40,6 +52,9 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
           <label htmlFor={field.name}>
             <VisuallyHidden>제목</VisuallyHidden>
             <Input
+              variant="underline"
+              size="lg"
+              className={styles.title}
               placeholder="제목"
               id={field.name}
               name={field.name}
@@ -63,16 +78,20 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
       <form.Field name="content">
         {(field) => (
           <div>
-            <div className={styles.toolbar}>
+            <HStack align="start">
               <div className={styles.helper}>
                 <MarkdownHelper
                   textareaRef={ref}
                   onChangeTextarea={field.handleChange}
                 />
               </div>
-              <ImageButton onSelect={(file) => insertImages([file])} />
-            </div>
+              <div className={styles.image}>
+                <ImageButton onSelect={(file) => insertImages([file])} />
+              </div>
+            </HStack>
             <Textarea
+              variant="underline"
+              size="lg"
               ref={ref}
               rows={15}
               placeholder="이야기를 들려주세요"
@@ -91,6 +110,6 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
           </div>
         )}
       </form.Field>
-    </form>
+    </VStack>
   );
 };

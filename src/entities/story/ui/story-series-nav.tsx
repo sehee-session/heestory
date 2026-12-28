@@ -1,6 +1,7 @@
+import { VisuallyHidden, VStack } from '@sehee-design/react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
-import { Icon, VisuallyHidden } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 import type { StorySeries } from '../model/entity';
 import * as styles from './story-series-nav.css';
 
@@ -14,7 +15,7 @@ export const StorySeriesNav = ({
   next,
 }: StorySeries) => {
   return (
-    <nav aria-label="시리즈" className={styles.root}>
+    <VStack as="nav" gap="sm" aria-label="시리즈" className={styles.root}>
       <Link to={PATHS.SERIES.DETAIL(id)} className={styles.series}>
         <img
           className={styles.thumbnail}
@@ -69,6 +70,6 @@ export const StorySeriesNav = ({
           )}
         </div>
       )}
-    </nav>
+    </VStack>
   );
 };

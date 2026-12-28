@@ -129,4 +129,16 @@ describe('ReorderSeriesList', () => {
     expect(onDone).toHaveBeenCalledOnce();
     expect(fetcher.patch).not.toHaveBeenCalled();
   });
+
+  it('구분선은 글 사이에만 넣는다', async () => {
+    renderList();
+
+    const list = await screen.findByRole('list', { name: '글 순서' });
+    const [first, second, third] = within(list).getAllByRole('listitem');
+
+    expect(list.querySelectorAll('hr')).toHaveLength(2);
+    expect(first.querySelector('hr')).toBeNull();
+    expect(second.querySelector('hr')).not.toBeNull();
+    expect(third.querySelector('hr')).not.toBeNull();
+  });
 });

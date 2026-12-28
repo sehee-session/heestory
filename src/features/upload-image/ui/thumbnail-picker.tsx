@@ -1,6 +1,7 @@
+import { Button, Spinner, HStack, VStack } from '@sehee-design/react';
 import React from 'react';
 import { IMAGE_UPLOAD } from '~/shared/constants';
-import { Button, Icon, Spinner } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 import { useUploadImage } from '../api/use-upload-image';
 import * as styles from './thumbnail-picker.css';
 
@@ -40,7 +41,7 @@ export const ThumbnailPicker = ({
   };
 
   return (
-    <div className={styles.picker}>
+    <VStack gap="sm">
       <input
         ref={inputRef}
         className={styles.input}
@@ -52,13 +53,13 @@ export const ThumbnailPicker = ({
       />
       {mutation.isPending ? (
         <div className={styles.uploading}>
-          <Spinner size="md" />
+          <Spinner size="md" className={styles.spinner} />
           <span>업로드 중...</span>
         </div>
       ) : value ? (
         <>
           <img className={styles.image} src={value} alt={`${label} 미리보기`} />
-          <div className={styles.actions}>
+          <HStack gap="sm" align="stretch">
             <Button type="button" variant="ghost" onClick={openFileDialog}>
               바꾸기
             </Button>
@@ -69,7 +70,7 @@ export const ThumbnailPicker = ({
             >
               지우기
             </Button>
-          </div>
+          </HStack>
         </>
       ) : (
         <button type="button" className={styles.empty} onClick={openFileDialog}>
@@ -77,6 +78,6 @@ export const ThumbnailPicker = ({
           {label} 추가
         </button>
       )}
-    </div>
+    </VStack>
   );
 };

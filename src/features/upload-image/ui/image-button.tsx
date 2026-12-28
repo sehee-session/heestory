@@ -1,6 +1,7 @@
+import { Button } from '@sehee-design/react';
 import React from 'react';
 import { IMAGE_UPLOAD } from '~/shared/constants';
-import { Button, Icon } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 import * as styles from './image-button.css';
 
 const ACCEPT = Object.keys(IMAGE_UPLOAD.TYPES).join(',');

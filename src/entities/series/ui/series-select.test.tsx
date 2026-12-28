@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { VisuallyHidden } from '~/shared/ui';
+import { VisuallyHidden } from '@sehee-design/react';
 import { SeriesSelect } from './series-select';
 
 const series = [
@@ -49,7 +49,7 @@ describe('SeriesSelect', () => {
     const hiddenClass = screen.getByText('기준').className;
 
     const label = screen.getByText('시리즈');
-    expect(label).toHaveClass(hiddenClass);
+    expect(label.parentElement).toHaveClass(hiddenClass);
     expect(trigger()).toHaveAttribute('aria-labelledby', label.id);
   });
 

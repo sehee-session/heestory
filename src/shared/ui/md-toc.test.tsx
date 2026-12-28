@@ -12,7 +12,6 @@ const placeHeadings = (tops: Record<string, number>) => {
     if (!element) {
       element = document.createElement('h2');
       element.id = id;
-      // worker-configuration.d.ts의 Element.append 타입과 충돌해서 appendChild를 쓴다
       document.body.appendChild(element);
     }
 
@@ -48,11 +47,8 @@ describe('MarkdownToc', () => {
       '#setup',
       '#detail',
     ]);
-    expect(links.map((link) => link.style.paddingLeft)).toEqual([
-      '0px',
-      '12px',
-      '24px',
-    ]);
+    const [first, second, third] = links.map((link) => link.className);
+    expect(new Set([first, second, third]).size).toBe(3);
   });
 
   it('처음에는 첫 heading이 활성화된다', () => {
@@ -69,10 +65,17 @@ describe('MarkdownToc', () => {
 
     placeHeadings({ intro: -600, setup: -300, detail: 30 });
     act(() => {
-      fireEvent.scroll(window);
+      fireEvent.scroll(document);
     });
 
     expect(current()).toHaveTextContent('Detail');
+  });
+
+  it('고정 헤더 아래에 막 도착한 heading을 활성화한다', () => {
+    placeHeadings({ intro: -300, setup: 80, detail: 500 });
+    render(<MarkdownToc content={content} />);
+
+    expect(current()).toHaveTextContent('Setup');
   });
 
   it('링크를 누르면 해당 heading을 활성화한다', () => {
