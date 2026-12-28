@@ -35,6 +35,10 @@ const placeholder = style({
 
 export const uploading = placeholder;
 
+export const spinner = style({
+  color: vars.color.accent,
+});
+
 export const empty = style([
   placeholder,
   {

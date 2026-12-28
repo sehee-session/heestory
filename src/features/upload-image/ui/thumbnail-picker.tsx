@@ -53,7 +53,7 @@ export const ThumbnailPicker = ({
       />
       {mutation.isPending ? (
         <div className={styles.uploading}>
-          <Spinner size="md" />
+          <Spinner size="md" className={styles.spinner} />
           <span>업로드 중...</span>
         </div>
       ) : value ? (

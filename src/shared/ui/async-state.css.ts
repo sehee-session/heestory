@@ -1,5 +1,8 @@
 import { style } from '@vanilla-extract/css';
+import { vars } from '../styles';
 
 export const spinner = style({
-  alignSelf: 'center',
+  display: 'flex',
+  marginInline: 'auto',
+  color: vars.color.accent,
 });
