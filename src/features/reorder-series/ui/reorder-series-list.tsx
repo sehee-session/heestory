@@ -1,4 +1,4 @@
-import { Button, Divider } from '@sehee-design/react';
+import { Button, Divider, HStack } from '@sehee-design/react';
 import React from 'react';
 import { useRevalidator } from 'react-router';
 import { type SeriesStory, useReorderSeries } from '~/entities/series';
@@ -70,7 +70,7 @@ export const ReorderSeriesList = ({
           </li>
         ))}
       </ol>
-      <div className={styles.actions}>
+      <HStack gap="sm" align="stretch" justify="end">
         <Button type="button" variant="ghost" onClick={onDone}>
           취소
         </Button>
@@ -81,7 +81,7 @@ export const ReorderSeriesList = ({
         >
           순서 저장
         </Button>
-      </div>
+      </HStack>
     </div>
   );
 };

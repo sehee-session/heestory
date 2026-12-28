@@ -14,20 +14,8 @@ export const form = style({
   },
 });
 
-export const fields = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.sm,
-});
-
 export const error = style({
   margin: 0,
   color: vars.color.error,
   fontSize: vars.fontSize.sm,
-});
-
-export const actions = style({
-  display: 'flex',
-  gap: vars.spacing.sm,
-  justifyContent: 'flex-end',
 });

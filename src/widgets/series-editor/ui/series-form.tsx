@@ -1,4 +1,10 @@
-import { Button, Input, VisuallyHidden } from '@sehee-design/react';
+import {
+  Button,
+  Input,
+  VisuallyHidden,
+  HStack,
+  VStack,
+} from '@sehee-design/react';
 import { useIsMutating } from '@tanstack/react-query';
 import React from 'react';
 import {
@@ -47,7 +53,7 @@ export const SeriesForm = ({
           />
         )}
       </form.Field>
-      <div className={styles.fields}>
+      <VStack gap="sm">
         <form.Field
           name="title"
           validators={{
@@ -81,7 +87,7 @@ export const SeriesForm = ({
             </>
           )}
         </form.Field>
-        <div className={styles.actions}>
+        <HStack gap="sm" align="stretch" justify="end">
           {onCancel && (
             <Button type="button" variant="ghost" onClick={onCancel}>
               취소
@@ -90,8 +96,8 @@ export const SeriesForm = ({
           <Button type="submit" disabled={pending || isUploading}>
             {submitLabel}
           </Button>
-        </div>
-      </div>
+        </HStack>
+      </VStack>
     </form>
   );
 };

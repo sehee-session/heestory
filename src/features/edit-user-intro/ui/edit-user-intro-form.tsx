@@ -1,8 +1,7 @@
-import { Input, VisuallyHidden } from '@sehee-design/react';
+import { Input, VisuallyHidden, VStack } from '@sehee-design/react';
 import type React from 'react';
 import { USER_INTRO_MAX_LENGTH } from '~/entities/user';
 import type { UserIntroFormApi } from '../model/user-intro-form';
-import * as styles from './edit-user-intro-form.css';
 
 export const EditUserIntroForm = ({
   form,
@@ -11,7 +10,7 @@ export const EditUserIntroForm = ({
   form: UserIntroFormApi;
 } & React.FormHTMLAttributes<HTMLFormElement>) => {
   return (
-    <form {...props} className={styles.form}>
+    <VStack as="form" {...props}>
       <form.Field name="intro">
         {(field) => (
           <label htmlFor={field.name}>
@@ -29,6 +28,6 @@ export const EditUserIntroForm = ({
           </label>
         )}
       </form.Field>
-    </form>
+    </VStack>
   );
 };

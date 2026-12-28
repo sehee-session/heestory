@@ -1,4 +1,4 @@
-import { Button, Spinner } from '@sehee-design/react';
+import { Button, Spinner, HStack, VStack } from '@sehee-design/react';
 import React from 'react';
 import { IMAGE_UPLOAD } from '~/shared/constants';
 import { Icon } from '~/shared/ui';
@@ -41,7 +41,7 @@ export const ThumbnailPicker = ({
   };
 
   return (
-    <div className={styles.picker}>
+    <VStack gap="sm">
       <input
         ref={inputRef}
         className={styles.input}
@@ -59,7 +59,7 @@ export const ThumbnailPicker = ({
       ) : value ? (
         <>
           <img className={styles.image} src={value} alt={`${label} 미리보기`} />
-          <div className={styles.actions}>
+          <HStack gap="sm" align="stretch">
             <Button type="button" variant="ghost" onClick={openFileDialog}>
               바꾸기
             </Button>
@@ -70,7 +70,7 @@ export const ThumbnailPicker = ({
             >
               지우기
             </Button>
-          </div>
+          </HStack>
         </>
       ) : (
         <button type="button" className={styles.empty} onClick={openFileDialog}>
@@ -78,6 +78,6 @@ export const ThumbnailPicker = ({
           {label} 추가
         </button>
       )}
-    </div>
+    </VStack>
   );
 };

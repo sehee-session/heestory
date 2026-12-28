@@ -1,4 +1,4 @@
-import { Input, Textarea, VisuallyHidden } from '@sehee-design/react';
+import { Input, Textarea, VisuallyHidden, HStack } from '@sehee-design/react';
 import React from 'react';
 import { type Series, SeriesSelect } from '~/entities/series';
 import { STORY_TITLE_MAX_LENGTH, type StoryFormApi } from '~/entities/story';
@@ -67,7 +67,7 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
       <form.Field name="content">
         {(field) => (
           <div>
-            <div className={styles.toolbar}>
+            <HStack>
               <div className={styles.helper}>
                 <MarkdownHelper
                   textareaRef={ref}
@@ -75,7 +75,7 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
                 />
               </div>
               <ImageButton onSelect={(file) => insertImages([file])} />
-            </div>
+            </HStack>
             <Textarea
               variant="underline"
               size="lg"

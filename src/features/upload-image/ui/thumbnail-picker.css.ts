@@ -1,12 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '~/shared/styles';
 
-export const picker = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.sm,
-});
-
 export const input = style({
   position: 'absolute',
   width: 1,
@@ -61,9 +55,4 @@ export const image = style({
   aspectRatio: '16 / 9',
   objectFit: 'cover',
   borderRadius: vars.radius.md,
-});
-
-export const actions = style({
-  display: 'flex',
-  gap: vars.spacing.sm,
 });

@@ -38,9 +38,3 @@ export const title = style({
 export const moves = style({
   display: 'flex',
 });
-
-export const actions = style({
-  display: 'flex',
-  gap: vars.spacing.sm,
-  justifyContent: 'flex-end',
-});

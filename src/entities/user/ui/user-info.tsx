@@ -1,4 +1,4 @@
-import { Avatar } from '@sehee-design/react';
+import { Avatar, HStack } from '@sehee-design/react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
 import type { User } from '../model/entity';
@@ -30,6 +30,10 @@ export const UserInfo = ({
       </h2>
       <p className={styles.intro}>{intro || '자기소개가 없습니다.'}</p>
     </div>
-    {actions && <div className={styles.actions}>{actions}</div>}
+    {actions && (
+      <HStack gap="sm" align="stretch">
+        {actions}
+      </HStack>
+    )}
   </section>
 );

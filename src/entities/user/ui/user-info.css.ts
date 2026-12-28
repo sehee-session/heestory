@@ -40,9 +40,3 @@ export const intro = style({
   color: vars.color.textDim,
   lineHeight: 1.5,
 });
-
-export const actions = style({
-  display: 'flex',
-  gap: vars.spacing.sm,
-  flexDirection: 'row',
-});

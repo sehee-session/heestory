@@ -8,12 +8,6 @@ export const form = style({
   gap: vars.spacing.md,
 });
 
-export const toolbar = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: vars.spacing.md,
-});
-
 export const helper = style({
   flex: 1,
   minWidth: 0,

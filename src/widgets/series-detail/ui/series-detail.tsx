@@ -4,6 +4,7 @@ import {
   Typography,
   VStack,
   buttonClassName,
+  HStack,
 } from '@sehee-design/react';
 import { Link } from 'react-router';
 import type { SeriesDetail as SeriesDetailData } from '~/entities/series';
@@ -61,7 +62,7 @@ export const SeriesDetail = ({
             event.currentTarget.src = '/no-image.png';
           }}
         />
-        <div className={styles.titleRow}>
+        <HStack gap="sm" align="start" justify="between">
           <Typography variant="h1">{series.title}</Typography>
           {canManage && series.author && (
             <Link
@@ -72,8 +73,8 @@ export const SeriesDetail = ({
               <Icon icon="series" size={16} />
             </Link>
           )}
-        </div>
-        <div className={styles.info}>
+        </HStack>
+        <HStack gap="sm">
           {series.author && <UserAuthor {...series.author} />}
           <span className={styles.count}>글 {series.stories.length}개</span>
           {series.stories.length > 1 && (
@@ -86,7 +87,7 @@ export const SeriesDetail = ({
               <Icon icon="sort" size={16} /> {label}
             </Button>
           )}
-        </div>
+        </HStack>
       </header>
       {series.stories.length === 0 ? (
         <Feedback

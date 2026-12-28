@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { buttonClassName } from '@sehee-design/react';
+import { buttonClassName, HStack } from '@sehee-design/react';
 import { Header } from '~/shared/ui';
 import * as styles from './status-page.css';
 
@@ -25,12 +25,12 @@ export const StatusUI = ({
         <h1 className={styles.heading}>{title}</h1>
         <p className={styles.description}>{description}</p>
 
-        <div className={styles.actions}>
+        <HStack justify="center" wrap>
           <Link to="/" className={buttonClassName()}>
             홈으로
           </Link>
           {actions}
-        </div>
+        </HStack>
       </section>
     </main>
 

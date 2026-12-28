@@ -21,19 +21,6 @@ export const thumbnail = style({
   objectFit: 'cover',
 });
 
-export const titleRow = style({
-  display: 'flex',
-  alignItems: 'start',
-  justifyContent: 'space-between',
-  gap: vars.spacing.sm,
-});
-
-export const info = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: vars.spacing.sm,
-});
-
 export const order = style({
   marginLeft: 'auto',
   fontSize: vars.fontSize.sm,
