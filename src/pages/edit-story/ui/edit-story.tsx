@@ -1,3 +1,4 @@
+import { Button, VisuallyHidden } from '@sehee-design/react';
 import { createPageMeta, isUuid } from '~/shared/lib';
 import { useIsMutating } from '@tanstack/react-query';
 import { data, useLoaderData } from 'react-router';
@@ -10,13 +11,7 @@ import { getOwnedStory } from '~/server/story/service.server';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { useToggle } from '~/shared/hooks';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import {
-  Button,
-  Icon,
-  LeaveConfirm,
-  VisuallyHidden,
-  Header,
-} from '~/shared/ui';
+import { Icon, LeaveConfirm, Header } from '~/shared/ui';
 import { StoryDetail } from '~/widgets/story-detail';
 import { StoryEditor } from '~/widgets/story-editor';
 import type { Route } from './+types/edit-story';

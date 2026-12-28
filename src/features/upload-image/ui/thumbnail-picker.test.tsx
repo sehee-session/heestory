@@ -113,9 +113,7 @@ describe('ThumbnailPicker', () => {
     await user.upload(getFileInput(), png());
 
     expect(await screen.findByText('업로드 중...')).toBeInTheDocument();
-    expect(
-      screen.getByRole('status', { name: '불러오는 중' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('불러오는 중');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
 
     resolve({ url: UPLOADED_URL });

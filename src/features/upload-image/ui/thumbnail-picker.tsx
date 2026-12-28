@@ -1,6 +1,7 @@
+import { Button, Spinner } from '@sehee-design/react';
 import React from 'react';
 import { IMAGE_UPLOAD } from '~/shared/constants';
-import { Button, Icon, Spinner } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 import { useUploadImage } from '../api/use-upload-image';
 import * as styles from './thumbnail-picker.css';
 

@@ -18,3 +18,7 @@ export const helper = style({
   flex: 1,
   minWidth: 0,
 });
+
+export const title = style({
+  fontSize: vars.fontSize['2xl'],
+});
