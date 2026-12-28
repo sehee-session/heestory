@@ -27,7 +27,7 @@ const run = (mode?: string) => {
 };
 
 describe('PATCH /color-mode', () => {
-  it.each(['dark', 'white'])('%s 모드를 쿠키에 저장한다', async (mode) => {
+  it.each(['dark', 'light'])('%s 모드를 쿠키에 저장한다', async (mode) => {
     const result = await toRouteResult(await run(mode));
 
     expect(result).toMatchObject({

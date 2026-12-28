@@ -23,9 +23,9 @@ const getServerSystemDark = () => false;
 
 const applyColorMode = (mode: ColorMode | null) => {
   if (mode) {
-    document.documentElement.dataset.mode = mode;
+    document.documentElement.dataset.theme = mode;
   } else {
-    delete document.documentElement.dataset.mode;
+    delete document.documentElement.dataset.theme;
   }
 };
 
@@ -39,7 +39,7 @@ export const useColorMode = () => {
     getSystemDark,
     getServerSystemDark,
   );
-  const mode: ColorMode = savedMode ?? (isSystemDark ? 'dark' : 'white');
+  const mode: ColorMode = savedMode ?? (isSystemDark ? 'dark' : 'light');
   const fetcher = useFetcher<ColorModeActionData>();
 
   const previousModeRef = React.useRef<ColorMode | null | undefined>(undefined);
@@ -69,7 +69,7 @@ export const useColorMode = () => {
   const toggle = () => {
     if (fetcher.state !== 'idle') return;
 
-    const nextMode: ColorMode = mode === 'dark' ? 'white' : 'dark';
+    const nextMode: ColorMode = mode === 'dark' ? 'light' : 'dark';
 
     previousModeRef.current = savedMode;
     wasSubmittingRef.current = false;

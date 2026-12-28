@@ -9,7 +9,7 @@ export const action = methodHandlers({
     const formData = await request.formData();
     const mode = formData.get('mode');
 
-    if (mode !== 'dark' && mode !== 'white') {
+    if (mode !== 'dark' && mode !== 'light') {
       return errorResponse(ACTION_ERROR.COLOR_MODE);
     }
 

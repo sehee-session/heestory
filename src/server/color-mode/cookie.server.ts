@@ -13,5 +13,7 @@ export const getColorMode = async (
 ): Promise<ColorMode | null> => {
   const cookie = await colorModeCookie.parse(request.headers.get('Cookie'));
 
-  return cookie === 'dark' || cookie === 'white' ? cookie : null;
+  if (cookie === 'white') return 'light';
+
+  return cookie === 'dark' || cookie === 'light' ? cookie : null;
 };

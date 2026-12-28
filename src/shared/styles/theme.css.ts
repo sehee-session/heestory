@@ -1,10 +1,11 @@
+import { vars as seheeVars } from '@sehee-design/react';
 import {
   assignVars,
   createGlobalTheme,
   createThemeContract,
   globalStyle,
 } from '@vanilla-extract/css';
-import { color, darkColor, shadow } from './color';
+import { darkSyntaxColor, shadow, syntaxColor } from './color';
 import { fontSize, fontWeight, radius, size, spacing } from './size';
 
 export const vars = createThemeContract({
@@ -53,8 +54,20 @@ export const vars = createThemeContract({
   shadow: { sm: null, md: null, lg: null },
 });
 
+const themeColor = {
+  white: seheeVars.color.onAccent,
+  bg: seheeVars.color.bg,
+  surface: seheeVars.color.surface,
+  border: seheeVars.color.border,
+  text: seheeVars.color.text,
+  textDim: seheeVars.color.textDim,
+  accent: seheeVars.color.accent,
+  success: seheeVars.color.success,
+  error: seheeVars.color.danger,
+};
+
 createGlobalTheme(':root', vars, {
-  color,
+  color: { ...themeColor, ...syntaxColor },
   radius,
   size,
   spacing,
@@ -63,16 +76,23 @@ createGlobalTheme(':root', vars, {
   shadow,
 });
 
-globalStyle('[data-mode="dark"]', {
-  colorScheme: 'dark',
-  vars: assignVars(vars.color, darkColor),
-});
+const darkSyntax = assignVars(
+  {
+    syntaxComment: vars.color.syntaxComment,
+    syntaxKeyword: vars.color.syntaxKeyword,
+    syntaxString: vars.color.syntaxString,
+    syntaxConstant: vars.color.syntaxConstant,
+    syntaxFunction: vars.color.syntaxFunction,
+    syntaxType: vars.color.syntaxType,
+    syntaxTag: vars.color.syntaxTag,
+  },
+  darkSyntaxColor,
+);
 
-globalStyle(':root:not([data-mode])', {
+globalStyle('[data-theme="dark"]', { vars: darkSyntax });
+
+globalStyle(':root:not([data-theme])', {
   '@media': {
-    '(prefers-color-scheme: dark)': {
-      colorScheme: 'dark',
-      vars: assignVars(vars.color, darkColor),
-    },
+    '(prefers-color-scheme: dark)': { vars: darkSyntax },
   },
 });

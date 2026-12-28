@@ -1,3 +1,3 @@
-export type ColorMode = 'dark' | 'white';
+export type ColorMode = 'dark' | 'light';
 
 export type ColorModeRootData = { colorMode: ColorMode | null };

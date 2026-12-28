@@ -222,6 +222,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@sehee-design/react':
+        specifier: ^0.1.0
+        version: 0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@supabase/ssr':
         specifier: ^0.12.7
         version: 0.12.7(@supabase/supabase-js@2.119.0)
@@ -292,6 +295,9 @@ importers:
       '@react-router/dev':
         specifier: ^8.4.0
         version: 8.4.0(@react-router/serve@8.4.0(react-router@8.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(typescript@5.9.3))(react-router@8.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(typescript@5.9.3)(vite@8.3.4(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(wrangler@4.156.0(@types/node@22.20.5))
+      '@sehee-design/tokens':
+        specifier: 0.1.0
+        version: 0.1.0
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -1611,6 +1617,21 @@ packages:
     resolution:
       {
         integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==,
+      }
+
+  '@sehee-design/react@0.1.0':
+    resolution:
+      {
+        integrity: sha512-/IJdqu12GFvRJL/1kBZ2KrHptZLsr/GaX2xUyeACfKVsc6v5TLCj6Z7gIXfRI/7apDgLMBM9shCbR0HOGc79FQ==,
+      }
+    peerDependencies:
+      react: ^19.0.0
+      react-dom: ^19.0.0
+
+  '@sehee-design/tokens@0.1.0':
+    resolution:
+      {
+        integrity: sha512-TboViIevCjbRo1IYOLaKN8hrmAQzZS8jERbREARHlIdbBdr5shDwuJhpDAJk9JdPOSM06AruJzXAJR3x2FxfbQ==,
       }
 
   '@sindresorhus/is@7.2.0':
@@ -6480,6 +6501,14 @@ snapshots:
     optional: true
 
   '@rolldown/pluginutils@1.0.1': {}
+
+  '@sehee-design/react@0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@sehee-design/tokens': 0.1.0
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
+  '@sehee-design/tokens@0.1.0': {}
 
   '@sindresorhus/is@7.2.0': {}
 

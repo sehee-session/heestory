@@ -33,8 +33,6 @@ export const meta = ({ error }: Route.MetaArgs) => {
   ];
 };
 
-// Inter는 한글이 없어 OS마다 다른 한글 폰트가 섞여 그려졌다(Windows에서 제목 높낮이가 어긋남).
-// 한글과 영문이 한 폰트에 든 Pretendard를 필요한 글자만 나눠 받는 dynamic subset으로 불러온다.
 export const links: Route.LinksFunction = () => [
   {
     rel: 'preconnect',
@@ -61,7 +59,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
   const rootData = useRouteLoaderData<typeof loader>('root');
 
   return (
-    <html lang="ko" data-mode={rootData?.colorMode ?? undefined}>
+    <html lang="ko" data-theme={rootData?.colorMode ?? undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

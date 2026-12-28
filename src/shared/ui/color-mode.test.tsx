@@ -11,7 +11,7 @@ const setup = ({ isDark = false, isSubmitting = false } = {}) => {
   const toggle = vi.fn();
 
   vi.mocked(useColorMode).mockReturnValue({
-    mode: isDark ? 'dark' : 'white',
+    mode: isDark ? 'dark' : 'light',
     isDark,
     isSubmitting,
     toggle,
