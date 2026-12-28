@@ -1,12 +1,8 @@
+import { Button, buttonClassName, Feedback, VStack } from '@sehee-design/react';
+import { Link } from 'react-router';
 import { StoryCard, useStoryListQuery } from '~/entities/story';
 import { UserAuthor } from '~/entities/user';
-import {
-  AsyncState,
-  Button,
-  Feedback,
-  Icon,
-  InfiniteScrollTrigger,
-} from '~/shared/ui';
+import { AsyncState, Icon, InfiniteScrollTrigger } from '~/shared/ui';
 
 type InfiniteStoryListProps = {
   userKey?: string;
@@ -48,21 +44,27 @@ export const InfiniteStoryList = ({
           thumbnail={<Icon icon="empty" size={48} />}
           title="아직 스토리가 없습니다."
           description="첫 번째 스토리를 작성해 보세요."
-          action={<Button to="/stories/new">스토리 작성하기</Button>}
+          action={
+            <Link to="/stories/new" className={buttonClassName()}>
+              스토리 작성하기
+            </Link>
+          }
         />
       }
     >
-      {stories.map((story) => (
-        <article key={story.id}>
-          <StoryCard
-            {...story}
-            author={
-              showAuthor &&
-              story.userProfiles && <UserAuthor {...story.userProfiles} />
-            }
-          />
-        </article>
-      ))}
+      <VStack divider>
+        {stories.map((story) => (
+          <article key={story.id}>
+            <StoryCard
+              {...story}
+              author={
+                showAuthor &&
+                story.userProfiles && <UserAuthor {...story.userProfiles} />
+              }
+            />
+          </article>
+        ))}
+      </VStack>
 
       {hasNextPage && (
         <InfiniteScrollTrigger

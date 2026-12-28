@@ -76,9 +76,7 @@ describe('InfiniteStoryList', () => {
 
     renderList({});
 
-    expect(
-      screen.getByRole('status', { name: '불러오는 중' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('불러오는 중');
   });
 
   it('스토리 카드 목록을 보여준다', async () => {
@@ -91,6 +89,22 @@ describe('InfiniteStoryList', () => {
     expect(await screen.findByText('title 1')).toBeInTheDocument();
     expect(screen.getByText('title 2')).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(2);
+  });
+
+  it('구분선은 글 사이에만 넣는다', async () => {
+    vi.mocked(fetcher.get).mockResolvedValue(
+      page([storyResponse('1'), storyResponse('2'), storyResponse('3')]),
+    );
+
+    renderList({});
+
+    await screen.findByText('title 3');
+    const [first, second, third] = screen.getAllByRole('article');
+    expect(document.querySelectorAll('hr')).toHaveLength(2);
+    expect(first.previousElementSibling).toBeNull();
+    expect(first.nextElementSibling?.tagName).toBe('HR');
+    expect(second.nextElementSibling?.tagName).toBe('HR');
+    expect(third.nextElementSibling).toBeNull();
   });
 
   it('userKey가 있으면 해당 작성자의 글만 요청한다', async () => {

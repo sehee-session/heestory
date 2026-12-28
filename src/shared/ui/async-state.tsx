@@ -1,5 +1,6 @@
+import { Spinner } from '@sehee-design/react';
 import React from 'react';
-import { Spinner } from './spinner';
+import * as styles from './async-state.css';
 
 type AsyncStateProps = {
   isPending: boolean;
@@ -19,7 +20,7 @@ export const AsyncState = ({
   children,
 }: AsyncStateProps) => {
   if (isPending) {
-    return <Spinner />;
+    return <Spinner size="lg" className={styles.spinner} />;
   }
 
   if (isError) {
