@@ -15,26 +15,6 @@ export const linkedRoot = style([
   },
 ]);
 
-export const avatar = style({
-  width: vars.size['3xl'],
-  height: vars.size['3xl'],
-  objectFit: 'cover',
-  borderRadius: vars.radius.full,
-});
-
-export const avatarFallback = style({
-  display: 'flex',
-  flexShrink: 0,
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: vars.size['3xl'],
-  height: vars.size['3xl'],
-  borderRadius: vars.radius.full,
-  backgroundColor: vars.color.surface,
-  color: vars.color.text,
-  fontWeight: vars.fontWeight.semibold,
-});
-
 export const content = style({
   display: 'flex',
   flexDirection: 'column',

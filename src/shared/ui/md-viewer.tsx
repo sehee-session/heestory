@@ -4,8 +4,7 @@ import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 import { extractHeadings } from '../lib/extract-headings';
 import { remarkHeadingId } from '../lib/remark-heading-id';
-import { toast } from '@sehee-design/react';
-import { Button } from './button';
+import { Button, toast } from '@sehee-design/react';
 import { Icon } from './icon';
 import * as styles from './md-viewer.css';
 
@@ -81,6 +80,7 @@ const MarkdownCodeBlock = ({
     <div className={styles.codeBlock}>
       <Button
         variant="secondary"
+        size="sm"
         className={styles.copyButton}
         onClick={handleCopy}
       >

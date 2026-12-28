@@ -1,3 +1,4 @@
+import { Avatar } from '@sehee-design/react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
 import type { User } from '../model/entity';
@@ -16,13 +17,7 @@ export const UserInfo = ({
   linkToProfile = false,
 }: UserInfoProps) => (
   <section className={linkToProfile ? styles.linkedRoot : styles.root}>
-    {avatarUrl ? (
-      <img className={styles.avatar} src={avatarUrl} alt="" />
-    ) : (
-      <span className={styles.avatarFallback} aria-hidden="true">
-        {username?.charAt(0).toUpperCase()}
-      </span>
-    )}
+    <Avatar name={username ?? ''} src={avatarUrl} size="lg" aria-hidden />
     <div className={styles.content}>
       <h2>
         {linkToProfile && username ? (

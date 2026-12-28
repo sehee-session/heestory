@@ -1,8 +1,8 @@
-import { Confirm } from '@sehee-design/react';
+import { Button, Confirm } from '@sehee-design/react';
 import { useNavigate } from 'react-router';
 import { useDeleteStory } from '~/entities/story';
 import { PATHS } from '~/shared/constants';
-import { Button, Icon } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 
 export const DeleteStoryButton = ({ id }: { id: string }) => {
   const mutation = useDeleteStory();
@@ -18,7 +18,7 @@ export const DeleteStoryButton = ({ id }: { id: string }) => {
     <Confirm
       trigger={
         <Button variant="icon" aria-label="글 삭제하기">
-          <Icon icon="delete" />
+          <Icon icon="delete" size={16} />
         </Button>
       }
       title="글 삭제"

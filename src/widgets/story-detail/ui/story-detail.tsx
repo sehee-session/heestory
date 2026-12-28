@@ -1,3 +1,4 @@
+import { Typography } from '@sehee-design/react';
 import { type Story, StorySeriesNav, StoryThumbnail } from '~/entities/story';
 import { DeleteStoryButton } from '~/features/delete-story';
 import { EditStoryButton } from '~/features/edit-story';
@@ -25,7 +26,7 @@ export const StoryDetail = ({
     <div className={styles.root}>
       <StoryThumbnail thumbnailUrl={thumbnailUrl ?? ''} />
       <div className={styles.header}>
-        <h1>{title}</h1>
+        <Typography variant="h1">{title}</Typography>
         {isOwner && id && (
           <div className={styles.actions}>
             <EditStoryButton id={id} />
