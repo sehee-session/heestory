@@ -85,7 +85,7 @@ const MarkdownCodeBlock = ({
         onClick={handleCopy}
       >
         {copied ? (
-          <Icon icon="copy_success" size={16} />
+          <Icon icon="copySuccess" size={16} />
         ) : (
           <Icon icon="copy" size={16} />
         )}
