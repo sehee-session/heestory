@@ -1,4 +1,4 @@
-import { Card } from '@sehee-design/react';
+import { Card, Typography } from '@sehee-design/react';
 import React from 'react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
@@ -38,9 +38,14 @@ export const StoryCard = ({
       </Link>
       <Card.Footer>
         {author}
-        <time className={styles.date} dateTime={createdAt?.toISOString()}>
+        <Typography
+          as="time"
+          variant="caption"
+          className={styles.date}
+          dateTime={createdAt?.toISOString()}
+        >
           {formatDate(createdAt)}
-        </time>
+        </Typography>
       </Card.Footer>
     </Card.Root>
   );

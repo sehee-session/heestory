@@ -73,10 +73,15 @@ export const ThumbnailPicker = ({
           </HStack>
         </>
       ) : (
-        <button type="button" className={styles.empty} onClick={openFileDialog}>
+        <Button
+          type="button"
+          variant="ghost"
+          className={styles.empty}
+          onClick={openFileDialog}
+        >
           <Icon icon="image" size={24} />
           {label} 추가
-        </button>
+        </Button>
       )}
     </VStack>
   );

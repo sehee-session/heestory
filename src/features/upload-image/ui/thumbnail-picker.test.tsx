@@ -1,3 +1,4 @@
+import { Button } from '@sehee-design/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
@@ -219,5 +220,18 @@ describe('ThumbnailPicker', () => {
       ).toBeInTheDocument();
       expect(getFileInput()).toBeInTheDocument();
     });
+  });
+});
+
+describe('썸네일 추가 버튼', () => {
+  it('디자인 시스템 버튼으로 그린다', () => {
+    const view = render(<Button variant="ghost">x</Button>);
+    const expected = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    renderPicker();
+
+    expect(screen.getByRole('button', { name: '썸네일 추가' })).toHaveClass(
+      ...expected,
+    );
   });
 });

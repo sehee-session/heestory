@@ -36,6 +36,8 @@ export const spinner = style({
 export const empty = style([
   placeholder,
   {
+    height: 'auto',
+    fontWeight: vars.fontWeight.regular,
     cursor: 'pointer',
     transition: 'border-color 150ms ease, color 150ms ease',
     ':hover': {
