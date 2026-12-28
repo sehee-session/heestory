@@ -6,14 +6,10 @@ type IconProps = Omit<React.ComponentProps<'svg'>, 'children'> & {
   size?: keyof typeof styles.size;
 };
 
-export const Icon = ({ icon, size = 24, className, ...props }: IconProps) => {
-  return (
-    <SeheeIcon
-      icon={icon}
-      className={
-        className ? `${styles.size[size]} ${className}` : styles.size[size]
-      }
-      {...props}
-    />
-  );
-};
+export const Icon = ({ icon, size, className, ...props }: IconProps) => (
+  <SeheeIcon
+    icon={icon}
+    className={[size && styles.size[size], className].filter(Boolean).join(' ')}
+    {...props}
+  />
+);

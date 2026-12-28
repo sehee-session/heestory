@@ -177,47 +177,6 @@ globalStyle(`${root} img`, {
   height: 'auto',
 });
 
-export const tableWrapper = style({
-  overflowX: 'auto',
-});
-
-globalStyle(`${root} table`, {
-  width: '100%',
-  borderCollapse: 'collapse',
-});
-
-globalStyle(`${root} thead`, {
-  fontWeight: vars.fontWeight.semibold,
-});
-
-globalStyle(`${root} tbody`, {
-  color: vars.color.text,
-});
-
-globalStyle(`${root} tbody tr:nth-child(odd)`, {
-  backgroundColor: vars.color.surface,
-});
-
-globalStyle(`${root} tbody tr:nth-child(even)`, {
-  backgroundColor: vars.color.bg,
-});
-
-globalStyle(`${root} thead tr`, {
-  borderBottom: `1px solid ${vars.color.border}`,
-});
-
-globalStyle(`${root} th, ${root} td`, {
-  padding: `${vars.spacing.sm} ${vars.spacing.md}`,
-  textAlign: 'left',
-  verticalAlign: 'top',
-  whiteSpace: 'nowrap',
-});
-
-globalStyle(`${root} th`, {
-  fontWeight: vars.fontWeight.semibold,
-  backgroundColor: vars.color.white,
-});
-
 globalStyle(`${root} hr`, {
   border: 0,
   borderTop: `1px solid ${vars.color.border}`,

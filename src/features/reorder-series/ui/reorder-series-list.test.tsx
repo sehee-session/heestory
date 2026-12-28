@@ -1,3 +1,4 @@
+import { HStack } from '@sehee-design/react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub } from 'react-router';
@@ -140,5 +141,24 @@ describe('ReorderSeriesList', () => {
     expect(first.querySelector('hr')).toBeNull();
     expect(second.querySelector('hr')).not.toBeNull();
     expect(third.querySelector('hr')).not.toBeNull();
+  });
+});
+
+describe('Stack 배치', () => {
+  const stackClasses = () => {
+    const view = render(<HStack gap="xs" />);
+    const classes = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    return classes;
+  };
+
+  it('디자인 시스템 Stack으로 배치한다', async () => {
+    const expected = stackClasses();
+    renderList();
+
+    expect(
+      (await screen.findAllByRole('button', { name: / 위로$/ }))[0]
+        .parentElement,
+    ).toHaveClass(...expected);
   });
 });

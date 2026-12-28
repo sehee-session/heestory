@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -108,24 +108,32 @@ describe('MarkdownHelper', () => {
     expect(textarea.value).toContain('| Header 1 | Header 2 |');
   });
 
+  const pickHeading = async (
+    user: ReturnType<typeof setup>['user'],
+    name: string,
+  ) => {
+    await user.click(screen.getByRole('combobox', { name: 'Heading' }));
+    await user.click(screen.getByRole('option', { name }));
+  };
+
   it('Heading select로 현재 줄을 heading으로 바꾼다', async () => {
     const { textarea, user } = setup('title', 2);
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Heading' }),
-      'h3',
-    );
+    await pickHeading(user, 'Heading 3');
 
     expect(textarea).toHaveValue('### title');
+    await waitFor(() => expect(textarea).toHaveFocus());
   });
 
   it('Heading select는 선택 후 다시 placeholder로 돌아간다', async () => {
     const { user } = setup('title', 0);
-    const select = screen.getByRole('combobox', { name: 'Heading' });
 
-    await user.selectOptions(select, 'h1');
+    await pickHeading(user, 'Heading 1');
 
-    expect(select).toHaveValue(' ');
+    expect(screen.getByRole('combobox', { name: 'Heading' })).toHaveTextContent(
+      'Heading',
+    );
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
   it('서식 버튼 이름은 모두 한국어다', () => {
@@ -139,16 +147,14 @@ describe('MarkdownHelper', () => {
     expect(names.filter((name) => /[A-Za-z]/.test(name))).toEqual([]);
   });
 
-  it('제목 크기 선택은 Heading 이름을 유지한다', () => {
-    setup('', 0);
+  it('제목 크기 선택은 Heading 이름을 유지한다', async () => {
+    const { user } = setup('', 0);
 
-    expect(
-      screen.getByRole('combobox', { name: 'Heading' }),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: 'Heading' }));
+
     expect(
       screen.getAllByRole('option').map((option) => option.textContent),
     ).toEqual([
-      'Heading',
       'Heading 1',
       'Heading 2',
       'Heading 3',

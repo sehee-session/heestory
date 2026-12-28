@@ -10,6 +10,5 @@ export const author = style({
 });
 
 export const username = style({
-  fontSize: vars.fontSize.sm,
   fontWeight: vars.fontWeight.medium,
 });

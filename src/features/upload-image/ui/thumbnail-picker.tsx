@@ -1,4 +1,10 @@
-import { Button, Spinner, HStack, VStack } from '@sehee-design/react';
+import {
+  Button,
+  Spinner,
+  HStack,
+  VStack,
+  VisuallyHidden,
+} from '@sehee-design/react';
 import React from 'react';
 import { IMAGE_UPLOAD } from '~/shared/constants';
 import { Icon } from '~/shared/ui';
@@ -42,20 +48,21 @@ export const ThumbnailPicker = ({
 
   return (
     <VStack gap="sm">
-      <input
-        ref={inputRef}
-        className={styles.input}
-        type="file"
-        accept={ACCEPT}
-        aria-label={`${label} 이미지 선택`}
-        tabIndex={-1}
-        onChange={handleFileChange}
-      />
+      <VisuallyHidden>
+        <input
+          ref={inputRef}
+          type="file"
+          accept={ACCEPT}
+          aria-label={`${label} 이미지 선택`}
+          tabIndex={-1}
+          onChange={handleFileChange}
+        />
+      </VisuallyHidden>
       {mutation.isPending ? (
-        <div className={styles.uploading}>
+        <HStack gap="sm" justify="center" className={styles.uploading}>
           <Spinner size="md" className={styles.spinner} />
           <span>업로드 중...</span>
-        </div>
+        </HStack>
       ) : value ? (
         <>
           <img className={styles.image} src={value} alt={`${label} 미리보기`} />
@@ -73,10 +80,15 @@ export const ThumbnailPicker = ({
           </HStack>
         </>
       ) : (
-        <button type="button" className={styles.empty} onClick={openFileDialog}>
-          <Icon icon="image" />
+        <Button
+          type="button"
+          variant="ghost"
+          className={styles.empty}
+          onClick={openFileDialog}
+        >
+          <Icon icon="image" size={24} />
           {label} 추가
-        </button>
+        </Button>
       )}
     </VStack>
   );

@@ -1,3 +1,4 @@
+import { Typography } from '@sehee-design/react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -82,5 +83,24 @@ describe('StoryCard', () => {
     expect(screen.getByRole('link', { name: '첫 글' })).not.toContainElement(
       author,
     );
+  });
+});
+
+describe('StoryCard 날짜', () => {
+  it('디자인 시스템 Typography로 그린다', () => {
+    const view = render(
+      <Typography as="time" variant="caption">
+        x
+      </Typography>,
+    );
+    const expected = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    const { container } = render(
+      <MemoryRouter>
+        <StoryCard {...story} />
+      </MemoryRouter>,
+    );
+
+    expect(container.querySelector('time')).toHaveClass(...expected);
   });
 });

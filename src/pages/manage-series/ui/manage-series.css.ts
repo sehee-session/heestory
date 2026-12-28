@@ -14,12 +14,6 @@ export const list = style({
   listStyle: 'none',
 });
 
-export const empty = style({
-  color: vars.color.textDim,
-  textAlign: 'center',
-  padding: vars.spacing.xl,
-});
-
 export const section = style({
   paddingBottom: vars.spacing.lg,
   borderBottom: `1px solid ${vars.color.border}`,

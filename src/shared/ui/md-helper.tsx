@@ -1,11 +1,13 @@
-import { Button, HStack } from '@sehee-design/react';
+import { Button, HStack, Select } from '@sehee-design/react';
 import { HEADING_SELECT, MARKDOWN_STRATEGIES } from '../constants/md-helper';
 import { replaceTextareaValue } from '../lib/replace-textarea-value';
 import { Icon } from './icon';
 import * as styles from './md-helper.css';
 
-type MarkdownStrategyValue =
-  (typeof MARKDOWN_STRATEGIES)[keyof typeof MARKDOWN_STRATEGIES]['value'];
+const HEADING_ITEMS = HEADING_SELECT.map(({ value, label }) => ({
+  value,
+  label,
+}));
 
 export const MarkdownHelper = ({
   textareaRef,
@@ -50,21 +52,27 @@ export const MarkdownHelper = ({
       aria-label="서식"
     >
       <HStack gap="xs" className={styles.group}>
-        <select
-          className={styles.headingSelect}
-          aria-label="Heading"
-          value=" "
-          onChange={(event) =>
-            onApplyStrategy(event.target.value as MarkdownStrategyValue)
-          }
+        <Select.Root
+          items={HEADING_ITEMS}
+          value={null}
+          onValueChange={(value) => {
+            const action = HEADING_SELECT.find((item) => item.value === value);
+            if (action) onApplyStrategy(action.value);
+          }}
         >
-          <option value=" ">Heading</option>
-          {HEADING_SELECT.map((action) => (
-            <option key={action.value} value={action.value}>
-              {action.label}
-            </option>
-          ))}
-        </select>
+          <Select.Trigger
+            className={styles.headingSelect}
+            aria-label="Heading"
+            placeholder="Heading"
+          />
+          <Select.Popup>
+            {HEADING_ITEMS.map((item) => (
+              <Select.Item key={item.value} value={item.value}>
+                {item.label}
+              </Select.Item>
+            ))}
+          </Select.Popup>
+        </Select.Root>
       </HStack>
 
       <HStack gap="xs" className={styles.group}>

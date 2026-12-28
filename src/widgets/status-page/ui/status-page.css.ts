@@ -2,11 +2,9 @@ import { style } from '@vanilla-extract/css';
 import { vars } from '~/shared/styles';
 
 export const root = style({
-  display: 'flex',
   width: '100%',
   minHeight: '100vh',
   backgroundColor: vars.color.bg,
-  flexDirection: 'column',
 });
 
 export const content = style({
@@ -20,13 +18,7 @@ export const message = style({
 });
 
 export const code = style({
-  display: 'inline-block',
-  padding: `${vars.spacing.xs} ${vars.spacing.md}`,
-  color: vars.color.error,
-  borderRadius: vars.radius.full,
-  fontSize: vars.fontSize.xs,
-  fontWeight: 700,
-  letterSpacing: '0.08em',
+  alignSelf: 'center',
 });
 
 export const heading = style({
@@ -38,8 +30,6 @@ export const heading = style({
 });
 
 export const description = style({
-  color: vars.color.textDim,
-  fontSize: vars.fontSize.md,
   lineHeight: 1.7,
 });
 

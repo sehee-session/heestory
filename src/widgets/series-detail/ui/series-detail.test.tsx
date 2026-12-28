@@ -1,3 +1,4 @@
+import { Typography, VStack } from '@sehee-design/react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub } from 'react-router';
@@ -215,5 +216,62 @@ describe('SeriesDetail', () => {
     expect(first.nextElementSibling?.tagName).toBe('HR');
     expect(second.nextElementSibling?.tagName).toBe('HR');
     expect(third.nextElementSibling).toBeNull();
+  });
+
+  it('화면이 준비되기 전에 실패한 이미지는 다시 불러온다', () => {
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(
+      true,
+    );
+    const setAttribute = vi.spyOn(HTMLImageElement.prototype, 'setAttribute');
+
+    renderDetail();
+
+    const cover = within(header()).getByRole('presentation');
+    const sources = setAttribute.mock.calls.filter(
+      ([name], index) =>
+        name === 'src' && setAttribute.mock.contexts[index] === cover,
+    );
+    expect(sources.length).toBeGreaterThan(1);
+    vi.restoreAllMocks();
+  });
+});
+
+describe('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+  const typography = (props: React.ComponentProps<typeof Typography>) => {
+    const view = render(<Typography {...props}>x</Typography>);
+    const classes = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    return classes;
+  };
+
+  it('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+    const expected = typography({
+      as: 'span',
+      variant: 'caption',
+      color: 'dim',
+    });
+    renderDetail();
+
+    expect(screen.getByText('글 3개')).toHaveClass(...expected);
+    expect(screen.getByText('1편')).toHaveClass(...expected);
+  });
+});
+
+describe('Stack 배치', () => {
+  const stackClasses = () => {
+    const view = render(<VStack gap="xs" />);
+    const classes = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    return classes;
+  };
+
+  it('디자인 시스템 Stack으로 배치한다', () => {
+    const expected = stackClasses();
+    renderDetail();
+
+    expect(
+      screen.getByRole('heading', { level: 1 }).closest('header')!
+        .parentElement,
+    ).toHaveClass(...expected);
   });
 });

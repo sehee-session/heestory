@@ -31,7 +31,3 @@ export const title = style({
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
 });
-
-export const moves = style({
-  display: 'flex',
-});

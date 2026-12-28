@@ -13,7 +13,7 @@ export const WriteStoryButton = () => {
       aria-label="글쓰기"
       to={isAuthenticated ? PATHS.STORY.WRITE : PATHS.AUTH.SIGN_IN}
     >
-      <Icon icon="write" size={16} />
+      <Icon icon="write" />
     </Link>
   );
 };

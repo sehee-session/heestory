@@ -3,8 +3,6 @@ import { vars } from '~/shared/styles';
 
 export const list = style({
   padding: vars.spacing.md,
-  display: 'flex',
-  flexDirection: 'column',
 });
 
 export const tabs = style({

@@ -13,7 +13,7 @@ export const EditStoryButton = ({ id }: { id: string }) => {
       aria-label="글 수정하기"
       to={isAuthenticated ? PATHS.STORY.EDIT(id) : PATHS.AUTH.SIGN_IN}
     >
-      <Icon icon="edit" size={16} />
+      <Icon icon="edit" />
     </Link>
   );
 };

@@ -5,6 +5,7 @@ import {
   VStack,
   buttonClassName,
   HStack,
+  Image,
 } from '@sehee-design/react';
 import { Link } from 'react-router';
 import type { SeriesDetail as SeriesDetailData } from '~/entities/series';
@@ -51,16 +52,13 @@ export const SeriesDetail = ({
   const { label, next } = ORDER_OPTION[order];
 
   return (
-    <div className={styles.root}>
+    <VStack gap="xs" className={styles.root}>
       <VStack as="header" gap="sm" className={styles.header}>
-        <img
+        <Image
           className={styles.thumbnail}
-          src={series.thumbnailUrl || '/no-image.png'}
+          src={series.thumbnailUrl}
+          fallbackSrc="/no-image.png"
           alt=""
-          onError={(event) => {
-            event.currentTarget.onerror = null;
-            event.currentTarget.src = '/no-image.png';
-          }}
         />
         <HStack gap="sm" align="start" justify="between">
           <Typography variant="h1">{series.title}</Typography>
@@ -70,13 +68,15 @@ export const SeriesDetail = ({
               aria-label="시리즈 관리"
               to={PATHS.USERS.SERIES(series.author.username)}
             >
-              <Icon icon="series" size={16} />
+              <Icon icon="series" />
             </Link>
           )}
         </HStack>
         <HStack gap="sm">
           {series.author && <UserAuthor {...series.author} />}
-          <span className={styles.count}>글 {series.stories.length}개</span>
+          <Typography as="span" variant="caption" color="dim">
+            글 {series.stories.length}개
+          </Typography>
           {series.stories.length > 1 && (
             <Button
               variant="ghost"
@@ -84,7 +84,7 @@ export const SeriesDetail = ({
               aria-label={`정렬, ${label}`}
               onClick={() => onOrderChange(next)}
             >
-              <Icon icon="sort" size={16} /> {label}
+              <Icon icon="sort" /> {label}
             </Button>
           )}
         </HStack>
@@ -100,12 +100,21 @@ export const SeriesDetail = ({
             <article key={story.id}>
               <StoryCard
                 {...story}
-                author={<span className={styles.number}>{number}편</span>}
+                author={
+                  <Typography
+                    as="span"
+                    variant="caption"
+                    color="dim"
+                    className={styles.number}
+                  >
+                    {number}편
+                  </Typography>
+                }
               />
             </article>
           ))}
         </VStack>
       )}
-    </div>
+    </VStack>
   );
 };

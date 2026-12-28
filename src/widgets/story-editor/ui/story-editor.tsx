@@ -4,6 +4,7 @@ import {
   VisuallyHidden,
   HStack,
   VStack,
+  Field,
 } from '@sehee-design/react';
 import React from 'react';
 import { type Series, SeriesSelect } from '~/entities/series';
@@ -49,21 +50,24 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
       </form.Field>
       <form.Field name="title">
         {(field) => (
-          <label htmlFor={field.name}>
-            <VisuallyHidden>제목</VisuallyHidden>
-            <Input
-              variant="underline"
-              size="lg"
-              className={styles.title}
-              placeholder="제목"
-              id={field.name}
-              name={field.name}
-              maxLength={STORY_TITLE_MAX_LENGTH}
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              onChange={(event) => field.handleChange(event.target.value)}
-            />
-          </label>
+          <Field.Root>
+            <VisuallyHidden>
+              <Field.Label>제목</Field.Label>
+            </VisuallyHidden>
+            <Field.Control>
+              <Input
+                variant="underline"
+                size="lg"
+                className={styles.title}
+                placeholder="제목"
+                name={field.name}
+                maxLength={STORY_TITLE_MAX_LENGTH}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(event) => field.handleChange(event.target.value)}
+              />
+            </Field.Control>
+          </Field.Root>
         )}
       </form.Field>
       <form.Field name="seriesId">

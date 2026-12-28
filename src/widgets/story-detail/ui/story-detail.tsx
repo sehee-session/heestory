@@ -34,9 +34,15 @@ export const StoryDetail = ({
           </HStack>
         )}
       </HStack>
-      <time dateTime={createdAt?.toISOString()} className={styles.date}>
+      <Typography
+        as="time"
+        dateTime={createdAt?.toISOString()}
+        variant="caption"
+        color="dim"
+        className={styles.date}
+      >
         {formatDate(createdAt)}
-      </time>
+      </Typography>
       <MarkdownViewer content={content ?? ''} />
       {series && <StorySeriesNav {...series} />}
     </div>

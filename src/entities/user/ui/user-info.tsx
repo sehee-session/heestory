@@ -1,4 +1,4 @@
-import { Avatar, HStack, VStack } from '@sehee-design/react';
+import { Avatar, HStack, VStack, Typography } from '@sehee-design/react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
 import type { User } from '../model/entity';
@@ -33,7 +33,9 @@ export const UserInfo = ({
           username
         )}
       </h2>
-      <p className={styles.intro}>{intro || '자기소개가 없습니다.'}</p>
+      <Typography variant="small" as="p" color="dim">
+        {intro || '자기소개가 없습니다.'}
+      </Typography>
     </VStack>
     {actions && (
       <HStack gap="sm" align="stretch">

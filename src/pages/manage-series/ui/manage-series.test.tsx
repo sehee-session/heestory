@@ -1,3 +1,4 @@
+import { Feedback } from '@sehee-design/react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub } from 'react-router';
@@ -195,5 +196,18 @@ describe('시리즈 관리 화면', () => {
     renderPage([]);
 
     expect(await screen.findByRole('contentinfo')).toBeInTheDocument();
+  });
+});
+
+describe('빈 시리즈 안내', () => {
+  it('디자인 시스템 Feedback으로 보여준다', async () => {
+    const view = render(<Feedback title="x" />);
+    const expected = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    renderPage([]);
+
+    const title = await screen.findByText('아직 시리즈가 없어요.');
+
+    expect(title.closest(`.${expected.join('.')}`)).not.toBeNull();
   });
 });

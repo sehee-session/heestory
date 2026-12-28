@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { StoryThumbnail } from './story-thumbnail';
 
@@ -25,5 +25,19 @@ describe('StoryThumbnail', () => {
     fireEvent.error(getImage());
 
     expect(getImage()).toHaveAttribute('src', '/no-image.png');
+  });
+
+  it('화면이 준비되기 전에 실패한 이미지는 다시 불러온다', () => {
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(
+      true,
+    );
+    const setAttribute = vi.spyOn(HTMLImageElement.prototype, 'setAttribute');
+
+    render(<StoryThumbnail thumbnailUrl="https://cdn.test/broken.png" />);
+
+    const sources = setAttribute.mock.calls.filter(([name]) => name === 'src');
+    expect(sources.length).toBeGreaterThan(1);
+    expect(new Set(sources.map(([, value]) => value)).size).toBe(1);
+    vi.restoreAllMocks();
   });
 });
