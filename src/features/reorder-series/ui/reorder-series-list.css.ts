@@ -3,9 +3,6 @@ import { vars } from '~/shared/styles';
 
 export const root = style({
   width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.sm,
 });
 
 export const list = style({
@@ -22,7 +19,6 @@ export const item = style({
   gap: vars.spacing.sm,
   alignItems: 'center',
   padding: `${vars.spacing.xs} 0`,
-  borderBottom: `1px solid ${vars.color.border}`,
 });
 
 export const order = style({
@@ -38,10 +34,4 @@ export const title = style({
 
 export const moves = style({
   display: 'flex',
-});
-
-export const actions = style({
-  display: 'flex',
-  gap: vars.spacing.sm,
-  justifyContent: 'flex-end',
 });

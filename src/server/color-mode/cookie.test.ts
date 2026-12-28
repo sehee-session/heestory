@@ -15,8 +15,12 @@ const requestWithCookie = async (value?: string) => {
 };
 
 describe('getColorMode', () => {
-  it.each(['dark', 'white'] as const)('쿠키 값 %s 를 읽는다', async (mode) => {
+  it.each(['dark', 'light'] as const)('쿠키 값 %s 를 읽는다', async (mode) => {
     expect(await getColorMode(await requestWithCookie(mode))).toBe(mode);
+  });
+
+  it('예전에 저장한 white는 light로 읽는다', async () => {
+    expect(await getColorMode(await requestWithCookie('white'))).toBe('light');
   });
 
   it('쿠키가 없으면 null(시스템 설정을 따름)이다', async () => {

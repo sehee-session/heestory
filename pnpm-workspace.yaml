@@ -2,5 +2,9 @@ allowBuilds:
   esbuild: true
   workerd: true
 
+minimumReleaseAgeExclude:
+  - '@sehee-design/react@0.1.0'
+  - '@sehee-design/tokens@0.1.0'
+
 packages:
   - '.'

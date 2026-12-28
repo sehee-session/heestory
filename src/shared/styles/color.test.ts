@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { color, darkColor } from './color';
+import { darkColor, lightColor } from '@sehee-design/tokens';
+import { darkSyntaxColor, syntaxColor } from './color';
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -19,10 +20,10 @@ const contrast = (a: string, b: string) => {
 const TEXT_MIN = 4.5;
 
 describe.each([
-  ['라이트', color],
-  ['다크', darkColor],
+  ['라이트', { ...lightColor, ...syntaxColor }],
+  ['다크', { ...darkColor, ...darkSyntaxColor }],
 ])('%s 테마 글자 대비', (_, palette) => {
-  it.each(['text', 'textDim', 'accent', 'error'] as const)(
+  it.each(['text', 'textDim', 'accent', 'danger'] as const)(
     '%s 글자는 bg·surface 위에서 4.5:1 이상이다',
     (token) => {
       expect(contrast(palette[token], palette.bg)).toBeGreaterThanOrEqual(
@@ -48,10 +49,10 @@ describe.each([
     );
   });
 
-  it.each(['accent', 'error'] as const)(
+  it.each(['accent', 'danger'] as const)(
     '%s 배경 버튼의 글자는 4.5:1 이상이다',
     (token) => {
-      expect(contrast(palette.bg, palette[token])).toBeGreaterThanOrEqual(
+      expect(contrast(palette.onAccent, palette[token])).toBeGreaterThanOrEqual(
         TEXT_MIN,
       );
     },

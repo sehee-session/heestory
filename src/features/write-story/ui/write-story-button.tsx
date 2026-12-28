@@ -1,17 +1,19 @@
+import { buttonClassName } from '@sehee-design/react';
+import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
 import { useAuth } from '~/entities/user';
-import { Button, Icon } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 
 export const WriteStoryButton = () => {
   const { isAuthenticated } = useAuth();
 
   return (
-    <Button
-      variant="icon"
+    <Link
+      className={buttonClassName({ variant: 'icon' })}
       aria-label="글쓰기"
       to={isAuthenticated ? PATHS.STORY.WRITE : PATHS.AUTH.SIGN_IN}
     >
-      <Icon icon="write" />
-    </Button>
+      <Icon icon="write" size={16} />
+    </Link>
   );
 };

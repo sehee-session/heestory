@@ -9,6 +9,7 @@ import { SERIES_ERROR, seriesDetailResponseAdapter } from '~/entities/series';
 import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { createPageMeta, isUuid } from '~/shared/lib';
+import { SiteFooter } from '~/widgets/footer';
 import { SiteHeader } from '~/widgets/header';
 import {
   SERIES_STORY_ORDER,
@@ -111,6 +112,7 @@ const Page = () => {
           canManage={me?.id === series.userKey}
         />
       </main>
+      <SiteFooter />
     </>
   );
 };

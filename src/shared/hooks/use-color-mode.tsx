@@ -1,48 +1,32 @@
 import React from 'react';
 import { useFetcher, useRouteLoaderData } from 'react-router';
-import type { ColorMode, ColorModeRootData } from '../constants';
+import type {
+  ColorMode,
+  ColorModeRootData,
+  SavedColorMode,
+} from '../constants';
 
 type ColorModeActionData = { success: boolean };
 
-const DARK_QUERY = '(prefers-color-scheme: dark)';
-
-const subscribeSystemDark = (onChange: () => void) => {
-  if (typeof window.matchMedia !== 'function') return () => {};
-
-  const query = window.matchMedia(DARK_QUERY);
-  query.addEventListener('change', onChange);
-
-  return () => query.removeEventListener('change', onChange);
-};
-
-const getSystemDark = () =>
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia(DARK_QUERY).matches;
-
-const getServerSystemDark = () => false;
-
-const applyColorMode = (mode: ColorMode | null) => {
+const applyColorMode = (mode: SavedColorMode | null) => {
   if (mode) {
-    document.documentElement.dataset.mode = mode;
+    document.documentElement.dataset.theme = mode;
   } else {
-    delete document.documentElement.dataset.mode;
+    delete document.documentElement.dataset.theme;
   }
 };
 
 export const useColorMode = () => {
   const rootData = useRouteLoaderData<ColorModeRootData>('root');
-  const [savedMode, setSavedMode] = React.useState<ColorMode | null>(
+  const [savedMode, setSavedMode] = React.useState<SavedColorMode | null>(
     rootData?.colorMode ?? null,
   );
-  const isSystemDark = React.useSyncExternalStore(
-    subscribeSystemDark,
-    getSystemDark,
-    getServerSystemDark,
-  );
-  const mode: ColorMode = savedMode ?? (isSystemDark ? 'dark' : 'white');
+  const mode: ColorMode = savedMode ?? 'system';
   const fetcher = useFetcher<ColorModeActionData>();
 
-  const previousModeRef = React.useRef<ColorMode | null | undefined>(undefined);
+  const previousModeRef = React.useRef<SavedColorMode | null | undefined>(
+    undefined,
+  );
   const wasSubmittingRef = React.useRef(false);
 
   React.useEffect(() => {
@@ -66,16 +50,16 @@ export const useColorMode = () => {
     }
   }, [fetcher.state, fetcher.data]);
 
-  const toggle = () => {
-    if (fetcher.state !== 'idle') return;
+  const setMode = (nextMode: ColorMode) => {
+    if (fetcher.state !== 'idle' || nextMode === mode) return;
 
-    const nextMode: ColorMode = mode === 'dark' ? 'white' : 'dark';
+    const nextSavedMode = nextMode === 'system' ? null : nextMode;
 
     previousModeRef.current = savedMode;
     wasSubmittingRef.current = false;
 
-    applyColorMode(nextMode);
-    setSavedMode(nextMode);
+    applyColorMode(nextSavedMode);
+    setSavedMode(nextSavedMode);
 
     fetcher.submit(
       { mode: nextMode },
@@ -85,8 +69,7 @@ export const useColorMode = () => {
 
   return {
     mode,
-    isDark: mode === 'dark',
     isSubmitting: fetcher.state !== 'idle',
-    toggle,
+    setMode,
   };
 };

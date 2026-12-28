@@ -11,9 +11,7 @@ describe('AsyncState', () => {
       </AsyncState>,
     );
 
-    expect(
-      screen.getByRole('status', { name: '불러오는 중' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('불러오는 중');
     expect(screen.queryByText('content')).not.toBeInTheDocument();
   });
 

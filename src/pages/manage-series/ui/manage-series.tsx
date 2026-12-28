@@ -1,3 +1,4 @@
+import { Button, Divider, VStack } from '@sehee-design/react';
 import React from 'react';
 import { data, useLoaderData } from 'react-router';
 import { SeriesCard, seriesResponseAdapter } from '~/entities/series';
@@ -10,7 +11,8 @@ import { createPublicRepository } from '~/server/supabase/repository.server';
 import { createUserRepository } from '~/server/user/repository.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createPageMeta } from '~/shared/lib';
-import { Button, Header } from '~/shared/ui';
+import { Header } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import { CreateSeriesForm, EditSeriesForm } from '~/widgets/series-editor';
 import type { Route } from './+types/manage-series';
 import * as styles from './manage-series.css';
@@ -71,20 +73,26 @@ const Page = ({ params }: Route.ComponentProps) => {
   return (
     <>
       <Header text={`${params.username}/series`} />
-      <main className={styles.main}>
+      <VStack as="main" gap="lg" className={styles.main}>
         <h1>시리즈 관리</h1>
-        <section className={styles.section} aria-labelledby="new-series">
+        <VStack
+          as="section"
+          gap="md"
+          className={styles.section}
+          aria-labelledby="new-series"
+        >
           <h2 id="new-series" className={styles.sectionTitle}>
             새 시리즈
           </h2>
           <CreateSeriesForm />
-        </section>
+        </VStack>
         {seriesList.length === 0 ? (
           <p className={styles.empty}>아직 시리즈가 없어요.</p>
         ) : (
           <ul className={styles.list}>
-            {seriesList.map((series) => (
+            {seriesList.map((series, index) => (
               <li key={series.id}>
+                {index > 0 && <Divider decorative />}
                 <SeriesCard
                   title={series.title}
                   thumbnailUrl={series.thumbnailUrl}
@@ -126,7 +134,8 @@ const Page = ({ params }: Route.ComponentProps) => {
             ))}
           </ul>
         )}
-      </main>
+      </VStack>
+      <SiteFooter />
     </>
   );
 };

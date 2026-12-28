@@ -1,3 +1,4 @@
+import { Button, Typography, VStack } from '@sehee-design/react';
 import { createPageMeta } from '~/shared/lib';
 import { data, useLoaderData } from 'react-router';
 import { USER_ERROR, userResponseAdapter } from '~/entities/user';
@@ -10,7 +11,8 @@ import { WithdrawalForm } from '~/features/withdrawal';
 import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createPublicRepository } from '~/server/supabase/repository.server';
-import { Button, Icon, Header } from '~/shared/ui';
+import { Icon, Header } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import type { Route } from './+types/edit-user';
 import * as styles from './edit-user.css';
 
@@ -78,13 +80,14 @@ const Page = ({ params }: Route.ComponentProps) => {
           </Button>,
         ]}
       />
-      <main className={styles.main}>
-        <div className={styles.section}>
-          <h1>{params.username} 정보 수정</h1>
+      <VStack as="main" gap="2xl" align="end" className={styles.main}>
+        <VStack gap="md" className={styles.section}>
+          <Typography variant="h1">{params.username} 정보 수정</Typography>
           <EditUserIntroForm form={form} />
-        </div>
+        </VStack>
         <WithdrawalForm />
-      </main>
+      </VStack>
+      <SiteFooter />
     </>
   );
 };

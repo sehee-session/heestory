@@ -1,5 +1,5 @@
 import { useBeforeUnload, useBlocker } from 'react-router';
-import { Confirm } from './confirm';
+import { Confirm } from '@sehee-design/react';
 
 type LeaveConfirmProps = {
   when: () => boolean;
@@ -25,7 +25,7 @@ export const LeaveConfirm = ({ when }: LeaveConfirmProps) => {
       description="지금 나가면 변경한 내용이 사라져요."
       cancelText="계속 쓰기"
       confirmText="나가기"
-      confirmVariant="warning"
+      confirmVariant="danger"
       onConfirm={() => blocker.proceed?.()}
     />
   );

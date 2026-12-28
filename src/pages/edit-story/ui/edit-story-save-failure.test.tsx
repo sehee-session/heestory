@@ -10,7 +10,7 @@ import {
   WARM_UP_TIMEOUT,
   warmUpFirstRender,
 } from '~/shared/config/test-utils';
-import { toast } from '~/shared/lib/toast';
+import { toast } from '@sehee-design/react';
 
 import EditStoryPage from './edit-story';
 
@@ -18,7 +18,8 @@ vi.mock('~/shared/api/fetcher', () => ({
   fetcher: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
 }));
 
-vi.mock('~/shared/lib/toast', () => ({
+vi.mock('@sehee-design/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@sehee-design/react')>()),
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 

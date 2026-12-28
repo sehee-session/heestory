@@ -9,6 +9,7 @@ import { UserInfo } from '~/entities/user';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { isUuid } from '~/shared/lib';
 import { MarkdownToc } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import { SiteHeader } from '~/widgets/header';
 import { StoryDetail } from '~/widgets/story-detail';
 import type { Route } from './+types/story';
@@ -68,6 +69,7 @@ const Page = () => {
           <UserInfo {...story.userProfiles} linkToProfile />
         )}
       </main>
+      <SiteFooter />
     </>
   );
 };
