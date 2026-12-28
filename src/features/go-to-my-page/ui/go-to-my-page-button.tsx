@@ -1,6 +1,7 @@
+import { buttonClassName } from '@sehee-design/react';
+import { Link } from 'react-router';
 import { UserAvatar, useAuth } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
-import { Button } from '~/shared/ui';
 
 export const GoToMyPageButton = () => {
   const { isAuthenticated, user } = useAuth();
@@ -9,8 +10,8 @@ export const GoToMyPageButton = () => {
   if (!isAuthenticated || !username) return null;
 
   return (
-    <Button
-      variant="icon"
+    <Link
+      className={buttonClassName({ variant: 'icon' })}
       aria-label="내 페이지"
       to={PATHS.USERS.DETAIL(username)}
     >
@@ -18,6 +19,6 @@ export const GoToMyPageButton = () => {
         username={username}
         avatarUrl={user.user_metadata?.avatar_url ?? ''}
       />
-    </Button>
+    </Link>
   );
 };

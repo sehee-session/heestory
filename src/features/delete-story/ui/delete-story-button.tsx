@@ -1,7 +1,8 @@
+import { Confirm } from '@sehee-design/react';
 import { useNavigate } from 'react-router';
 import { useDeleteStory } from '~/entities/story';
 import { PATHS } from '~/shared/constants';
-import { Button, Confirm, Icon } from '~/shared/ui';
+import { Button, Icon } from '~/shared/ui';
 
 export const DeleteStoryButton = ({ id }: { id: string }) => {
   const mutation = useDeleteStory();
@@ -24,7 +25,7 @@ export const DeleteStoryButton = ({ id }: { id: string }) => {
       description="정말로 이 글을 삭제하시겠습니까?"
       onConfirm={handleDelete}
       confirmText="글 삭제"
-      confirmVariant="warning"
+      confirmVariant="danger"
     />
   );
 };

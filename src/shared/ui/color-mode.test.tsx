@@ -3,50 +3,45 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useColorMode } from '../hooks/use-color-mode';
+import type { ColorMode } from '../constants';
 import { ColorModeToggle } from './color-mode';
 
 vi.mock('../hooks/use-color-mode', () => ({ useColorMode: vi.fn() }));
 
-const setup = ({ isDark = false, isSubmitting = false } = {}) => {
-  const toggle = vi.fn();
+const setup = ({ mode = 'system' as ColorMode, isSubmitting = false } = {}) => {
+  const setMode = vi.fn();
 
-  vi.mocked(useColorMode).mockReturnValue({
-    mode: isDark ? 'dark' : 'light',
-    isDark,
-    isSubmitting,
-    toggle,
-  });
+  vi.mocked(useColorMode).mockReturnValue({ mode, isSubmitting, setMode });
+  render(<ColorModeToggle />);
 
-  const view = render(<ColorModeToggle />);
-
-  return { ...view, toggle };
+  return { setMode, actor: userEvent.setup() };
 };
 
-describe('ColorModeToggle', () => {
-  it('라이트 모드면 해 아이콘, 다크 모드면 달 아이콘을 보여준다', () => {
-    const { container, unmount } = setup({ isDark: false });
-    expect(container.querySelector('svg')).toHaveClass('lucide-sun');
-    unmount();
+const trigger = () => screen.getByRole('combobox', { name: '색상 모드' });
 
-    const dark = setup({ isDark: true });
-    expect(dark.container.querySelector('svg')).toHaveClass('lucide-moon');
+describe('ColorModeToggle', () => {
+  it.each([
+    ['light', '라이트'],
+    ['dark', '다크'],
+    ['system', '기기 설정'],
+  ] as const)('%s 모드를 %s(으)로 알려 준다', (mode, label) => {
+    setup({ mode });
+
+    expect(trigger()).toHaveAccessibleDescription(label);
   });
 
-  it('클릭하면 toggle을 호출한다', async () => {
-    const { toggle } = setup();
+  it('기기 설정을 고르면 system으로 바꾼다', async () => {
+    const { actor, setMode } = setup({ mode: 'dark' });
 
-    await userEvent.click(
-      screen.getByRole('button', { name: '색상 모드 전환' }),
-    );
+    await actor.click(trigger());
+    await actor.click(screen.getByRole('option', { name: '기기 설정' }));
 
-    expect(toggle).toHaveBeenCalledTimes(1);
+    expect(setMode).toHaveBeenCalledWith('system');
   });
 
   it('요청 중이면 비활성화된다', () => {
     setup({ isSubmitting: true });
 
-    expect(
-      screen.getByRole('button', { name: '색상 모드 전환' }),
-    ).toBeDisabled();
+    expect(trigger()).toBeDisabled();
   });
 });

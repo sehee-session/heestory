@@ -9,7 +9,7 @@ export const action = methodHandlers({
     const formData = await request.formData();
     const mode = formData.get('mode');
 
-    if (mode !== 'dark' && mode !== 'light') {
+    if (mode !== 'dark' && mode !== 'light' && mode !== 'system') {
       return errorResponse(ACTION_ERROR.COLOR_MODE);
     }
 
@@ -17,7 +17,10 @@ export const action = methodHandlers({
       { success: true, mode },
       {
         headers: {
-          'Set-Cookie': await colorModeCookie.serialize(mode),
+          'Set-Cookie':
+            mode === 'system'
+              ? await colorModeCookie.serialize('', { maxAge: 0 })
+              : await colorModeCookie.serialize(mode),
         },
       },
     );

@@ -1,6 +1,7 @@
+import { Button } from '@sehee-design/react';
 import { Form, useNavigate } from 'react-router';
 import { useAuth, useSignOut } from '~/entities/user';
-import { Button, Icon } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 
 export const SignOutForm = () => {
   const { isAuthenticated } = useAuth();
@@ -14,7 +15,7 @@ export const SignOutForm = () => {
       const result = await mutation.mutateAsync();
       navigate(result.returnUrl);
     } catch {
-      // 에러 토스트는 ReactQueryProvider의 mutation onError가 띄운다
+      return;
     }
   };
 
@@ -28,7 +29,7 @@ export const SignOutForm = () => {
         aria-label="로그아웃"
         disabled={mutation.isPending}
       >
-        <Icon icon="signOut" />
+        <Icon icon="signOut" size={16} />
       </Button>
     </Form>
   );

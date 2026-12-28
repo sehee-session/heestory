@@ -35,7 +35,7 @@ describe('Header', () => {
     renderHeader({ text: 'stories' });
 
     expect(
-      await screen.findByRole('button', { name: '색상 모드 전환' }),
+      await screen.findByRole('combobox', { name: '색상 모드' }),
     ).toBeInTheDocument();
   });
 
@@ -55,11 +55,14 @@ describe('Header', () => {
     await screen.findByRole('button', { name: '글쓰기' });
 
     expect(
+      screen.getAllByRole('button').map((button) => button.textContent),
+    ).toEqual(['글쓰기', '저장']);
+    expect(
       screen
-        .getAllByRole('button')
-        .map(
-          (button) => button.textContent || button.getAttribute('aria-label'),
+        .getByRole('combobox', { name: '색상 모드' })
+        .compareDocumentPosition(
+          screen.getByRole('button', { name: '글쓰기' }),
         ),
-    ).toEqual(['색상 모드 전환', '글쓰기', '저장']);
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });

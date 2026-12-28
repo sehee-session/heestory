@@ -1,3 +1,4 @@
+import './shared/styles';
 import React from 'react';
 import {
   Links,
@@ -18,8 +19,7 @@ import type { AuthRootData } from './entities/user';
 import { SITE_NAME, type ColorModeRootData } from './shared/constants';
 import { pageTitle } from './shared/lib';
 import { ReactQueryProvider } from './shared/provider';
-import './shared/styles';
-import { ToastProvider } from './shared/ui';
+import { ToastProvider } from '@sehee-design/react';
 
 export const meta = ({ error }: Route.MetaArgs) => {
   if (!error) return [{ title: SITE_NAME }];

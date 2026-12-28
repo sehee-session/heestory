@@ -1,6 +1,7 @@
+import { Confirm } from '@sehee-design/react';
 import { useRevalidator } from 'react-router';
 import { useDeleteSeries } from '~/entities/series';
-import { Button, Confirm } from '~/shared/ui';
+import { Button } from '~/shared/ui';
 
 type DeleteSeriesButtonProps = {
   id: string;
@@ -23,7 +24,7 @@ export const DeleteSeriesButton = ({ id, title }: DeleteSeriesButtonProps) => {
       description={`'${title}' 시리즈를 삭제할까요? 시리즈를 지워도 글은 남아요.`}
       onConfirm={handleDelete}
       confirmText="시리즈 삭제"
-      confirmVariant="warning"
+      confirmVariant="danger"
     />
   );
 };

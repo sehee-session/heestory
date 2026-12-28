@@ -1,3 +1,5 @@
-export type ColorMode = 'dark' | 'light';
+export type ColorMode = 'light' | 'dark' | 'system';
 
-export type ColorModeRootData = { colorMode: ColorMode | null };
+export type SavedColorMode = Exclude<ColorMode, 'system'>;
+
+export type ColorModeRootData = { colorMode: SavedColorMode | null };

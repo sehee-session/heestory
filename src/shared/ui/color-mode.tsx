@@ -1,19 +1,14 @@
+import { ColorModeToggle as BaseColorModeToggle } from '@sehee-design/react';
 import { useColorMode } from '../hooks/use-color-mode';
-import { Button } from './button';
-import { Icon } from './icon';
 
 export const ColorModeToggle = () => {
-  const { isDark, isSubmitting, toggle } = useColorMode();
+  const { mode, isSubmitting, setMode } = useColorMode();
 
   return (
-    <Button
-      aria-label="색상 모드 전환"
-      variant="icon"
-      type="button"
-      onClick={toggle}
+    <BaseColorModeToggle
+      mode={mode}
+      onModeChange={setMode}
       disabled={isSubmitting}
-    >
-      {isDark ? <Icon icon="darkmode" /> : <Icon icon="lightmode" />}
-    </Button>
+    />
   );
 };

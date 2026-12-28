@@ -27,28 +27,6 @@ const setup = ({
   return renderHook(() => useColorMode());
 };
 
-const mockSystemDark = (matches: boolean) => {
-  const listeners = new Set<() => void>();
-  const mql = {
-    matches,
-    addEventListener: (_: string, listener: () => void) =>
-      listeners.add(listener),
-    removeEventListener: (_: string, listener: () => void) =>
-      listeners.delete(listener),
-  };
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn(() => mql),
-  );
-
-  return {
-    change: (next: boolean) => {
-      mql.matches = next;
-      listeners.forEach((listener) => listener());
-    },
-  };
-};
-
 describe('useColorMode', () => {
   beforeEach(() => {
     submit.mockReset();
@@ -56,62 +34,47 @@ describe('useColorMode', () => {
 
   afterEach(() => {
     delete document.documentElement.dataset.theme;
-    vi.unstubAllGlobals();
   });
 
   it('root loader의 colorMode로 시작한다', () => {
     const { result } = setup({ colorMode: 'dark' });
 
     expect(result.current.mode).toBe('dark');
-    expect(result.current.isDark).toBe(true);
   });
 
-  it('root 데이터가 없으면 light로 시작한다', () => {
+  it('저장된 모드가 없으면 system이고 data-theme를 붙이지 않는다', () => {
     const { result } = setup({});
 
-    expect(result.current.mode).toBe('light');
-    expect(result.current.isDark).toBe(false);
+    expect(result.current.mode).toBe('system');
+    expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
-  describe('저장된 모드가 없을 때(시스템 설정)', () => {
-    it('시스템이 다크면 다크로 보고, html data-theme는 붙이지 않는다', () => {
-      mockSystemDark(true);
-      const { result } = setup({});
+  it('system을 고르면 data-theme를 지우고 서버에 알린다', () => {
+    document.documentElement.dataset.theme = 'dark';
+    const { result } = setup({ colorMode: 'dark' });
 
-      expect(result.current.isDark).toBe(true);
-      expect(document.documentElement.dataset.theme).toBeUndefined();
-    });
+    act(() => result.current.setMode('system'));
 
-    it('시스템 설정이 바뀌면 따라간다', () => {
-      const system = mockSystemDark(false);
-      const { result } = setup({});
-
-      expect(result.current.isDark).toBe(false);
-
-      act(() => system.change(true));
-
-      expect(result.current.isDark).toBe(true);
-    });
-
-    it('toggle하면 시스템과 반대 모드로 저장한다', () => {
-      mockSystemDark(true);
-      const { result } = setup({});
-
-      act(() => result.current.toggle());
-
-      expect(result.current.mode).toBe('light');
-      expect(document.documentElement.dataset.theme).toBe('light');
-      expect(submit).toHaveBeenCalledWith(
-        { mode: 'light' },
-        { method: 'patch', action: '/color-mode' },
-      );
-    });
+    expect(result.current.mode).toBe('system');
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(submit).toHaveBeenCalledWith(
+      { mode: 'system' },
+      { method: 'patch', action: '/color-mode' },
+    );
   });
 
-  it('toggle하면 모드를 바꾸고 html data-theme와 서버에 반영한다', () => {
+  it('지금 모드를 다시 고르면 요청하지 않는다', () => {
+    const { result } = setup({ colorMode: 'dark' });
+
+    act(() => result.current.setMode('dark'));
+
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('모드를 고르면 html data-theme와 서버에 반영한다', () => {
     const { result } = setup({ colorMode: 'light' });
 
-    act(() => result.current.toggle());
+    act(() => result.current.setMode('dark'));
 
     expect(result.current.mode).toBe('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
@@ -120,7 +83,7 @@ describe('useColorMode', () => {
       { method: 'patch', action: '/color-mode' },
     );
 
-    act(() => result.current.toggle());
+    act(() => result.current.setMode('light'));
 
     expect(result.current.mode).toBe('light');
     expect(submit).toHaveBeenLastCalledWith(
@@ -129,12 +92,12 @@ describe('useColorMode', () => {
     );
   });
 
-  it('요청 중이면 toggle을 무시한다', () => {
+  it('요청 중이면 선택을 무시한다', () => {
     const { result } = setup({ colorMode: 'light', state: 'submitting' });
 
     expect(result.current.isSubmitting).toBe(true);
 
-    act(() => result.current.toggle());
+    act(() => result.current.setMode('dark'));
 
     expect(result.current.mode).toBe('light');
     expect(document.documentElement.dataset.theme).toBeUndefined();
@@ -163,7 +126,7 @@ describe('useColorMode', () => {
     it('저장에 성공하면 바뀐 모드를 유지한다', () => {
       const { result, rerender } = setup({ colorMode: 'light' });
 
-      act(() => result.current.toggle());
+      act(() => result.current.setMode('dark'));
       finishSubmit(rerender, { success: true });
 
       expect(result.current.mode).toBe('dark');
@@ -176,7 +139,7 @@ describe('useColorMode', () => {
     ])('%s 이면 이전 모드로 되돌린다', (_, data) => {
       const { result, rerender } = setup({ colorMode: 'light' });
 
-      act(() => result.current.toggle());
+      act(() => result.current.setMode('dark'));
       expect(result.current.mode).toBe('dark');
 
       finishSubmit(rerender, data);
@@ -185,21 +148,20 @@ describe('useColorMode', () => {
       expect(document.documentElement.dataset.theme).toBe('light');
     });
 
-    it('저장된 모드가 없던 상태에서 실패하면 data-theme를 지워 시스템 설정으로 되돌린다', () => {
-      mockSystemDark(true);
+    it('저장된 모드가 없던 상태에서 실패하면 data-theme를 지워 system으로 되돌린다', () => {
       const { result, rerender } = setup({});
 
-      act(() => result.current.toggle());
+      act(() => result.current.setMode('dark'));
       finishSubmit(rerender, { success: false });
 
-      expect(result.current.isDark).toBe(true);
+      expect(result.current.mode).toBe('system');
       expect(document.documentElement.dataset.theme).toBeUndefined();
     });
 
     it('요청을 보내기 전 idle 상태에서는 되돌리지 않는다', () => {
       const { result, rerender } = setup({ colorMode: 'light' });
 
-      act(() => result.current.toggle());
+      act(() => result.current.setMode('dark'));
       rerender();
 
       expect(result.current.mode).toBe('dark');

@@ -4,7 +4,7 @@ import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 import { extractHeadings } from '../lib/extract-headings';
 import { remarkHeadingId } from '../lib/remark-heading-id';
-import { toast } from '../lib/toast';
+import { toast } from '@sehee-design/react';
 import { Button } from './button';
 import { Icon } from './icon';
 import * as styles from './md-viewer.css';

@@ -4,10 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '../api/api-error';
-import { toast } from '../lib/toast';
+import { toast } from '@sehee-design/react';
 import { ReactQueryProvider } from './react-query-provider';
 
-vi.mock('../lib/toast', () => ({
+vi.mock('@sehee-design/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@sehee-design/react')>()),
   toast: {
     loading: vi.fn(() => 'toast-1'),
     success: vi.fn(),

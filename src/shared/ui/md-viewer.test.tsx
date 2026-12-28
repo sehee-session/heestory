@@ -2,11 +2,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toast } from '../lib/toast';
+import { toast } from '@sehee-design/react';
 import { MarkdownViewer } from './md-viewer';
 import * as styles from './md-viewer.css';
 
-vi.mock('../lib/toast', () => ({
+vi.mock('@sehee-design/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@sehee-design/react')>()),
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 

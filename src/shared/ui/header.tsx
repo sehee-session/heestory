@@ -1,3 +1,4 @@
+import { Appbar } from '@sehee-design/react';
 import React from 'react';
 import { Link } from 'react-router';
 import { ColorModeToggle } from './color-mode';
@@ -10,17 +11,17 @@ type HeaderProps = {
 
 export const Header = ({ text, actions }: HeaderProps) => {
   return (
-    <header className={styles.header}>
-      <div className={styles.logo}>
+    <Appbar.Root>
+      <Appbar.Leading className={styles.logo}>
         <Link to="/" aria-label="홈" className={styles.home}>
           ~/
         </Link>
-        {text}
-      </div>
-      <div className={styles.actions}>
+        <Appbar.Title>{text}</Appbar.Title>
+      </Appbar.Leading>
+      <Appbar.Actions>
         <ColorModeToggle />
         {actions}
-      </div>
-    </header>
+      </Appbar.Actions>
+    </Appbar.Root>
   );
 };

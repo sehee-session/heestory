@@ -41,6 +41,16 @@ describe('PATCH /color-mode', () => {
     expect(setCookie).toMatch(/SameSite=Lax/i);
   });
 
+  it('system이면 저장한 쿠키를 만료시킨다', async () => {
+    const result = await toRouteResult(await run('system'));
+
+    expect(result).toMatchObject({
+      status: 200,
+      body: { success: true, mode: 'system' },
+    });
+    expect(result.headers.get('Set-Cookie')).toMatch(/Max-Age=0/i);
+  });
+
   it.each([undefined, 'blue', ''])(
     '잘못된 모드(%j)는 400이고 쿠키를 굽지 않는다',
     async (mode) => {
