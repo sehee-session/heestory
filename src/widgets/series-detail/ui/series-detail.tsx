@@ -1,8 +1,16 @@
+import {
+  Button,
+  Feedback,
+  Typography,
+  VStack,
+  buttonClassName,
+} from '@sehee-design/react';
+import { Link } from 'react-router';
 import type { SeriesDetail as SeriesDetailData } from '~/entities/series';
 import { StoryCard } from '~/entities/story';
 import { UserAuthor } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
-import { Button, Feedback, Icon } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 import {
   SERIES_STORY_ORDER,
   type SeriesStoryOrder,
@@ -54,15 +62,15 @@ export const SeriesDetail = ({
           }}
         />
         <div className={styles.titleRow}>
-          <h1 className={styles.title}>{series.title}</h1>
+          <Typography variant="h1">{series.title}</Typography>
           {canManage && series.author && (
-            <Button
-              variant="icon"
+            <Link
+              className={buttonClassName({ variant: 'icon' })}
               aria-label="시리즈 관리"
               to={PATHS.USERS.SERIES(series.author.username)}
             >
-              <Icon icon="series" />
-            </Button>
+              <Icon icon="series" size={16} />
+            </Link>
           )}
         </div>
         <div className={styles.info}>
@@ -86,7 +94,7 @@ export const SeriesDetail = ({
           title="아직 이 시리즈에 글이 없습니다."
         />
       ) : (
-        <div className={styles.list}>
+        <VStack divider className={styles.list}>
           {stories.map(({ number, ...story }) => (
             <article key={story.id}>
               <StoryCard
@@ -95,7 +103,7 @@ export const SeriesDetail = ({
               />
             </article>
           ))}
-        </div>
+        </VStack>
       )}
     </div>
   );

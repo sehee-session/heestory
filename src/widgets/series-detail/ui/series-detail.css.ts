@@ -28,10 +28,6 @@ export const titleRow = style({
   gap: vars.spacing.sm,
 });
 
-export const title = style({
-  margin: 0,
-});
-
 export const info = style({
   display: 'flex',
   alignItems: 'center',
@@ -49,8 +45,6 @@ export const count = style({
 });
 
 export const list = style({
-  display: 'flex',
-  flexDirection: 'column',
   padding: vars.spacing.md,
 });
 
