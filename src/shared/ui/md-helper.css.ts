@@ -16,26 +16,15 @@ export const group = style({
 });
 
 export const headingSelect = style({
-  height: '2.5rem',
   minWidth: '6rem',
-  padding: `0 ${vars.spacing.sm}`,
   border: 'none',
-  borderRadius: vars.radius.md,
-  outline: 'none',
   background: 'transparent',
-  color: vars.color.text,
   fontSize: vars.fontSize.sm,
   fontWeight: vars.fontWeight.medium,
-  fontFamily: 'inherit',
   cursor: 'pointer',
 
   ':hover': {
     background: vars.color.surface,
-  },
-
-  ':focus-visible': {
-    outline: `2px solid ${vars.color.accent}`,
-    outlineOffset: 2,
   },
 });
 

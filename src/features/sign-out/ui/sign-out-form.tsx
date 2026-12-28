@@ -29,7 +29,7 @@ export const SignOutForm = () => {
         aria-label="로그아웃"
         disabled={mutation.isPending}
       >
-        <Icon icon="signOut" size={16} />
+        <Icon icon="signOut" />
       </Button>
     </Form>
   );

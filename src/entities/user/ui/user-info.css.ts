@@ -28,9 +28,3 @@ export const link = style({
     [`${linkedRoot}:hover &`]: { textDecoration: 'underline' },
   },
 });
-
-export const intro = style({
-  fontSize: vars.fontSize.sm,
-  color: vars.color.textDim,
-  lineHeight: 1.5,
-});

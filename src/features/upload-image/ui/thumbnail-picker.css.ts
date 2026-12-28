@@ -1,18 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '~/shared/styles';
 
-export const input = style({
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: 'hidden',
-  clip: 'rect(0, 0, 0, 0)',
-  whiteSpace: 'nowrap',
-  border: 0,
-});
-
 const placeholder = style({
   display: 'flex',
   alignItems: 'center',
@@ -36,6 +24,8 @@ export const spinner = style({
 export const empty = style([
   placeholder,
   {
+    height: 'auto',
+    fontWeight: vars.fontWeight.regular,
     cursor: 'pointer',
     transition: 'border-color 150ms ease, color 150ms ease',
     ':hover': {

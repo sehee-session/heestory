@@ -153,3 +153,16 @@ describe('SeriesForm', () => {
     expect(second).toHaveValue('B');
   });
 });
+
+describe('시리즈 제목 입력칸', () => {
+  it('오류 문구를 입력칸에 연결한다', async () => {
+    const user = userEvent.setup();
+    render(<TestSeriesForm />);
+
+    await user.click(submit());
+
+    const alert = await screen.findByRole('alert');
+    expect(getTitle()).toHaveAttribute('aria-invalid', 'true');
+    expect(getTitle()).toHaveAttribute('aria-describedby', alert.id);
+  });
+});

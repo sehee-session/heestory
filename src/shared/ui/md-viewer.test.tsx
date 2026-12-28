@@ -1,10 +1,9 @@
+import { Table, Icon, type IconName, toast } from '@sehee-design/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Icon, type IconName, toast } from '@sehee-design/react';
 import { MarkdownViewer } from './md-viewer';
-import * as styles from './md-viewer.css';
 
 vi.mock('@sehee-design/react', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@sehee-design/react')>()),
@@ -51,12 +50,33 @@ describe('MarkdownViewer', () => {
     expect(screen.getByText('old').tagName).toBe('DEL');
   });
 
-  it('표를 가로 스크롤 wrapper로 감싼다', () => {
-    render(<MarkdownViewer content={'| a | b |\n| - | - |\n| 1 | 2 |'} />);
-
-    expect(screen.getByRole('table').parentElement).toHaveClass(
-      styles.tableWrapper,
+  it('표를 디자인 시스템 Table로 그린다', () => {
+    const view = render(
+      <Table.Root>
+        <Table.Header>
+          <Table.Row>
+            <Table.Head>a</Table.Head>
+          </Table.Row>
+        </Table.Header>
+      </Table.Root>,
     );
+    const expected = (selector: string) => [
+      ...view.container.querySelector(selector)!.classList,
+    ];
+    const classes = ['div', 'table', 'thead', 'tr', 'th'].map(
+      (selector) => [selector, expected(selector)] as const,
+    );
+    view.unmount();
+
+    const { container } = render(
+      <MarkdownViewer content={'| a | b |\n| - | - |\n| 1 | 2 |'} />,
+    );
+
+    for (const [selector, names] of classes) {
+      expect(container.querySelector(`article ${selector}`)).toHaveClass(
+        ...names,
+      );
+    }
   });
 
   it('http·https 링크는 새 탭으로 연다', () => {

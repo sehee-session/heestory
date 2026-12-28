@@ -7,7 +7,6 @@ export const root = style({
 });
 
 export const date = style({
-  color: vars.color.textDim,
-  fontSize: vars.fontSize.xs,
+  display: 'block',
   textAlign: 'end',
 });

@@ -1,4 +1,4 @@
-import { VisuallyHidden, VStack } from '@sehee-design/react';
+import { Image, VisuallyHidden, VStack, Typography } from '@sehee-design/react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
 import { Icon } from '~/shared/ui';
@@ -17,26 +17,28 @@ export const StorySeriesNav = ({
   return (
     <VStack as="nav" gap="sm" aria-label="시리즈" className={styles.root}>
       <Link to={PATHS.SERIES.DETAIL(id)} className={styles.series}>
-        <img
+        <Image
           className={styles.thumbnail}
-          src={thumbnailUrl || '/no-image.png'}
+          src={thumbnailUrl}
+          fallbackSrc="/no-image.png"
           alt=""
-          onError={(event) => {
-            event.currentTarget.onerror = null;
-            event.currentTarget.src = '/no-image.png';
-          }}
         />
-        <span className={styles.info}>
-          <span className={styles.position}>
+        <VStack gap="xs" className={styles.info}>
+          <Typography as="span" variant="caption" color="dim">
             시리즈 · <span aria-hidden>{`${number}/${total}편`}</span>
             <VisuallyHidden>{`${total}편 중 ${number}편`}</VisuallyHidden>
-          </span>
+          </Typography>
           <span className={styles.seriesTitle}>{title}</span>
-        </span>
-        <span className={styles.more}>
+        </VStack>
+        <Typography
+          as="span"
+          variant="small"
+          color="dim"
+          className={styles.more}
+        >
           <span className={styles.moreLabel}>시리즈 보러가기</span>
-          <Icon icon="next" size={16} aria-hidden />
-        </span>
+          <Icon icon="next" aria-hidden />
+        </Typography>
       </Link>
       {(prev || next) && (
         <div className={styles.pager}>
@@ -46,12 +48,21 @@ export const StorySeriesNav = ({
               rel="prev"
               className={styles.pagerItem}
             >
-              <span className={styles.pagerLabel}>
+              <Typography
+                as="span"
+                variant="caption"
+                color="dim"
+                className={styles.pagerLabel}
+              >
                 <Icon icon="prev" size={14} aria-hidden /> 이전 글
-              </span>
-              <span className={styles.pagerTitle}>
+              </Typography>
+              <Typography
+                as="span"
+                variant="small"
+                className={styles.pagerTitle}
+              >
                 {`${prev.number}편 · ${prev.title}`}
-              </span>
+              </Typography>
             </Link>
           )}
           {next && (
@@ -60,12 +71,21 @@ export const StorySeriesNav = ({
               rel="next"
               className={styles.pagerNext}
             >
-              <span className={styles.pagerLabel}>
+              <Typography
+                as="span"
+                variant="caption"
+                color="dim"
+                className={styles.pagerLabel}
+              >
                 다음 글 <Icon icon="next" size={14} aria-hidden />
-              </span>
-              <span className={styles.pagerTitle}>
+              </Typography>
+              <Typography
+                as="span"
+                variant="small"
+                className={styles.pagerTitle}
+              >
                 {`${next.number}편 · ${next.title}`}
-              </span>
+              </Typography>
             </Link>
           )}
         </div>
