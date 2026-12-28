@@ -5,6 +5,7 @@ import {
   VStack,
   buttonClassName,
   HStack,
+  Image,
 } from '@sehee-design/react';
 import { Link } from 'react-router';
 import type { SeriesDetail as SeriesDetailData } from '~/entities/series';
@@ -53,14 +54,11 @@ export const SeriesDetail = ({
   return (
     <div className={styles.root}>
       <VStack as="header" gap="sm" className={styles.header}>
-        <img
+        <Image
           className={styles.thumbnail}
-          src={series.thumbnailUrl || '/no-image.png'}
+          src={series.thumbnailUrl}
+          fallbackSrc="/no-image.png"
           alt=""
-          onError={(event) => {
-            event.currentTarget.onerror = null;
-            event.currentTarget.src = '/no-image.png';
-          }}
         />
         <HStack gap="sm" align="start" justify="between">
           <Typography variant="h1">{series.title}</Typography>

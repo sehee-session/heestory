@@ -1,3 +1,4 @@
+import { Image } from '@sehee-design/react';
 import * as styles from './story-thumbnail.css';
 
 export const StoryThumbnail = ({
@@ -5,13 +6,10 @@ export const StoryThumbnail = ({
 }: {
   thumbnailUrl: string | null;
 }) => (
-  <img
+  <Image
     className={styles.thumbnail}
-    src={thumbnailUrl || '/no-image.png'}
+    src={thumbnailUrl}
+    fallbackSrc="/no-image.png"
     alt=""
-    onError={(event) => {
-      event.currentTarget.onerror = null;
-      event.currentTarget.src = '/no-image.png';
-    }}
   />
 );

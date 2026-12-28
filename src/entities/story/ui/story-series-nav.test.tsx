@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { StorySeries } from '../model/entity';
 import { StorySeriesNav } from './story-series-nav';
@@ -126,5 +126,19 @@ describe('StorySeriesNav', () => {
     renderNav({ ...SERIES, number: 1, total: 1, prev: null, next: null });
 
     expect(within(getNav()).getAllByRole('link')).toEqual([getSeriesLink()]);
+  });
+
+  it('화면이 준비되기 전에 실패한 이미지는 다시 불러온다', () => {
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(
+      true,
+    );
+    const setAttribute = vi.spyOn(HTMLImageElement.prototype, 'setAttribute');
+
+    renderNav(SERIES);
+
+    const sources = setAttribute.mock.calls.filter(([name]) => name === 'src');
+    expect(sources.length).toBeGreaterThan(1);
+    expect(new Set(sources.map(([, value]) => value)).size).toBe(1);
+    vi.restoreAllMocks();
   });
 });

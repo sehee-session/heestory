@@ -216,4 +216,21 @@ describe('SeriesDetail', () => {
     expect(second.nextElementSibling?.tagName).toBe('HR');
     expect(third.nextElementSibling).toBeNull();
   });
+
+  it('화면이 준비되기 전에 실패한 이미지는 다시 불러온다', () => {
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(
+      true,
+    );
+    const setAttribute = vi.spyOn(HTMLImageElement.prototype, 'setAttribute');
+
+    renderDetail();
+
+    const cover = within(header()).getByRole('presentation');
+    const sources = setAttribute.mock.calls.filter(
+      ([name], index) =>
+        name === 'src' && setAttribute.mock.contexts[index] === cover,
+    );
+    expect(sources.length).toBeGreaterThan(1);
+    vi.restoreAllMocks();
+  });
 });

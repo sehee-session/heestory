@@ -1,4 +1,4 @@
-import { VisuallyHidden, VStack } from '@sehee-design/react';
+import { Image, VisuallyHidden, VStack } from '@sehee-design/react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
 import { Icon } from '~/shared/ui';
@@ -17,14 +17,11 @@ export const StorySeriesNav = ({
   return (
     <VStack as="nav" gap="sm" aria-label="시리즈" className={styles.root}>
       <Link to={PATHS.SERIES.DETAIL(id)} className={styles.series}>
-        <img
+        <Image
           className={styles.thumbnail}
-          src={thumbnailUrl || '/no-image.png'}
+          src={thumbnailUrl}
+          fallbackSrc="/no-image.png"
           alt=""
-          onError={(event) => {
-            event.currentTarget.onerror = null;
-            event.currentTarget.src = '/no-image.png';
-          }}
         />
         <span className={styles.info}>
           <span className={styles.position}>
