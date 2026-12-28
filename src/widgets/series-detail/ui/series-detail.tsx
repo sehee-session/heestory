@@ -70,7 +70,7 @@ export const SeriesDetail = ({
               aria-label="시리즈 관리"
               to={PATHS.USERS.SERIES(series.author.username)}
             >
-              <Icon icon="series" size={16} />
+              <Icon icon="series" />
             </Link>
           )}
         </HStack>
@@ -84,7 +84,7 @@ export const SeriesDetail = ({
               aria-label={`정렬, ${label}`}
               onClick={() => onOrderChange(next)}
             >
-              <Icon icon="sort" size={16} /> {label}
+              <Icon icon="sort" /> {label}
             </Button>
           )}
         </HStack>

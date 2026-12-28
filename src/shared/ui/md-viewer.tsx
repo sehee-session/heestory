@@ -84,11 +84,7 @@ const MarkdownCodeBlock = ({
         className={styles.copyButton}
         onClick={handleCopy}
       >
-        {copied ? (
-          <Icon icon="copySuccess" size={16} />
-        ) : (
-          <Icon icon="copy" size={16} />
-        )}
+        {copied ? <Icon icon="copySuccess" /> : <Icon icon="copy" />}
       </Button>
       <pre {...props}>{children}</pre>
     </div>

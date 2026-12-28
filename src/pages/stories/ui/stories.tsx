@@ -28,7 +28,7 @@ const Page = () => {
           <Tabs.List>
             {tabs.map(({ label, value, icon }) => (
               <Tabs.Tab key={value} value={value} className={styles.tab}>
-                {<Icon icon={icon} size={16} />} {label}
+                {<Icon icon={icon} />} {label}
               </Tabs.Tab>
             ))}
           </Tabs.List>

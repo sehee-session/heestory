@@ -35,7 +35,7 @@ export const StorySeriesNav = ({
         </span>
         <span className={styles.more}>
           <span className={styles.moreLabel}>시리즈 보러가기</span>
-          <Icon icon="next" size={16} aria-hidden />
+          <Icon icon="next" aria-hidden />
         </span>
       </Link>
       {(prev || next) && (

@@ -127,14 +127,14 @@ const Page = ({ params }: Route.ComponentProps) => {
                   aria-label="시리즈 관리"
                   to={PATHS.USERS.SERIES(user.username)}
                 >
-                  <Icon icon="series" size={16} />
+                  <Icon icon="series" />
                 </Link>
                 <Link
                   className={buttonClassName({ variant: 'icon' })}
                   aria-label="프로필 수정"
                   to={PATHS.USERS.EDIT(user.username)}
                 >
-                  <Icon key="settings" icon="settings" size={16} />
+                  <Icon key="settings" icon="settings" />
                 </Link>
               </>
             ) : undefined
@@ -147,7 +147,7 @@ const Page = ({ params }: Route.ComponentProps) => {
           <Tabs.List className={styles.tabs}>
             {tabs.map(({ label, value, icon }) => (
               <Tabs.Tab key={value} value={value} className={styles.tab}>
-                <Icon icon={icon} size={16} /> {label}
+                <Icon icon={icon} /> {label}
               </Tabs.Tab>
             ))}
           </Tabs.List>

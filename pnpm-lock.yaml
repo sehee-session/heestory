@@ -220,8 +220,8 @@ importers:
   .:
     dependencies:
       '@sehee-design/react':
-        specifier: ^0.1.0
-        version: 0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.2.0
+        version: 0.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@supabase/ssr':
         specifier: ^0.12.7
         version: 0.12.7(@supabase/supabase-js@2.119.0)
@@ -1562,10 +1562,10 @@ packages:
         integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==,
       }
 
-  '@sehee-design/react@0.1.0':
+  '@sehee-design/react@0.2.0':
     resolution:
       {
-        integrity: sha512-/IJdqu12GFvRJL/1kBZ2KrHptZLsr/GaX2xUyeACfKVsc6v5TLCj6Z7gIXfRI/7apDgLMBM9shCbR0HOGc79FQ==,
+        integrity: sha512-Q0Vl9NKnNW+0FvyHH96WpXhtfMg+vzv7/NF+tHOV/5WaiGsF/3NSChwpbo5fbDK4GuBGTnYgVDdMoeATgmr7PQ==,
       }
     peerDependencies:
       react: ^19.0.0
@@ -6388,7 +6388,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.1': {}
 
-  '@sehee-design/react@0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@sehee-design/react@0.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@sehee-design/tokens': 0.1.0
       react: 19.3.1

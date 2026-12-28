@@ -19,7 +19,7 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@sehee-design/react": "^0.1.0",
+    "@sehee-design/react": "^0.2.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "@tanstack/react-form": "^1.33.5",

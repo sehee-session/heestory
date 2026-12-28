@@ -74,7 +74,7 @@ export const ThumbnailPicker = ({
         </>
       ) : (
         <button type="button" className={styles.empty} onClick={openFileDialog}>
-          <Icon icon="image" />
+          <Icon icon="image" size={24} />
           {label} 추가
         </button>
       )}
