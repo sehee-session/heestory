@@ -44,10 +44,7 @@ export const thumbnail = style({
 });
 
 export const info = style({
-  display: 'flex',
   flex: 1,
-  flexDirection: 'column',
-  gap: vars.spacing.xs,
   minWidth: 0,
 });
 

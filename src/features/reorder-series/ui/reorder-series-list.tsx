@@ -46,7 +46,7 @@ export const ReorderSeriesList = ({
             <div className={styles.item}>
               <span className={styles.order}>{index + 1}</span>
               <span className={styles.title}>{item.title}</span>
-              <span className={styles.moves}>
+              <HStack gap="xs">
                 <Button
                   type="button"
                   variant="icon"
@@ -65,7 +65,7 @@ export const ReorderSeriesList = ({
                 >
                   <Icon icon="down" />
                 </Button>
-              </span>
+              </HStack>
             </div>
           </li>
         ))}

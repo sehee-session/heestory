@@ -23,13 +23,13 @@ export const StorySeriesNav = ({
           fallbackSrc="/no-image.png"
           alt=""
         />
-        <span className={styles.info}>
+        <VStack gap="xs" className={styles.info}>
           <Typography as="span" variant="caption" color="dim">
             시리즈 · <span aria-hidden>{`${number}/${total}편`}</span>
             <VisuallyHidden>{`${total}편 중 ${number}편`}</VisuallyHidden>
           </Typography>
           <span className={styles.seriesTitle}>{title}</span>
-        </span>
+        </VStack>
         <Typography
           as="span"
           variant="small"

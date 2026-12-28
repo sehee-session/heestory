@@ -21,7 +21,7 @@ export const StatusUI = ({
   description,
   actions,
 }: ErrorPageProps) => (
-  <div className={styles.root}>
+  <VStack gap="xs" className={styles.root}>
     <Header text={code} />
 
     <VStack as="main" gap="md" className={styles.content}>
@@ -51,5 +51,5 @@ export const StatusUI = ({
       <span>{code.replaceAll(' ', '_').toUpperCase()}</span>
       <span>KEEP BUILDING. KEEP SHARING.</span>
     </HStack>
-  </div>
+  </VStack>
 );

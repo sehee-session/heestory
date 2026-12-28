@@ -52,7 +52,7 @@ export const SeriesDetail = ({
   const { label, next } = ORDER_OPTION[order];
 
   return (
-    <div className={styles.root}>
+    <VStack gap="xs" className={styles.root}>
       <VStack as="header" gap="sm" className={styles.header}>
         <Image
           className={styles.thumbnail}
@@ -115,6 +115,6 @@ export const SeriesDetail = ({
           ))}
         </VStack>
       )}
-    </div>
+    </VStack>
   );
 };

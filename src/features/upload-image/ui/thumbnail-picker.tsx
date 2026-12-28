@@ -52,10 +52,10 @@ export const ThumbnailPicker = ({
         onChange={handleFileChange}
       />
       {mutation.isPending ? (
-        <div className={styles.uploading}>
+        <HStack gap="sm" justify="center" className={styles.uploading}>
           <Spinner size="md" className={styles.spinner} />
           <span>업로드 중...</span>
-        </div>
+        </HStack>
       ) : value ? (
         <>
           <img className={styles.image} src={value} alt={`${label} 미리보기`} />

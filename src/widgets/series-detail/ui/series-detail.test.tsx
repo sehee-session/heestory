@@ -1,4 +1,4 @@
-import { Typography } from '@sehee-design/react';
+import { Typography, VStack } from '@sehee-design/react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub } from 'react-router';
@@ -254,5 +254,24 @@ describe('작은 글자를 디자인 시스템 Typography로 그린다', () => {
 
     expect(screen.getByText('글 3개')).toHaveClass(...expected);
     expect(screen.getByText('1편')).toHaveClass(...expected);
+  });
+});
+
+describe('Stack 배치', () => {
+  const stackClasses = () => {
+    const view = render(<VStack gap="xs" />);
+    const classes = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    return classes;
+  };
+
+  it('디자인 시스템 Stack으로 배치한다', () => {
+    const expected = stackClasses();
+    renderDetail();
+
+    expect(
+      screen.getByRole('heading', { level: 1 }).closest('header')!
+        .parentElement,
+    ).toHaveClass(...expected);
   });
 });
