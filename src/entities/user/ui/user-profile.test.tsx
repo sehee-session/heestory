@@ -1,3 +1,4 @@
+import { Typography } from '@sehee-design/react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -116,5 +117,28 @@ describe('UserInfo', () => {
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'hee' })).toBeInTheDocument();
+  });
+});
+
+describe('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+  const typography = (props: React.ComponentProps<typeof Typography>) => {
+    const view = render(<Typography {...props}>x</Typography>);
+    const classes = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    return classes;
+  };
+
+  it('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+    const intro = typography({ as: 'p', variant: 'small', color: 'dim' });
+    const name = typography({ as: 'span', variant: 'small' });
+    withRouter(
+      <>
+        <UserInfo username="hee" intro="소개" />
+        <UserAuthor username="writer" avatarUrl={null} />
+      </>,
+    );
+
+    expect(screen.getByText('소개')).toHaveClass(...intro);
+    expect(screen.getByText('writer')).toHaveClass(...name);
   });
 });

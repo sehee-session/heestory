@@ -15,7 +15,6 @@ export const list = style({
 });
 
 export const empty = style({
-  color: vars.color.textDim,
   textAlign: 'center',
   padding: vars.spacing.xl,
 });

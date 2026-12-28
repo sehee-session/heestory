@@ -38,8 +38,6 @@ export const heading = style({
 });
 
 export const description = style({
-  color: vars.color.textDim,
-  fontSize: vars.fontSize.md,
   lineHeight: 1.7,
 });
 

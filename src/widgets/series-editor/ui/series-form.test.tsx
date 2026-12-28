@@ -1,3 +1,4 @@
+import { Typography } from '@sehee-design/react';
 import { useForm } from '@tanstack/react-form';
 import { render as rtlRender, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -151,5 +152,24 @@ describe('SeriesForm', () => {
     expect(first.id).not.toBe(second.id);
     expect(first).toHaveValue('A');
     expect(second).toHaveValue('B');
+  });
+});
+
+describe('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+  const typography = (props: React.ComponentProps<typeof Typography>) => {
+    const view = rtlRender(<Typography {...props}>x</Typography>);
+    const classes = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    return classes;
+  };
+
+  it('작은 글자를 디자인 시스템 Typography로 그린다', async () => {
+    const expected = typography({ as: 'p', variant: 'small', color: 'danger' });
+    const user = userEvent.setup();
+    render(<TestSeriesForm />);
+
+    await user.click(submit());
+
+    expect(await screen.findByRole('alert')).toHaveClass(...expected);
   });
 });

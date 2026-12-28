@@ -74,7 +74,9 @@ export const SeriesDetail = ({
         </HStack>
         <HStack gap="sm">
           {series.author && <UserAuthor {...series.author} />}
-          <span className={styles.count}>글 {series.stories.length}개</span>
+          <Typography as="span" variant="caption" color="dim">
+            글 {series.stories.length}개
+          </Typography>
           {series.stories.length > 1 && (
             <Button
               variant="ghost"
@@ -98,7 +100,16 @@ export const SeriesDetail = ({
             <article key={story.id}>
               <StoryCard
                 {...story}
-                author={<span className={styles.number}>{number}편</span>}
+                author={
+                  <Typography
+                    as="span"
+                    variant="caption"
+                    color="dim"
+                    className={styles.number}
+                  >
+                    {number}편
+                  </Typography>
+                }
               />
             </article>
           ))}

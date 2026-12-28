@@ -23,17 +23,10 @@ export const order = style({
   fontSize: vars.fontSize.sm,
 });
 
-export const count = style({
-  color: vars.color.textDim,
-  fontSize: vars.fontSize.xs,
-});
-
 export const list = style({
   padding: vars.spacing.md,
 });
 
 export const number = style({
-  color: vars.color.textDim,
-  fontSize: vars.fontSize.xs,
   fontWeight: vars.fontWeight.bold,
 });

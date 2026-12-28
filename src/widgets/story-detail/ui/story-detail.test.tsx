@@ -1,9 +1,11 @@
+import { Typography } from '@sehee-design/react';
 import { render, screen, within } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { createQueryWrapper } from '~/shared/config/test-utils';
 import { StoryDetail } from './story-detail';
+import * as styles from './story-detail.css';
 
 const story = {
   thumbnailUrl: 'https://cdn.test/a.png',
@@ -110,6 +112,29 @@ describe('StoryDetail', () => {
     expect(screen.getByRole('presentation')).toHaveAttribute(
       'src',
       '/no-image.png',
+    );
+  });
+});
+
+describe('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+  const typography = (props: React.ComponentProps<typeof Typography>) => {
+    const view = render(<Typography {...props}>x</Typography>);
+    const classes = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    return classes;
+  };
+
+  it('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+    const expected = typography({
+      as: 'time',
+      variant: 'caption',
+      color: 'dim',
+    });
+    render(<StoryDetail {...story} />);
+
+    expect(screen.getByText('2026. 03. 15.')).toHaveClass(
+      ...expected,
+      ...styles.date.split(' '),
     );
   });
 });

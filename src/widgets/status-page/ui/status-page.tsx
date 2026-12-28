@@ -1,5 +1,10 @@
 import { Link } from 'react-router';
-import { buttonClassName, HStack, VStack } from '@sehee-design/react';
+import {
+  buttonClassName,
+  HStack,
+  VStack,
+  Typography,
+} from '@sehee-design/react';
 import { Header } from '~/shared/ui';
 import * as styles from './status-page.css';
 
@@ -23,7 +28,9 @@ export const StatusUI = ({
       <VStack as="section" gap="md" className={styles.message}>
         <span className={styles.code}>{code}</span>
         <h1 className={styles.heading}>{title}</h1>
-        <p className={styles.description}>{description}</p>
+        <Typography color="dim" className={styles.description}>
+          {description}
+        </Typography>
 
         <HStack justify="center" wrap>
           <Link to="/" className={buttonClassName()}>

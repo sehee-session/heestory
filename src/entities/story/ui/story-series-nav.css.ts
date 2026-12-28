@@ -51,11 +51,6 @@ export const info = style({
   minWidth: 0,
 });
 
-export const position = style({
-  color: vars.color.textDim,
-  fontSize: vars.fontSize.xs,
-});
-
 export const seriesTitle = style({
   overflow: 'hidden',
   color: vars.color.text,
@@ -70,8 +65,6 @@ export const more = style({
   flex: 'none',
   alignItems: 'center',
   gap: vars.spacing.xs,
-  color: vars.color.textDim,
-  fontSize: vars.fontSize.sm,
 });
 
 export const moreLabel = style({
@@ -109,15 +102,12 @@ export const pagerLabel = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: vars.spacing.xs,
-  color: vars.color.textDim,
-  fontSize: vars.fontSize.xs,
 });
 
 export const pagerTitle = style({
   maxWidth: '100%',
   overflow: 'hidden',
   color: vars.color.text,
-  fontSize: vars.fontSize.sm,
   fontWeight: vars.fontWeight.semibold,
   whiteSpace: 'nowrap',
   textOverflow: 'ellipsis',

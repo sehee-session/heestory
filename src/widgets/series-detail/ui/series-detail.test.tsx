@@ -1,3 +1,4 @@
+import { Typography } from '@sehee-design/react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub } from 'react-router';
@@ -232,5 +233,26 @@ describe('SeriesDetail', () => {
     );
     expect(sources.length).toBeGreaterThan(1);
     vi.restoreAllMocks();
+  });
+});
+
+describe('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+  const typography = (props: React.ComponentProps<typeof Typography>) => {
+    const view = render(<Typography {...props}>x</Typography>);
+    const classes = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    return classes;
+  };
+
+  it('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+    const expected = typography({
+      as: 'span',
+      variant: 'caption',
+      color: 'dim',
+    });
+    renderDetail();
+
+    expect(screen.getByText('글 3개')).toHaveClass(...expected);
+    expect(screen.getByText('1편')).toHaveClass(...expected);
   });
 });

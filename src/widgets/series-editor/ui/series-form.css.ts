@@ -13,9 +13,3 @@ export const form = style({
     },
   },
 });
-
-export const error = style({
-  margin: 0,
-  color: vars.color.error,
-  fontSize: vars.fontSize.sm,
-});

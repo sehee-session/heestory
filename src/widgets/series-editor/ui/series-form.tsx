@@ -4,6 +4,7 @@ import {
   VisuallyHidden,
   HStack,
   VStack,
+  Typography,
 } from '@sehee-design/react';
 import { useIsMutating } from '@tanstack/react-query';
 import React from 'react';
@@ -80,9 +81,9 @@ export const SeriesForm = ({
                 />
               </label>
               {field.state.meta.errors.length > 0 && (
-                <p className={styles.error} role="alert">
+                <Typography variant="small" as="p" color="danger" role="alert">
                   {field.state.meta.errors[0]}
-                </p>
+                </Typography>
               )}
             </>
           )}

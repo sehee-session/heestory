@@ -1,3 +1,4 @@
+import { Typography } from '@sehee-design/react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
@@ -140,5 +141,30 @@ describe('StorySeriesNav', () => {
     expect(sources.length).toBeGreaterThan(1);
     expect(new Set(sources.map(([, value]) => value)).size).toBe(1);
     vi.restoreAllMocks();
+  });
+});
+
+describe('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+  const typography = (props: React.ComponentProps<typeof Typography>) => {
+    const view = render(<Typography {...props}>x</Typography>);
+    const classes = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    return classes;
+  };
+
+  it('작은 글자를 디자인 시스템 Typography로 그린다', () => {
+    const caption = typography({
+      as: 'span',
+      variant: 'caption',
+      color: 'dim',
+    });
+    const small = typography({ as: 'span', variant: 'small', color: 'dim' });
+    renderNav(SERIES);
+
+    expect(screen.getByText(/^시리즈 ·/)).toHaveClass(...caption);
+    expect(screen.getByText('이전 글')).toHaveClass(...caption);
+    expect(screen.getByText('시리즈 보러가기').parentElement).toHaveClass(
+      ...small,
+    );
   });
 });
