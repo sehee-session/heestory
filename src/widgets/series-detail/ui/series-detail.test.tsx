@@ -205,4 +205,15 @@ describe('SeriesDetail', () => {
 
     expect(image).toHaveAttribute('src', '/no-image.png');
   });
+
+  it('구분선은 글 사이에만 넣는다', () => {
+    renderDetail();
+
+    const [first, second, third] = screen.getAllByRole('article');
+    expect(document.querySelectorAll('hr')).toHaveLength(2);
+    expect(first.previousElementSibling).toBeNull();
+    expect(first.nextElementSibling?.tagName).toBe('HR');
+    expect(second.nextElementSibling?.tagName).toBe('HR');
+    expect(third.nextElementSibling).toBeNull();
+  });
 });
