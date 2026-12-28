@@ -1,3 +1,4 @@
+import { Button, Divider } from '@sehee-design/react';
 import React from 'react';
 import { data, useLoaderData } from 'react-router';
 import { SeriesCard, seriesResponseAdapter } from '~/entities/series';
@@ -10,7 +11,7 @@ import { createPublicRepository } from '~/server/supabase/repository.server';
 import { createUserRepository } from '~/server/user/repository.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createPageMeta } from '~/shared/lib';
-import { Button, Header } from '~/shared/ui';
+import { Header } from '~/shared/ui';
 import { CreateSeriesForm, EditSeriesForm } from '~/widgets/series-editor';
 import type { Route } from './+types/manage-series';
 import * as styles from './manage-series.css';
@@ -83,8 +84,9 @@ const Page = ({ params }: Route.ComponentProps) => {
           <p className={styles.empty}>아직 시리즈가 없어요.</p>
         ) : (
           <ul className={styles.list}>
-            {seriesList.map((series) => (
+            {seriesList.map((series, index) => (
               <li key={series.id}>
+                {index > 0 && <Divider decorative />}
                 <SeriesCard
                   title={series.title}
                   thumbnailUrl={series.thumbnailUrl}

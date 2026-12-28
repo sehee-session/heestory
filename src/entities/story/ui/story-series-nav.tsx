@@ -1,6 +1,7 @@
+import { VisuallyHidden } from '@sehee-design/react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
-import { Icon, VisuallyHidden } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 import type { StorySeries } from '../model/entity';
 import * as styles from './story-series-nav.css';
 

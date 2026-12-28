@@ -1,7 +1,6 @@
-import { Confirm } from '@sehee-design/react';
+import { Button, Confirm } from '@sehee-design/react';
 import { useRevalidator } from 'react-router';
 import { useDeleteSeries } from '~/entities/series';
-import { Button } from '~/shared/ui';
 
 type DeleteSeriesButtonProps = {
   id: string;

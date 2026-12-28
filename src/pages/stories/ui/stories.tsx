@@ -1,6 +1,6 @@
-import { Tabs } from '@sehee-design/react';
+import { Tabs, VisuallyHidden } from '@sehee-design/react';
 import { createPageMeta } from '~/shared/lib';
-import { Icon, VisuallyHidden } from '~/shared/ui';
+import { Icon } from '~/shared/ui';
 import { SiteHeader } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
 import * as styles from './stories.css';

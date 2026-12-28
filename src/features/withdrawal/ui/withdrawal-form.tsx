@@ -1,8 +1,7 @@
-import { Confirm } from '@sehee-design/react';
+import { Button, Confirm } from '@sehee-design/react';
 import { useNavigate } from 'react-router';
 import { useAuth, useWithdrawal } from '~/entities/user';
 import { PATHS } from '~/shared/constants';
-import { Button } from '~/shared/ui';
 
 export const WithdrawalForm = () => {
   const { isAuthenticated } = useAuth();
@@ -19,7 +18,7 @@ export const WithdrawalForm = () => {
   return (
     <Confirm
       trigger={
-        <Button variant="warning" aria-label="회원 탈퇴">
+        <Button variant="danger" aria-label="회원 탈퇴">
           회원 탈퇴
         </Button>
       }

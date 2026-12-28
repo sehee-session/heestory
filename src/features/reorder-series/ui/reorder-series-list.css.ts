@@ -22,7 +22,6 @@ export const item = style({
   gap: vars.spacing.sm,
   alignItems: 'center',
   padding: `${vars.spacing.xs} 0`,
-  borderBottom: `1px solid ${vars.color.border}`,
 });
 
 export const order = style({

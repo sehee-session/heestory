@@ -1,6 +1,6 @@
+import { Input, VisuallyHidden } from '@sehee-design/react';
 import type React from 'react';
 import { USER_INTRO_MAX_LENGTH } from '~/entities/user';
-import { Input, VisuallyHidden } from '~/shared/ui';
 import type { UserIntroFormApi } from '../model/user-intro-form';
 import * as styles from './edit-user-intro-form.css';
 
@@ -17,6 +17,7 @@ export const EditUserIntroForm = ({
           <label htmlFor={field.name}>
             <VisuallyHidden>자기소개</VisuallyHidden>
             <Input
+              variant="underline"
               placeholder="자기소개를 입력해 주세요"
               id={field.name}
               name={field.name}
