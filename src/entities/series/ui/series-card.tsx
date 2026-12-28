@@ -1,4 +1,4 @@
-import { HStack, VStack } from '@sehee-design/react';
+import { Card } from '@sehee-design/react';
 import type React from 'react';
 import * as styles from './series-card.css';
 
@@ -15,30 +15,14 @@ export const SeriesCard = ({
   storyCount,
   children,
 }: SeriesCardProps) => (
-  <section className={styles.card} aria-label={title}>
-    <img
-      className={styles.thumbnail}
-      src={thumbnailUrl || '/no-image.png'}
-      alt=""
-      onError={(event) => {
-        event.currentTarget.onerror = null;
-        event.currentTarget.src = '/no-image.png';
-      }}
-    />
-    <VStack gap="sm" className={styles.content}>
-      <h2 className={styles.title}>{title}</h2>
-      <span className={styles.count}>글 {storyCount}개</span>
-    </VStack>
+  <Card.Root direction="horizontal" role="region" aria-label={title}>
+    <Card.Thumbnail src={thumbnailUrl} fallbackSrc="/no-image.png" />
+    <Card.Content>
+      <Card.Title>{title}</Card.Title>
+      <Card.Description>글 {storyCount}개</Card.Description>
+    </Card.Content>
     {children && (
-      <HStack
-        gap="sm"
-        align="stretch"
-        justify="end"
-        wrap
-        className={styles.actions}
-      >
-        {children}
-      </HStack>
+      <Card.Actions className={styles.actions}>{children}</Card.Actions>
     )}
-  </section>
+  </Card.Root>
 );
