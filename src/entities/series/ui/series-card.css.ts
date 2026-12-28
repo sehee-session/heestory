@@ -23,9 +23,6 @@ export const thumbnail = style({
 });
 
 export const content = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.sm,
   padding: vars.spacing.md,
 });
 
@@ -48,9 +45,5 @@ export const count = style({
 
 export const actions = style({
   gridColumn: '1 / -1',
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: vars.spacing.sm,
-  justifyContent: 'flex-end',
   paddingTop: vars.spacing.sm,
 });

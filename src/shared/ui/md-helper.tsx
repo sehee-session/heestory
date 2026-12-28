@@ -1,4 +1,4 @@
-import { Button } from '@sehee-design/react';
+import { Button, HStack } from '@sehee-design/react';
 import { HEADING_SELECT, MARKDOWN_STRATEGIES } from '../constants/md-helper';
 import { replaceTextareaValue } from '../lib/replace-textarea-value';
 import { Icon } from './icon';
@@ -42,8 +42,14 @@ export const MarkdownHelper = ({
   };
 
   return (
-    <div className={styles.container} role="toolbar" aria-label="서식">
-      <div className={styles.group}>
+    <HStack
+      gap="md"
+      wrap
+      className={styles.container}
+      role="toolbar"
+      aria-label="서식"
+    >
+      <HStack gap="xs" className={styles.group}>
         <select
           className={styles.headingSelect}
           aria-label="Heading"
@@ -59,9 +65,9 @@ export const MarkdownHelper = ({
             </option>
           ))}
         </select>
-      </div>
+      </HStack>
 
-      <div className={styles.group}>
+      <HStack gap="xs" className={styles.group}>
         <Button
           variant="icon"
           type="button"
@@ -91,9 +97,9 @@ export const MarkdownHelper = ({
         >
           <Icon icon="lineThrough" />
         </Button>
-      </div>
+      </HStack>
 
-      <div className={styles.group}>
+      <HStack gap="xs" className={styles.group}>
         <Button
           variant="icon"
           type="button"
@@ -150,7 +156,7 @@ export const MarkdownHelper = ({
         >
           <span className={styles.footnoteIcon}>¹</span>
         </Button>
-      </div>
-    </div>
+      </HStack>
+    </HStack>
   );
 };

@@ -52,7 +52,7 @@ export const SeriesDetail = ({
 
   return (
     <div className={styles.root}>
-      <header className={styles.header}>
+      <VStack as="header" gap="sm" className={styles.header}>
         <img
           className={styles.thumbnail}
           src={series.thumbnailUrl || '/no-image.png'}
@@ -88,7 +88,7 @@ export const SeriesDetail = ({
             </Button>
           )}
         </HStack>
-      </header>
+      </VStack>
       {series.stories.length === 0 ? (
         <Feedback
           thumbnail={<Icon icon="empty" size={48} />}

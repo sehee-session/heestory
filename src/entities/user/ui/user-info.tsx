@@ -1,4 +1,4 @@
-import { Avatar, HStack } from '@sehee-design/react';
+import { Avatar, HStack, VStack } from '@sehee-design/react';
 import { Link } from 'react-router';
 import { PATHS } from '~/shared/constants';
 import type { User } from '../model/entity';
@@ -16,9 +16,14 @@ export const UserInfo = ({
   actions,
   linkToProfile = false,
 }: UserInfoProps) => (
-  <section className={linkToProfile ? styles.linkedRoot : styles.root}>
+  <HStack
+    as="section"
+    gap="lg"
+    align="start"
+    className={linkToProfile ? styles.linkedRoot : styles.root}
+  >
     <Avatar name={username ?? ''} src={avatarUrl} size="lg" aria-hidden />
-    <div className={styles.content}>
+    <VStack gap="xs" className={styles.content}>
       <h2>
         {linkToProfile && username ? (
           <Link to={PATHS.USERS.DETAIL(username)} className={styles.link}>
@@ -29,11 +34,11 @@ export const UserInfo = ({
         )}
       </h2>
       <p className={styles.intro}>{intro || '자기소개가 없습니다.'}</p>
-    </div>
+    </VStack>
     {actions && (
       <HStack gap="sm" align="stretch">
         {actions}
       </HStack>
     )}
-  </section>
+  </HStack>
 );

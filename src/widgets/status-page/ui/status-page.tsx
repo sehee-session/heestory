@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { buttonClassName, HStack } from '@sehee-design/react';
+import { buttonClassName, HStack, VStack } from '@sehee-design/react';
 import { Header } from '~/shared/ui';
 import * as styles from './status-page.css';
 
@@ -19,8 +19,8 @@ export const StatusUI = ({
   <div className={styles.root}>
     <Header text={code} />
 
-    <main className={styles.content}>
-      <section className={styles.message}>
+    <VStack as="main" gap="md" className={styles.content}>
+      <VStack as="section" gap="md" className={styles.message}>
         <span className={styles.code}>{code}</span>
         <h1 className={styles.heading}>{title}</h1>
         <p className={styles.description}>{description}</p>
@@ -31,12 +31,18 @@ export const StatusUI = ({
           </Link>
           {actions}
         </HStack>
-      </section>
-    </main>
+      </VStack>
+    </VStack>
 
-    <footer className={styles.footer}>
+    <HStack
+      as="footer"
+      gap="sm"
+      align="stretch"
+      justify="between"
+      className={styles.footer}
+    >
       <span>{code.replaceAll(' ', '_').toUpperCase()}</span>
       <span>KEEP BUILDING. KEEP SHARING.</span>
-    </footer>
+    </HStack>
   </div>
 );

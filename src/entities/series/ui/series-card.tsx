@@ -1,3 +1,4 @@
+import { HStack, VStack } from '@sehee-design/react';
 import type React from 'react';
 import * as styles from './series-card.css';
 
@@ -24,10 +25,20 @@ export const SeriesCard = ({
         event.currentTarget.src = '/no-image.png';
       }}
     />
-    <div className={styles.content}>
+    <VStack gap="sm" className={styles.content}>
       <h2 className={styles.title}>{title}</h2>
       <span className={styles.count}>글 {storyCount}개</span>
-    </div>
-    {children && <div className={styles.actions}>{children}</div>}
+    </VStack>
+    {children && (
+      <HStack
+        gap="sm"
+        align="stretch"
+        justify="end"
+        wrap
+        className={styles.actions}
+      >
+        {children}
+      </HStack>
+    )}
   </section>
 );

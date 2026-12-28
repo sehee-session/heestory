@@ -2,9 +2,6 @@ import { style } from '@vanilla-extract/css';
 import { vars } from '~/shared/styles';
 
 export const root = style({
-  display: 'flex',
-  alignItems: 'start',
-  gap: vars.spacing.lg,
   padding: vars.spacing.md,
 });
 
@@ -16,9 +13,6 @@ export const linkedRoot = style([
 ]);
 
 export const content = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.xs,
   flex: 1,
 });
 

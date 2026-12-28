@@ -2,19 +2,11 @@ import { style } from '@vanilla-extract/css';
 import { vars } from '../styles';
 
 export const container = style({
-  display: 'flex',
-  alignItems: 'center',
-  flexWrap: 'wrap',
-  gap: vars.spacing.md,
   width: '100%',
   padding: `${vars.spacing.sm} 0`,
 });
 
 export const group = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: vars.spacing.xs,
-
   selectors: {
     '&:not(:last-child)': {
       paddingRight: vars.spacing.md,

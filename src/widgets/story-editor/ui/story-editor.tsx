@@ -1,4 +1,10 @@
-import { Input, Textarea, VisuallyHidden, HStack } from '@sehee-design/react';
+import {
+  Input,
+  Textarea,
+  VisuallyHidden,
+  HStack,
+  VStack,
+} from '@sehee-design/react';
 import React from 'react';
 import { type Series, SeriesSelect } from '~/entities/series';
 import { STORY_TITLE_MAX_LENGTH, type StoryFormApi } from '~/entities/story';
@@ -27,7 +33,12 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
   });
 
   return (
-    <form className={styles.form} onSubmit={preventNativeSubmit}>
+    <VStack
+      as="form"
+      gap="md"
+      className={styles.form}
+      onSubmit={preventNativeSubmit}
+    >
       <form.Field name="thumbnailUrl">
         {(field) => (
           <ThumbnailPicker
@@ -97,6 +108,6 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
           </div>
         )}
       </form.Field>
-    </form>
+    </VStack>
   );
 };

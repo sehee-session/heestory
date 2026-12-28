@@ -1,4 +1,4 @@
-import { Button, Divider } from '@sehee-design/react';
+import { Button, Divider, VStack } from '@sehee-design/react';
 import React from 'react';
 import { data, useLoaderData } from 'react-router';
 import { SeriesCard, seriesResponseAdapter } from '~/entities/series';
@@ -72,14 +72,19 @@ const Page = ({ params }: Route.ComponentProps) => {
   return (
     <>
       <Header text={`${params.username}/series`} />
-      <main className={styles.main}>
+      <VStack as="main" gap="lg" className={styles.main}>
         <h1>시리즈 관리</h1>
-        <section className={styles.section} aria-labelledby="new-series">
+        <VStack
+          as="section"
+          gap="md"
+          className={styles.section}
+          aria-labelledby="new-series"
+        >
           <h2 id="new-series" className={styles.sectionTitle}>
             새 시리즈
           </h2>
           <CreateSeriesForm />
-        </section>
+        </VStack>
         {seriesList.length === 0 ? (
           <p className={styles.empty}>아직 시리즈가 없어요.</p>
         ) : (
@@ -128,7 +133,7 @@ const Page = ({ params }: Route.ComponentProps) => {
             ))}
           </ul>
         )}
-      </main>
+      </VStack>
     </>
   );
 };

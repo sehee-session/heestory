@@ -1,4 +1,4 @@
-import { Button, Divider, HStack } from '@sehee-design/react';
+import { Button, Divider, HStack, VStack } from '@sehee-design/react';
 import React from 'react';
 import { useRevalidator } from 'react-router';
 import { type SeriesStory, useReorderSeries } from '~/entities/series';
@@ -38,7 +38,7 @@ export const ReorderSeriesList = ({
   };
 
   return (
-    <div className={styles.root}>
+    <VStack gap="sm" className={styles.root}>
       <ol className={styles.list} aria-label="글 순서">
         {items.map((item, index) => (
           <li key={item.id}>
@@ -82,6 +82,6 @@ export const ReorderSeriesList = ({
           순서 저장
         </Button>
       </HStack>
-    </div>
+    </VStack>
   );
 };

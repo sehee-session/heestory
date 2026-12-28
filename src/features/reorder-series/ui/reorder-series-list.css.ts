@@ -3,9 +3,6 @@ import { vars } from '~/shared/styles';
 
 export const root = style({
   width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.sm,
 });
 
 export const list = style({

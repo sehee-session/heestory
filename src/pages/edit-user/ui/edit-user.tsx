@@ -1,4 +1,4 @@
-import { Button, Typography } from '@sehee-design/react';
+import { Button, Typography, VStack } from '@sehee-design/react';
 import { createPageMeta } from '~/shared/lib';
 import { data, useLoaderData } from 'react-router';
 import { USER_ERROR, userResponseAdapter } from '~/entities/user';
@@ -79,13 +79,13 @@ const Page = ({ params }: Route.ComponentProps) => {
           </Button>,
         ]}
       />
-      <main className={styles.main}>
-        <div className={styles.section}>
+      <VStack as="main" gap="2xl" align="end" className={styles.main}>
+        <VStack gap="md" className={styles.section}>
           <Typography variant="h1">{params.username} 정보 수정</Typography>
           <EditUserIntroForm form={form} />
-        </div>
+        </VStack>
         <WithdrawalForm />
-      </main>
+      </VStack>
     </>
   );
 };

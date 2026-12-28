@@ -8,9 +8,6 @@ export const root = style({
 });
 
 export const header = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.spacing.sm,
   padding: vars.spacing.md,
 });
 
