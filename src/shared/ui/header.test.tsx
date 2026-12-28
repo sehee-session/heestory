@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Header } from './header';
 import * as styles from './header.css';
@@ -64,5 +64,29 @@ describe('Header', () => {
           screen.getByRole('button', { name: '글쓰기' }),
         ),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('아래로 스크롤하면 헤더를 숨기고 위로 스크롤하면 다시 보여준다', async () => {
+    renderHeader({ text: 'stories' });
+    const header = await screen.findByRole('banner');
+    Object.defineProperty(header, 'offsetHeight', { value: 64 });
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      value: 2000,
+      configurable: true,
+    });
+
+    const scrollTo = (y: number) => {
+      vi.stubGlobal('scrollY', y);
+      fireEvent.scroll(window);
+    };
+
+    scrollTo(300);
+    expect(header.style.translate).toBe('0px -64px');
+
+    scrollTo(200);
+    expect(header.style.translate).toBe('');
+
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(document.documentElement, 'scrollHeight');
   });
 });

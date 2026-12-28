@@ -11,7 +11,7 @@ type HeaderProps = {
 
 export const Header = ({ text, actions }: HeaderProps) => {
   return (
-    <Appbar.Root>
+    <Appbar.Root hideOnScroll>
       <Appbar.Leading className={styles.logo}>
         <Link to="/" aria-label="홈" className={styles.home}>
           ~/
