@@ -12,6 +12,7 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { Icon, Header } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import type { Route } from './+types/edit-user';
 import * as styles from './edit-user.css';
 
@@ -86,6 +87,7 @@ const Page = ({ params }: Route.ComponentProps) => {
         </VStack>
         <WithdrawalForm />
       </VStack>
+      <SiteFooter />
     </>
   );
 };

@@ -12,6 +12,7 @@ import { requireAuth } from '~/server/auth/require-auth.server';
 import { useToggle } from '~/shared/hooks';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { Icon, LeaveConfirm, Header } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import { StoryDetail } from '~/widgets/story-detail';
 import { StoryEditor } from '~/widgets/story-editor';
 import type { Route } from './+types/edit-story';
@@ -120,6 +121,7 @@ const Page = () => {
         )}
       </main>
       <LeaveConfirm when={hasUnsavedChanges} />
+      <SiteFooter />
     </>
   );
 };

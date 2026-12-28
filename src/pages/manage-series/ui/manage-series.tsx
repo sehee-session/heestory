@@ -12,6 +12,7 @@ import { createUserRepository } from '~/server/user/repository.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createPageMeta } from '~/shared/lib';
 import { Header } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import { CreateSeriesForm, EditSeriesForm } from '~/widgets/series-editor';
 import type { Route } from './+types/manage-series';
 import * as styles from './manage-series.css';
@@ -134,6 +135,7 @@ const Page = ({ params }: Route.ComponentProps) => {
           </ul>
         )}
       </VStack>
+      <SiteFooter />
     </>
   );
 };

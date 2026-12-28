@@ -1,6 +1,7 @@
 import { Tabs, VisuallyHidden } from '@sehee-design/react';
 import { createPageMeta } from '~/shared/lib';
 import { Icon } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import { SiteHeader } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
 import * as styles from './stories.css';
@@ -36,6 +37,7 @@ const Page = () => {
           </Tabs.Panel>
         </Tabs.Root>
       </main>
+      <SiteFooter />
     </>
   );
 };

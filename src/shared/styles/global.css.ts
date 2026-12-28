@@ -14,6 +14,8 @@ globalStyle('body', {
 });
 
 globalStyle('.root', {
+  display: 'flex',
+  flexDirection: 'column',
   minHeight: '100vh',
   isolation: 'isolate',
 });

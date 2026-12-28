@@ -9,6 +9,7 @@ import { createSeriesRepository } from '~/server/series/repository.server';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { useToggle } from '~/shared/hooks';
 import { Icon, LeaveConfirm, Header } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import { StoryDetail } from '~/widgets/story-detail';
 import { StoryEditor } from '~/widgets/story-editor';
 import type { Route } from './+types/write-story';
@@ -80,6 +81,7 @@ const Page = () => {
         )}
       </main>
       <LeaveConfirm when={hasUnsavedChanges} />
+      <SiteFooter />
     </>
   );
 };

@@ -190,4 +190,10 @@ describe('시리즈 관리 화면', () => {
     expect(document.querySelectorAll('hr')).toHaveLength(1);
     expect(card('공부').previousElementSibling?.tagName).toBe('HR');
   });
+
+  it('화면 아래에 footer를 보여준다', async () => {
+    renderPage([]);
+
+    expect(await screen.findByRole('contentinfo')).toBeInTheDocument();
+  });
 });

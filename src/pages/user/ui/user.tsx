@@ -15,6 +15,7 @@ import { createUserRepository } from '~/server/user/repository.server';
 import { PATHS } from '~/shared/constants';
 import { createPublicRepository } from '~/server/supabase/repository.server';
 import { Icon } from '~/shared/ui';
+import { SiteFooter } from '~/widgets/footer';
 import { SiteHeader } from '~/widgets/header';
 import { InfiniteStoryList } from '~/widgets/story-list';
 import type { Route } from './+types/user';
@@ -160,6 +161,7 @@ const Page = ({ params }: Route.ComponentProps) => {
           </Tabs.Panel>
         </Tabs.Root>
       </main>
+      <SiteFooter />
     </>
   );
 };
