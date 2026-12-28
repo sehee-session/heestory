@@ -78,14 +78,16 @@ export const StoryEditor = ({ form, series }: StoryEditorProps) => {
       <form.Field name="content">
         {(field) => (
           <div>
-            <HStack>
+            <HStack align="start">
               <div className={styles.helper}>
                 <MarkdownHelper
                   textareaRef={ref}
                   onChangeTextarea={field.handleChange}
                 />
               </div>
-              <ImageButton onSelect={(file) => insertImages([file])} />
+              <div className={styles.image}>
+                <ImageButton onSelect={(file) => insertImages([file])} />
+              </div>
             </HStack>
             <Textarea
               variant="underline"

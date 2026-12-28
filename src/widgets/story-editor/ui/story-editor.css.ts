@@ -13,3 +13,7 @@ export const helper = style({
 export const title = style({
   fontSize: vars.fontSize['2xl'],
 });
+
+export const image = style({
+  paddingTop: vars.spacing.sm,
+});
