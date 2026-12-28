@@ -18,13 +18,7 @@ export const message = style({
 });
 
 export const code = style({
-  display: 'inline-block',
-  padding: `${vars.spacing.xs} ${vars.spacing.md}`,
-  color: vars.color.error,
-  borderRadius: vars.radius.full,
-  fontSize: vars.fontSize.xs,
-  fontWeight: 700,
-  letterSpacing: '0.08em',
+  alignSelf: 'center',
 });
 
 export const heading = style({

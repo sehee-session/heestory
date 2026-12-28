@@ -1,4 +1,4 @@
-import { Button, Divider, VStack, Typography } from '@sehee-design/react';
+import { Button, Divider, VStack, Feedback } from '@sehee-design/react';
 import React from 'react';
 import { data, useLoaderData } from 'react-router';
 import { SeriesCard, seriesResponseAdapter } from '~/entities/series';
@@ -11,7 +11,7 @@ import { createPublicRepository } from '~/server/supabase/repository.server';
 import { createUserRepository } from '~/server/user/repository.server';
 import { COMMON_ERROR } from '~/shared/constants';
 import { createPageMeta } from '~/shared/lib';
-import { Header } from '~/shared/ui';
+import { Header, Icon } from '~/shared/ui';
 import { SiteFooter } from '~/widgets/footer';
 import { CreateSeriesForm, EditSeriesForm } from '~/widgets/series-editor';
 import type { Route } from './+types/manage-series';
@@ -87,9 +87,10 @@ const Page = ({ params }: Route.ComponentProps) => {
           <CreateSeriesForm />
         </VStack>
         {seriesList.length === 0 ? (
-          <Typography color="dim" className={styles.empty}>
-            아직 시리즈가 없어요.
-          </Typography>
+          <Feedback
+            thumbnail={<Icon icon="empty" size={48} />}
+            title="아직 시리즈가 없어요."
+          />
         ) : (
           <ul className={styles.list}>
             {seriesList.map((series, index) => (

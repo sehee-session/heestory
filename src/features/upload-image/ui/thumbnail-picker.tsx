@@ -1,4 +1,10 @@
-import { Button, Spinner, HStack, VStack } from '@sehee-design/react';
+import {
+  Button,
+  Spinner,
+  HStack,
+  VStack,
+  VisuallyHidden,
+} from '@sehee-design/react';
 import React from 'react';
 import { IMAGE_UPLOAD } from '~/shared/constants';
 import { Icon } from '~/shared/ui';
@@ -42,15 +48,16 @@ export const ThumbnailPicker = ({
 
   return (
     <VStack gap="sm">
-      <input
-        ref={inputRef}
-        className={styles.input}
-        type="file"
-        accept={ACCEPT}
-        aria-label={`${label} 이미지 선택`}
-        tabIndex={-1}
-        onChange={handleFileChange}
-      />
+      <VisuallyHidden>
+        <input
+          ref={inputRef}
+          type="file"
+          accept={ACCEPT}
+          aria-label={`${label} 이미지 선택`}
+          tabIndex={-1}
+          onChange={handleFileChange}
+        />
+      </VisuallyHidden>
       {mutation.isPending ? (
         <HStack gap="sm" justify="center" className={styles.uploading}>
           <Spinner size="md" className={styles.spinner} />

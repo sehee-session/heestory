@@ -4,7 +4,7 @@ import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 import { extractHeadings } from '../lib/extract-headings';
 import { remarkHeadingId } from '../lib/remark-heading-id';
-import { Button, toast } from '@sehee-design/react';
+import { Button, Table, toast } from '@sehee-design/react';
 import { Icon } from './icon';
 import * as styles from './md-viewer.css';
 
@@ -19,6 +19,11 @@ type MarkdownImageProps = React.ComponentProps<'img'> & {
 type MarkdownPreProps = React.ComponentProps<'pre'> & {
   node?: unknown;
 };
+
+type MarkdownElementProps<T extends keyof React.JSX.IntrinsicElements> =
+  React.ComponentProps<T> & {
+    node?: unknown;
+  };
 
 type MarkdownTableProps = React.ComponentProps<'table'> & {
   node?: unknown;
@@ -91,15 +96,28 @@ const MarkdownCodeBlock = ({
   );
 };
 
-const MarkdownTable = ({
-  children,
-  node: _node,
-  ...props
-}: MarkdownTableProps) => (
-  <div className={styles.tableWrapper}>
-    <table {...props}>{children}</table>
-  </div>
+const MarkdownTable = ({ node: _node, ...props }: MarkdownTableProps) => (
+  <Table.Root {...props} />
 );
+
+const TABLE_COMPONENTS = {
+  table: MarkdownTable,
+  thead: ({ node: _node, ...props }: MarkdownElementProps<'thead'>) => (
+    <Table.Header {...props} />
+  ),
+  tbody: ({ node: _node, ...props }: MarkdownElementProps<'tbody'>) => (
+    <Table.Body {...props} />
+  ),
+  tr: ({ node: _node, ...props }: MarkdownElementProps<'tr'>) => (
+    <Table.Row {...props} />
+  ),
+  th: ({ node: _node, ...props }: MarkdownElementProps<'th'>) => (
+    <Table.Head {...props} />
+  ),
+  td: ({ node: _node, ...props }: MarkdownElementProps<'td'>) => (
+    <Table.Cell {...props} />
+  ),
+};
 
 const MarkdownLink = ({
   children,
@@ -154,7 +172,7 @@ export const MarkdownViewer = ({ content }: MarkdownViewerProps) => {
         remarkRehypeOptions={REMARK_REHYPE_OPTIONS}
         components={{
           pre: MarkdownCodeBlock,
-          table: MarkdownTable,
+          ...TABLE_COMPONENTS,
           img: MarkdownImage,
           a: MarkdownLink,
         }}

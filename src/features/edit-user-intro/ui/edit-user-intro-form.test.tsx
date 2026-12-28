@@ -62,3 +62,12 @@ describe('EditUserIntroForm', () => {
     expect(onSubmit).toHaveBeenCalledWith({ intro: '반갑습니다' });
   });
 });
+
+describe('디자인 시스템 적용', () => {
+  it('입력칸 이름을 Field 라벨로 연결한다', () => {
+    render(<TestForm intro="" onSubmit={vi.fn()} />);
+
+    const input = screen.getByRole('textbox', { name: '자기소개' });
+    expect(input.id).toMatch(/-control$/);
+  });
+});

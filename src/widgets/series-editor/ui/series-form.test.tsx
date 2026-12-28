@@ -1,4 +1,3 @@
-import { Typography } from '@sehee-design/react';
 import { useForm } from '@tanstack/react-form';
 import { render as rtlRender, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -155,21 +154,15 @@ describe('SeriesForm', () => {
   });
 });
 
-describe('작은 글자를 디자인 시스템 Typography로 그린다', () => {
-  const typography = (props: React.ComponentProps<typeof Typography>) => {
-    const view = rtlRender(<Typography {...props}>x</Typography>);
-    const classes = [...view.container.firstElementChild!.classList];
-    view.unmount();
-    return classes;
-  };
-
-  it('작은 글자를 디자인 시스템 Typography로 그린다', async () => {
-    const expected = typography({ as: 'p', variant: 'small', color: 'danger' });
+describe('시리즈 제목 입력칸', () => {
+  it('오류 문구를 입력칸에 연결한다', async () => {
     const user = userEvent.setup();
     render(<TestSeriesForm />);
 
     await user.click(submit());
 
-    expect(await screen.findByRole('alert')).toHaveClass(...expected);
+    const alert = await screen.findByRole('alert');
+    expect(getTitle()).toHaveAttribute('aria-invalid', 'true');
+    expect(getTitle()).toHaveAttribute('aria-describedby', alert.id);
   });
 });

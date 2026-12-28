@@ -4,6 +4,7 @@ import {
   HStack,
   VStack,
   Typography,
+  Badge,
 } from '@sehee-design/react';
 import { Header } from '~/shared/ui';
 import * as styles from './status-page.css';
@@ -26,7 +27,9 @@ export const StatusUI = ({
 
     <VStack as="main" gap="md" className={styles.content}>
       <VStack as="section" gap="md" className={styles.message}>
-        <span className={styles.code}>{code}</span>
+        <Badge variant="danger" className={styles.code}>
+          {code}
+        </Badge>
         <h1 className={styles.heading}>{title}</h1>
         <Typography color="dim" className={styles.description}>
           {description}

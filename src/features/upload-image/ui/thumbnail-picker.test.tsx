@@ -1,4 +1,4 @@
-import { Button, HStack } from '@sehee-design/react';
+import { VisuallyHidden, Button, HStack } from '@sehee-design/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
@@ -254,5 +254,16 @@ describe('Stack 배치', () => {
     expect((await screen.findByText('업로드 중...')).parentElement).toHaveClass(
       ...expected,
     );
+  });
+});
+
+describe('디자인 시스템 적용', () => {
+  it('파일 입력을 VisuallyHidden으로 숨긴다', () => {
+    const view = render(<VisuallyHidden>x</VisuallyHidden>);
+    const expected = [...view.container.firstElementChild!.classList];
+    view.unmount();
+    renderPicker();
+
+    expect(getFileInput().parentElement).toHaveClass(...expected);
   });
 });

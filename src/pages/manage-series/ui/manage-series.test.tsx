@@ -1,4 +1,4 @@
-import { Typography } from '@sehee-design/react';
+import { Feedback } from '@sehee-design/react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRoutesStub } from 'react-router';
@@ -199,20 +199,15 @@ describe('시리즈 관리 화면', () => {
   });
 });
 
-describe('작은 글자를 디자인 시스템 Typography로 그린다', () => {
-  const typography = (props: React.ComponentProps<typeof Typography>) => {
-    const view = render(<Typography {...props}>x</Typography>);
-    const classes = [...view.container.firstElementChild!.classList];
+describe('빈 시리즈 안내', () => {
+  it('디자인 시스템 Feedback으로 보여준다', async () => {
+    const view = render(<Feedback title="x" />);
+    const expected = [...view.container.firstElementChild!.classList];
     view.unmount();
-    return classes;
-  };
-
-  it('작은 글자를 디자인 시스템 Typography로 그린다', async () => {
-    const expected = typography({ color: 'dim' });
     renderPage([]);
 
-    expect(await screen.findByText('아직 시리즈가 없어요.')).toHaveClass(
-      ...expected,
-    );
+    const title = await screen.findByText('아직 시리즈가 없어요.');
+
+    expect(title.closest(`.${expected.join('.')}`)).not.toBeNull();
   });
 });

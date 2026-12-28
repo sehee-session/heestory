@@ -1,4 +1,9 @@
-import { Tabs, VisuallyHidden, buttonClassName } from '@sehee-design/react';
+import {
+  Tabs,
+  VisuallyHidden,
+  buttonClassName,
+  VStack,
+} from '@sehee-design/react';
 import { createPageMeta } from '~/shared/lib';
 import {
   data,
@@ -152,9 +157,9 @@ const Page = ({ params }: Route.ComponentProps) => {
             ))}
           </Tabs.List>
           <Tabs.Panel value={TAB.STORIES}>
-            <div className={styles.list}>
+            <VStack className={styles.list}>
               <InfiniteStoryList userKey={user.id} />
-            </div>
+            </VStack>
           </Tabs.Panel>
           <Tabs.Panel value={TAB.SERIES}>
             <SeriesGrid series={series} />
