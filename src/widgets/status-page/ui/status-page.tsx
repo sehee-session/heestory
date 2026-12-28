@@ -1,4 +1,6 @@
-import { Button, Header } from '~/shared/ui';
+import { Link } from 'react-router';
+import { buttonClassName } from '@sehee-design/react';
+import { Header } from '~/shared/ui';
 import * as styles from './status-page.css';
 
 type ErrorPageProps = {
@@ -24,7 +26,9 @@ export const StatusUI = ({
         <p className={styles.description}>{description}</p>
 
         <div className={styles.actions}>
-          <Button to="/">홈으로</Button>
+          <Link to="/" className={buttonClassName()}>
+            홈으로
+          </Link>
           {actions}
         </div>
       </section>
